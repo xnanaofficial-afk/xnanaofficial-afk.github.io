@@ -1,0 +1,4 @@
+# Optional Cloudflare Pages configuration.
+# For a static Pages site, connect the repository in the Cloudflare dashboard.
+name = "arman-shanto-cyber-portfolio"
+pages_build_output_dir = "."

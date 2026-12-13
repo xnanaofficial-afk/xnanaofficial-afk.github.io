@@ -1,0 +1,4 @@
+Contact: mailto:xnanaofficial@gmail.com
+Expires: 2027-12-13T00:00:00.000Z
+Preferred-Languages: en, bn
+Canonical: https://xnanaofficial-afk.github.io/.well-known/security.txt
