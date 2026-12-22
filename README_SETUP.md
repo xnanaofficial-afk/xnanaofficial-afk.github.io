@@ -3,46 +3,51 @@
 A responsive, custom-coded portfolio starter using HTML, CSS, JavaScript and Firebase.
 
 ## Folder structure
-Keep the files exactly in this layout — the HTML pages load scripts from `js/` and images from `assets/`.
+Every file sits flat at the top level (no subfolders) — this is on purpose, so that
+uploading from a phone browser (which flattens folders) still works correctly.
 
 ```
 /
 ├── index.html
 ├── admin.html
 ├── 404.html
+├── app.js
+├── admin.js
+├── firebase-config.js
 ├── styles.css
 ├── firestore.rules
+├── storage.rules
 ├── wrangler.toml
 ├── README_SETUP.md
-├── js/
-│   ├── app.js
-│   ├── admin.js
-│   └── firebase-config.js
-└── assets/
-    ├── logo.png            (X + XNANA, 512×512)
-    ├── logo-icon.png       (X only, 512×512)
-    ├── logo-mark.png       (X only, 96×96 — header/footer)
-    ├── og-image.jpg        (1200×630 social preview)
-    ├── favicon.ico
-    ├── favicon-32.png
-    └── apple-touch-icon.png
+├── logo.png            (X + XNANA, 512×512)
+├── logo-icon.png       (X only, 512×512)
+├── logo-mark.png       (X only, 96×96 — header/footer)
+├── og-image.jpg        (1200×630 social preview)
+├── favicon.ico
+├── favicon-32.png
+└── apple-touch-icon.png
 ```
 
 ## Included
 - Hacker Dark Theme with optional light mode (remembered across visits)
-- English / বাংলা language toggle covering the whole page, including skills, projects and the contact form (remembered across visits)
+- English / বাংলা language toggle covering the whole page (remembered across visits)
 - Responsive layout for mobile, tablet and desktop
 - XNANA logo in the header, footer, About section, favicon and social preview
 - Skills and seven project titles supplied by the owner
-- **My Work** section: one-click button to the Google Drive "Service List" folder, plus links to its 4 sub-folders
+- A scrolling marquee strip of skill keywords under the hero
+- **My Work** section: button to the Google Drive "Service List" folder, links to its sub-folders, plus any video links you add from the admin dashboard
 - **How It Works** 3-step guideline (Watch → Get in touch → Start working together)
+- **Request a Service**: visitor picks a service, confirms, and it opens a pre-filled WhatsApp chat to you with a reserved order number (starting at #15)
+- **Latest Updates**: a daily-news feed you post to from the admin dashboard
+- Contact section with icon-only Facebook / Email / WhatsApp buttons (no name/text shown — tapping an icon opens that app directly)
 - Scroll-reveal, hero entrance, floating and hover animations (disabled automatically for users who prefer reduced motion)
-- Certificate and blog placeholders
+- Certificates gallery with real photos you upload from the admin dashboard (falls back to a placeholder until you add the first one)
 - Contact form (Firestore)
-- Firebase Authentication-based admin sign-in
-- Firestore content publishing starter
+- Firebase Authentication-based admin sign-in, with a progressive lockout after repeated failed login attempts
+- Admin dashboard: publish certificates (with photo upload), work videos (by link), projects, blog articles and daily updates — and delete any of them later
 - Admin custom-claim authorization
-- Firestore security rules (strict field allow-list, server timestamp and status checks)
+- Firestore + Storage security rules (strict field allow-list, server timestamp and status checks, 5MB/image-only uploads)
+- Basic submission cooldown on the contact and request forms, on top of the honeypot field
 - SEO metadata, Open Graph preview, favicon and 404 page
 - security.txt, robots.txt and sitemap.xml for search engines and security researchers
 - JSON-LD structured data (Person schema) so search engines understand who the site belongs to
@@ -59,12 +64,13 @@ Keep the files exactly in this layout — the HTML pages load scripts from `js/`
 ## 1. Firebase setup
 1. Create a Firebase project at https://console.firebase.google.com/
 2. Add a Web App in Project Settings.
-3. Copy the Firebase web config into `js/firebase-config.js`.
+3. Copy the Firebase web config into `firebase-config.js`.
 4. Enable **Authentication > Sign-in method > Email/Password**.
 5. Create your own admin user in Authentication.
 6. Create a Cloud Firestore database.
 7. Publish the included `firestore.rules`.
-8. Set the admin custom claim `admin: true` for your account using the Firebase Admin SDK from a trusted local environment. Never put a service-account private key in this website or ZIP.
+8. Create a **Cloud Storage** bucket (Firebase Console → Storage → Get started) and publish the included `storage.rules` — this is only needed for the certificate photo upload feature in the admin dashboard; everything else works without it.
+9. Set the admin custom claim `admin: true` for your account using the Firebase Admin SDK from a trusted local environment. Never put a service-account private key in this website or ZIP.
 
 ### Set the admin custom claim (trusted local machine only)
 Create a separate private Node.js folder, install `firebase-admin`, download a service-account key securely from Firebase Console, and run a script like this locally:
@@ -84,6 +90,18 @@ main().catch(console.error);
 ```
 
 Keep `serviceAccountKey.json` private and outside the public website folder. Do not upload it to GitHub or share it.
+
+### Request-a-Service / WhatsApp orders (optional but recommended)
+The **Request a Service** section lets a visitor pick a service, enter their name and contact, and confirm — this opens a pre-filled WhatsApp chat to **+8801720041639** and (if Firestore is set up) reserves an order number starting at **#15**.
+
+- Works without any extra setup: even if you skip this, the WhatsApp message still opens — it just won't have a reserved order number (it will say "(unsaved)" instead of "#15").
+- To get real, increasing order numbers:
+  1. In Cloud Firestore, create a document at path `meta/orderCounter` with one field: `next` (type: number) = `15`.
+  2. Make sure the `firestore.rules` from this ZIP are published (they already include the rules for `orders` and `meta/orderCounter`).
+  3. Every confirmed request is also saved to the `orders` collection (serial, service, name, contact, status) — you can read these from the Firebase Console, or build a small admin view later to list them.
+- **Important about WhatsApp:** a free "click-to-chat" link (`wa.me`) can only *open* WhatsApp with the message already typed — the visitor still has to tap **Send** themselves. There is no free way to make it send automatically; that needs the paid WhatsApp Business API with a verified business account.
+- To change the WhatsApp number, edit the `WHATSAPP_NUMBER` constant near the top of the "Request-a-service form" section in `app.js`.
+- To add, remove or edit the listed services, edit the `.service-option` blocks inside the `id="request"` section of `index.html`.
 
 ## 2. Run locally
 Because the site uses JavaScript modules and root-relative paths (`/styles.css`, `/assets/...`), run it through a local web server from the project folder rather than opening `index.html` directly:
@@ -123,14 +141,29 @@ If you'd rather use Cloudflare Pages instead of GitHub Pages:
 - Review all details before making the site public.
 
 ## 5. Security limitations before public launch
-This is a starter project, not a completed security audit. Before collecting real visitor data:
-- Add Firebase App Check and enforce it for Firestore where supported.
-- Add robust server-side spam/rate limiting for the public contact form. The included honeypot is only a basic deterrent.
-- Set up a tested backup/export schedule. Firestore backup/export availability and pricing depend on the Firebase/Google Cloud plan.
-- Add a proper analytics provider and consent/privacy notice if required.
-- Test Firestore rules using the Firebase Emulator Suite.
-- Use a strong unique admin password and enable MFA on the Google account protecting Firebase.
-- Consider hosting the contact form through a Cloudflare Worker or another server-side endpoint with rate limiting.
+This is a starter project, not a completed security audit.
+
+**DDoS protection:** GitHub Pages already sits behind GitHub's own CDN (Fastly), which absorbs ordinary traffic spikes and basic DDoS attempts automatically — nothing to configure. Putting Cloudflare in front for extra protection (WAF, custom rate limiting) only works if you buy your own domain name and point its DNS through Cloudflare; it cannot be added in front of a `*.github.io` address you don't own, since Cloudflare needs to control the domain's DNS.
+
+**Brute-force protection:** Firebase Authentication already rate-limits sign-in attempts on its own servers regardless of this website's code. On top of that, the admin login page here adds a visible client-side lockout: after 3 failed attempts it waits 30 seconds, after 5 it waits 2 minutes, after 8 it waits 10 minutes (resets on a successful login). This is a deterrent, not a hard guarantee — a determined attacker bypassing the browser entirely isn't stopped by it, so a strong unique admin password still matters most.
+
+**Form abuse:** The contact form and the Request-a-Service form both have a honeypot field plus a 15-second cooldown between submissions from the same browser tab. This stops casual spam-clicking but is not server-side rate limiting.
+
+Before collecting real visitor data at scale, also consider:
+- Firebase App Check, enforced for Firestore and Storage where supported.
+- A tested backup/export schedule (availability and pricing depend on your Firebase/Google Cloud plan).
+- A proper analytics provider and consent/privacy notice if required.
+- Testing Firestore/Storage rules with the Firebase Emulator Suite.
+- Enabling MFA on the Google account that protects Firebase.
+- A real server-side endpoint (e.g. a Cloudflare Worker) in front of the contact/request forms for stronger rate limiting than a static site alone can do.
+
+## How to log in to the admin panel
+1. Open `https://xnanaofficial-afk.github.io/admin.html` (it is not linked from the public menu on purpose).
+2. Sign in with the email + password of the Firebase Authentication user you created in step 1 above.
+3. It only works once: Firebase is configured in `firebase-config.js`, **and** that account has the `admin: true` custom claim set (see "Set the admin custom claim" below). Without both, sign-in will either fail or say "not authorized as an administrator."
+4. Once signed in, use **Content Manager** to publish a certificate photo, a work video link, a project, a blog article or a daily update — pick the type first, the form fields change to match. Use **Manage Existing Content** below it to delete anything you published.
+
+**About "Photo" and "Video" uploads:** certificate photos are uploaded directly (stored in Firebase Storage, under 5MB, images only). Videos are **not** uploaded as files — you paste a link (YouTube, Google Drive, or anywhere else) instead. This is deliberate: Firebase's free tier has limited storage/bandwidth, and video files are usually too large to host that way for free; linking out is faster and has no quota risk.
 
 ## 6. Current contact details
 - Email: xnanaofficial@gmail.com

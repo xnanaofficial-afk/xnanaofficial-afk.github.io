@@ -1,0 +1,273 @@
+import { firebaseConfig, firebaseReady } from "./firebase-config.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getFirestore, collection, addDoc, doc, runTransaction, serverTimestamp, query, orderBy, limit, getDocs } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const $ = (s) => document.querySelector(s);
+
+// Initialize Firebase once (calling initializeApp on every submit throws a "duplicate app" error).
+const db = firebaseReady ? getFirestore(initializeApp(firebaseConfig)) : null;
+
+// Safe localStorage helpers (storage can be blocked in private mode).
+const store = {
+  get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* ignore */ } }
+};
+
+$("#year").textContent = new Date().getFullYear();
+
+// Mobile menu
+const nav = $("#mainNav"), menuBtn = $("#menuToggle");
+menuBtn.addEventListener("click", () => menuBtn.setAttribute("aria-expanded", nav.classList.toggle("open")));
+nav.querySelectorAll("a").forEach(a => a.addEventListener("click", () => { nav.classList.remove("open"); menuBtn.setAttribute("aria-expanded", "false"); }));
+
+// Theme (saved across visits)
+const themeBtn = $("#themeToggle");
+const applyTheme = (theme) => {
+  document.documentElement.classList.toggle("light", theme === "light");
+  themeBtn.textContent = theme === "light" ? "☾" : "☼";
+};
+let theme = store.get("theme") === "light" ? "light" : "dark";
+applyTheme(theme);
+themeBtn.addEventListener("click", () => { theme = theme === "light" ? "dark" : "light"; store.set("theme", theme); applyTheme(theme); });
+
+// Language (saved across visits)
+const messages = {
+  en: { notReady: "Firebase is not configured yet. Follow README_SETUP.md.", sending: "Sending...", sent: "Message sent. Thank you!", failed: "Could not send the message. Please email directly.", cooldown: "Please wait a moment before sending another message." },
+  bn: { notReady: "Firebase এখনো সেটআপ করা হয়নি। README_SETUP.md দেখুন।", sending: "পাঠানো হচ্ছে...", sent: "বার্তা পাঠানো হয়েছে। ধন্যবাদ!", failed: "বার্তা পাঠানো যায়নি। সরাসরি ইমেইল করুন।", cooldown: "আরেকটা বার্তা পাঠানোর আগে একটু অপেক্ষা করুন।" }
+};
+const reqMessages = {
+  en: { sending: "Preparing your request...", sent: "Request #%d confirmed. Opening WhatsApp — tap Send there.", failed: "Could not reserve an order number, but WhatsApp is opening anyway.", cooldown: "Please wait a moment before sending another request." },
+  bn: { sending: "রিকোয়েস্ট তৈরি হচ্ছে...", sent: "রিকোয়েস্ট #%d কনফার্ম হয়েছে। WhatsApp খুলছে — সেখানে Send চাপুন।", failed: "অর্ডার নম্বর সেভ করা যায়নি, তবে WhatsApp খুলছে।", cooldown: "আরেকটা রিকোয়েস্ট পাঠানোর আগে একটু অপেক্ষা করুন।" }
+};
+// Basic abuse deterrence: block rapid repeat submissions from the same browser tab
+// (on top of the honeypot field). Not a substitute for server-side rate limiting,
+// but it stops casual spam-clicking without needing a paid service.
+const COOLDOWN_MS = 15000;
+let lastContactSubmit = 0, lastRequestSubmit = 0;
+let language = store.get("lang") === "bn" ? "bn" : "en";
+let lastStatus = null;
+const status = $("#formStatus");
+const setStatus = (key) => { lastStatus = key; status.textContent = key ? messages[language][key] : ""; };
+let lastReqStatus = null, lastReqNumber = null;
+const reqStatus = $("#requestStatus");
+const setReqStatus = (key, num) => {
+  lastReqStatus = key; lastReqNumber = num;
+  reqStatus.textContent = key ? reqMessages[language][key].replace("%d", num) : "";
+};
+const applyLanguage = () => {
+  document.documentElement.lang = language;
+  $("#langToggle").textContent = language === "en" ? "বাংলা" : "English";
+  document.querySelectorAll("[data-en][data-bn]").forEach(el => { el.textContent = el.dataset[language]; });
+  setStatus(lastStatus);
+  setReqStatus(lastReqStatus, lastReqNumber);
+};
+applyLanguage();
+$("#langToggle").addEventListener("click", () => { language = language === "en" ? "bn" : "en"; store.set("lang", language); applyLanguage(); });
+
+// Typing effect
+const lines = ["whoami", "learning security", "building responsibly", "root@Xnana"];
+let line = 0;
+setInterval(() => { const target = $("#typedText"); if (target) target.textContent = lines[++line % lines.length]; }, 2600);
+
+// Contact form
+$("#contactForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const data = new FormData(form);
+  if (data.get("website")) return; // honeypot
+  if (Date.now() - lastContactSubmit < COOLDOWN_MS) { setStatus("cooldown"); return; }
+  if (!db) { setStatus("notReady"); return; }
+  lastContactSubmit = Date.now();
+  const button = form.querySelector("button[type=submit]");
+  button.disabled = true; setStatus("sending");
+  try {
+    await addDoc(collection(db, "messages"), {
+      name: String(data.get("name")).trim(),
+      email: String(data.get("email")).trim(),
+      message: String(data.get("message")).trim(),
+      createdAt: serverTimestamp(),
+      status: "new"
+    });
+    setStatus("sent");
+    form.reset();
+  } catch (error) {
+    console.error(error); setStatus("failed");
+  } finally { button.disabled = false; }
+});
+
+// Request-a-service form: reserves an order number (starting at 15) via a Firestore
+// transaction, saves the order, then opens a prefilled WhatsApp chat so the visitor
+// just has to tap Send. If Firebase isn't reachable the order isn't lost — WhatsApp
+// still opens, just without a reserved number.
+const WHATSAPP_NUMBER = "8801720041639";
+const requestForm = $("#requestForm");
+if (requestForm) {
+  requestForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    if (data.get("website")) return; // honeypot
+    if (Date.now() - lastRequestSubmit < COOLDOWN_MS) { setReqStatus("cooldown"); return; }
+    const service = String(data.get("service") || "").trim();
+    const name = String(data.get("name") || "").trim();
+    const contact = String(data.get("contact") || "").trim();
+    if (!service || !name || !contact) return;
+    lastRequestSubmit = Date.now();
+    const button = form.querySelector("button[type=submit]");
+    button.disabled = true; setReqStatus("sending");
+    let serial = null;
+    try {
+      if (db) {
+        const counterRef = doc(db, "meta", "orderCounter");
+        serial = await runTransaction(db, async (tx) => {
+          const snap = await tx.get(counterRef);
+          const current = snap.exists() && typeof snap.data().next === "number" ? snap.data().next : 15;
+          tx.set(counterRef, { next: current + 1 }, { merge: true });
+          return current;
+        });
+        await addDoc(collection(db, "orders"), {
+          serial, service, name, contact, createdAt: serverTimestamp(), status: "new"
+        });
+      }
+    } catch (error) {
+      console.error(error);
+      serial = null;
+    }
+    const orderLabel = serial !== null ? `#${serial}` : "(unsaved)";
+    const text = encodeURIComponent(
+      `New Service Request ${orderLabel}\nService: ${service}\nName: ${name}\nContact: ${contact}`
+    );
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, "_blank", "noopener");
+    setReqStatus(serial !== null ? "sent" : "failed", serial);
+    form.reset();
+    button.disabled = false;
+  });
+}
+
+// Public content loader: certificates, daily updates and extra work-sample videos
+// published from the admin dashboard. Quietly does nothing if Firebase isn't
+// configured yet or a collection is empty — the static placeholders stay as-is.
+(async () => {
+  if (!db) return;
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  try {
+    const grid = $("#certificatesGrid"), empty = $("#certificatesEmpty");
+    const snap = await getDocs(query(collection(db, "certificates"), orderBy("createdAt", "desc")));
+    if (!snap.empty) {
+      empty.remove();
+      snap.forEach((d) => {
+        const c = d.data();
+        const card = document.createElement("article");
+        card.className = "certificate-card";
+        card.innerHTML = `${c.imageUrl ? `<img src="${c.imageUrl}" alt="${esc(c.title || "")}" loading="lazy">` : ""}<div class="cert-body"><h3>${esc(c.title || "")}</h3>${c.description ? `<p>${esc(c.description)}</p>` : ""}</div>`;
+        grid.appendChild(card);
+      });
+    }
+  } catch (error) { console.error(error); }
+
+  try {
+    const list = $("#updatesList"), empty = $("#updatesEmpty");
+    const snap = await getDocs(query(collection(db, "updates"), orderBy("createdAt", "desc"), limit(10)));
+    if (!snap.empty) {
+      empty.remove();
+      snap.forEach((d) => {
+        const u = d.data();
+        const when = u.createdAt && u.createdAt.toDate ? u.createdAt.toDate().toLocaleDateString() : "";
+        const item = document.createElement("article");
+        item.className = "update-item";
+        item.innerHTML = `${when ? `<time>${esc(when)}</time>` : ""}<h3>${esc(u.title || "")}</h3>${u.description ? `<p>${esc(u.description)}</p>` : ""}`;
+        list.appendChild(item);
+      });
+    }
+  } catch (error) { console.error(error); }
+
+  try {
+    const grid = document.querySelector(".work-grid");
+    const snap = await getDocs(query(collection(db, "videos"), orderBy("createdAt", "desc")));
+    if (grid && !snap.empty) {
+      let n = grid.querySelectorAll(".work-card").length;
+      snap.forEach((d) => {
+        const v = d.data(); if (!v.url) return;
+        n += 1;
+        const a = document.createElement("a");
+        a.className = "work-card"; a.href = v.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+        a.innerHTML = `<span class="work-num">${String(n).padStart(2, "0")}</span><h3>${esc(v.title || "Watch")}</h3><span class="work-open">Open video ↗</span>`;
+        grid.appendChild(a);
+      });
+    }
+  } catch (error) { console.error(error); }
+})();
+
+// Scroll-reveal animation for every reading block (content stays visible if JS or IntersectionObserver is unavailable)
+(() => {
+  if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  // Whole blocks: fade + rise together (keeps related text, like a card's title and body, moving as one group).
+  const blocks = document.querySelectorAll(".about-card, .skill-card, .project-card, .work-hero, .work-card, .step, .empty-state, .contact-form");
+  blocks.forEach((el, i) => { el.classList.add("reveal"); el.style.setProperty("--d", ((i % 3) * 0.09) + "s"); });
+
+  // Text that reads top to bottom (headings, standalone paragraphs, link list, footer): reveal line by line.
+  const textEls = document.querySelectorAll(
+    ".section-heading > *, .contact-info > a, .contact-info span, .cv-box, .hero-copy > p, footer > *"
+  );
+  textEls.forEach((el, i) => { el.classList.add("reveal-line"); el.style.setProperty("--d", ((i % 4) * 0.08) + "s"); });
+
+  const all = [...blocks, ...textEls];
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      const el = e.target; el.classList.add("in"); io.unobserve(el);
+      setTimeout(() => { el.classList.remove("reveal", "reveal-line", "in"); el.style.removeProperty("--d"); }, 1200);
+    });
+  }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+  all.forEach((el) => io.observe(el));
+})();
+
+// Click sound + ripple feedback on interactive elements (synthesized, no audio file needed)
+(() => {
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let audioCtx = null;
+  const getCtx = () => {
+    try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === "suspended") audioCtx.resume(); return audioCtx; }
+    catch { return null; }
+  };
+  // Short "terminal blip": a quick sine tone with a fast exponential decay.
+  const playClick = (variant = "default") => {
+    const ctx = getCtx(); if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator(); const gain = ctx.createGain();
+    osc.type = "sine";
+    const freq = variant === "toggle" ? 740 : variant === "submit" ? 620 : 880;
+    osc.frequency.setValueAtTime(freq, now);
+    osc.frequency.exponentialRampToValueAtTime(freq * 0.6, now + 0.09);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.11, now + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(now); osc.stop(now + 0.15);
+  };
+
+  const addRipple = (el, evt) => {
+    if (reduceMotion) return;
+    const r = el.getBoundingClientRect();
+    const x = (evt.clientX ?? r.left + r.width / 2) - r.left;
+    const y = (evt.clientY ?? r.top + r.height / 2) - r.top;
+    const span = document.createElement("span");
+    span.className = "click-ripple";
+    span.style.left = x + "px"; span.style.top = y + "px";
+    el.appendChild(span);
+    span.addEventListener("animationend", () => span.remove());
+  };
+
+  const SELECTOR = ".btn, nav a, .lang-btn, .theme-btn, .menu-toggle, .work-card, .project-card, .skill-card, .step, .service-option, .icon-btn, .certificate-card, footer a";
+  document.addEventListener("click", (evt) => {
+    const el = evt.target.closest(SELECTOR);
+    if (!el) return;
+    const variant = el.matches(".lang-btn, .theme-btn, .menu-toggle") ? "toggle" : el.matches('[type="submit"]') ? "submit" : "default";
+    playClick(variant);
+    if (getComputedStyle(el).position === "static") el.style.position = "relative";
+    el.style.overflow = el.style.overflow || "hidden";
+    addRipple(el, evt);
+  }, { passive: true });
+})();

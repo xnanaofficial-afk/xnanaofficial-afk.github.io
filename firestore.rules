@@ -24,10 +24,43 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
+    // Shared counter that hands out the next order serial number (starts at 15).
+    // Visitors may only read it, or move it forward by exactly 1 when they place an order.
+    match /meta/orderCounter {
+      allow read: if true;
+      allow create: if
+        request.resource.data.keys().hasOnly(['next']) &&
+        request.resource.data.next == 16;
+      allow update: if
+        request.resource.data.keys().hasOnly(['next']) &&
+        resource.data.next is int &&
+        request.resource.data.next == resource.data.next + 1;
+      allow delete: if false;
+    }
+
+    // Public visitors may submit a service request/order, but cannot read orders back.
+    match /orders/{orderId} {
+      allow create: if
+        request.resource.data.keys().hasOnly(['serial','service','name','contact','createdAt','status']) &&
+        request.resource.data.keys().hasAll(['serial','service','name','contact','createdAt','status']) &&
+        request.resource.data.serial is int &&
+        request.resource.data.service is string &&
+        request.resource.data.service.size() > 0 && request.resource.data.service.size() <= 200 &&
+        request.resource.data.name is string &&
+        request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100 &&
+        request.resource.data.contact is string &&
+        request.resource.data.contact.size() > 0 && request.resource.data.contact.size() <= 150 &&
+        request.resource.data.status == 'new' &&
+        request.resource.data.createdAt == request.time;
+      allow read, update, delete: if isAdmin();
+    }
+
     // Public read for published portfolio content; only admins can change it.
+    // 'videos'  -> work-sample video links shown in "My Work"
+    // 'updates' -> short "Daily Update" news posts shown in "Latest Updates"
     match /{collectionName}/{documentId} {
-      allow read: if collectionName in ['projects','posts','certificates'];
-      allow create, update, delete: if isAdmin() && collectionName in ['projects','posts','certificates'];
+      allow read: if collectionName in ['projects','posts','certificates','videos','updates'];
+      allow create, update, delete: if isAdmin() && collectionName in ['projects','posts','certificates','videos','updates'];
     }
   }
 }
