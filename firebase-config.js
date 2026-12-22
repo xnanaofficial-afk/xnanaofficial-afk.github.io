@@ -1,11 +1,10 @@
-// Paste your Firebase web app configuration here.
-// Firebase Console > Project settings > Your apps > SDK setup and configuration.
 export const firebaseConfig = {
-  apiKey: "PASTE_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.appspot.com",
-  messagingSenderId: "PASTE_MESSAGING_SENDER_ID",
-  appId: "PASTE_APP_ID"
+  apiKey: "AIzaSyCWzRXKA2b4srziaOh9lqjwIv3s5kT-l8",
+  authDomain: "xnana-cyber-security.firebaseapp.com",
+  projectId: "xnana-cyber-security",
+  storageBucket: "xnana-cyber-security.firebasestorage.app",
+  messagingSenderId: "982037077404",
+  appId: "1:982037077404:web:00f594d4a713db0a3cbc59"
 };
-export const firebaseReady = !Object.values(firebaseConfig).some(v => String(v).includes("PASTE") || String(v).includes("YOUR_PROJECT_ID"));
+
+export const firebaseReady = true;
