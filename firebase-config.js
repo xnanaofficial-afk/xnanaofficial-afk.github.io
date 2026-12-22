@@ -1,3 +1,4 @@
+
 export const firebaseConfig = {
   apiKey: "AIzaSyCWzRXKA2b4srziaOh9lqjwIv3s5kT-l8",
   authDomain: "xnana-cyber-security.firebaseapp.com",
