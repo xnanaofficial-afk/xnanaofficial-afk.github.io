@@ -22,31 +22,21 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-import {
-  getStorage,
-  ref,
-  uploadBytes,
-  getDownloadURL,
-  deleteObject
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
-
 // =====================================
 // INITIALIZE FIREBASE
 // =====================================
 
 const $ = selector => document.querySelector(selector);
 
-let auth, db, storage;
+let auth, db;
 
 if (firebaseReady) {
   const app = initializeApp(firebaseConfig);
-
   auth = getAuth(app);
   db = getFirestore(app);
-  storage = getStorage(app);
 } else {
   $("#loginStatus").textContent =
-    "Add your Firebase configuration in firebase-config.js first.";
+    "Add your Firebase configuration first.";
 }
 
 // =====================================
@@ -73,10 +63,7 @@ const writeFails = value => {
 };
 
 const lockSecondsLeft = () =>
-  Math.max(
-    0,
-    Math.ceil((readFails().until - Date.now()) / 1000)
-  );
+  Math.max(0, Math.ceil((readFails().until - Date.now()) / 1000));
 
 const lockDurationFor = count => {
   if (count >= 8) return 10 * 60 * 1000;
@@ -104,7 +91,6 @@ const showLockCountdown = () => {
   };
 
   tick();
-
   lockTimer = setInterval(tick, 1000);
 };
 
@@ -131,7 +117,6 @@ $("#loginForm").addEventListener("submit", async e => {
   }
 
   const form = new FormData(e.currentTarget);
-
   const email = String(form.get("email") || "").trim();
   const password = String(form.get("password") || "");
 
@@ -141,43 +126,28 @@ $("#loginForm").addEventListener("submit", async e => {
   $("#loginStatus").textContent = "Signing in...";
 
   try {
-    await signInWithEmailAndPassword(
-      auth,
-      email,
-      password
-    );
+    await signInWithEmailAndPassword(auth, email, password);
 
-    writeFails({
-      count: 0,
-      until: 0
-    });
-
+    writeFails({ count: 0, until: 0 });
     $("#loginStatus").textContent = "Login successful.";
 
   } catch (err) {
     console.error("Firebase Login Error:", err);
 
     if (err.code === "auth/too-many-requests") {
-
       $("#loginStatus").textContent =
-        "Firebase temporarily blocked sign-in attempts. Please wait before trying again.";
+        "Firebase temporarily blocked sign-in attempts. Please wait.";
 
     } else if (
       err.code === "auth/invalid-credential" ||
       err.code === "auth/wrong-password" ||
       err.code === "auth/user-not-found"
     ) {
-
       const fails = readFails();
       const count = fails.count + 1;
+      const until = Date.now() + lockDurationFor(count);
 
-      const until =
-        Date.now() + lockDurationFor(count);
-
-      writeFails({
-        count,
-        until
-      });
+      writeFails({ count, until });
 
       if (until > Date.now()) {
         showLockCountdown();
@@ -187,10 +157,8 @@ $("#loginForm").addEventListener("submit", async e => {
       }
 
     } else {
-
       $("#loginStatus").textContent =
         `Login error: ${err.code || err.message}`;
-
     }
 
   } finally {
@@ -204,7 +172,6 @@ $("#loginForm").addEventListener("submit", async e => {
 
 if (auth) {
   onAuthStateChanged(auth, async user => {
-
     if (!user) {
       $("#loginPanel").hidden = false;
       $("#dashboard").hidden = true;
@@ -212,15 +179,12 @@ if (auth) {
     }
 
     try {
-      // Refresh Firebase ID token
       await user.getIdToken(true);
-
       const token = await user.getIdTokenResult();
 
       if (token.claims.admin !== true) {
-
         $("#loginStatus").textContent =
-          "This account is signed in but is not authorized as an administrator.";
+          "This account is not authorized as an administrator.";
 
         await signOut(auth);
         return;
@@ -235,7 +199,7 @@ if (auth) {
       console.error("Admin authorization error:", err);
 
       $("#loginStatus").textContent =
-        "Could not verify admin permission. Please sign in again.";
+        "Could not verify admin permission.";
 
       await signOut(auth);
     }
@@ -247,9 +211,7 @@ if (auth) {
 // =====================================
 
 $("#logoutBtn").addEventListener("click", () => {
-  if (auth) {
-    signOut(auth);
-  }
+  if (auth) signOut(auth);
 });
 
 // =====================================
@@ -261,24 +223,28 @@ const descField = $("#descriptionField");
 const urlField = $("#urlField");
 const photoField = $("#photoField");
 
-const syncFields = () => {
+const photoInput = photoField.querySelector("input");
 
+const syncFields = () => {
   const type = typeField.value;
 
   photoField.hidden = type !== "certificates";
+
+  // Use an image URL instead of file upload.
+  photoInput.type = "url";
+  photoInput.placeholder = "Paste direct image URL (https://...)";
+  photoInput.accept = "";
+
+  photoInput.required = type === "certificates";
 
   urlField.hidden =
     type === "updates" ||
     type === "certificates";
 
   descField.hidden = false;
-
-  photoField.querySelector("input").required =
-    type === "certificates";
 };
 
 typeField.addEventListener("change", syncFields);
-
 syncFields();
 
 // =====================================
@@ -286,7 +252,6 @@ syncFields();
 // =====================================
 
 $("#contentForm").addEventListener("submit", async e => {
-
   e.preventDefault();
 
   if (!auth || !auth.currentUser) return;
@@ -296,26 +261,15 @@ $("#contentForm").addEventListener("submit", async e => {
 
   const type = f.get("type");
 
-  const title = String(
-    f.get("title") || ""
-  ).trim();
-
-  const description = String(
-    f.get("description") || ""
-  ).trim();
-
-  const url = String(
-    f.get("url") || ""
-  ).trim();
-
-  const photo =
-    form.querySelector('input[name="photo"]').files[0];
+  const title = String(f.get("title") || "").trim();
+  const description = String(f.get("description") || "").trim();
+  const url = String(f.get("url") || "").trim();
+  const imageUrl = String(f.get("photo") || "").trim();
 
   const status = $("#contentStatus");
   const progress = $("#uploadProgress");
 
-  const button =
-    form.querySelector('button[type="submit"]');
+  const button = form.querySelector('button[type="submit"]');
 
   status.textContent = "";
   progress.textContent = "";
@@ -325,24 +279,26 @@ $("#contentForm").addEventListener("submit", async e => {
     return;
   }
 
-  if (type === "certificates" && !photo) {
-    status.textContent = "Choose a photo to upload.";
-    return;
+  if (type === "certificates") {
+    if (!imageUrl) {
+      status.textContent = "Paste an image URL.";
+      return;
+    }
+
+    if (!/^https:\/\//i.test(imageUrl)) {
+      status.textContent = "Image URL must start with https://";
+      return;
+    }
   }
 
-  if (
-    type === "certificates" &&
-    photo.size > 5 * 1024 * 1024
-  ) {
-    status.textContent =
-      "Photo must be smaller than 5MB.";
+  if (type === "videos" && !url) {
+    status.textContent = "Paste a video link.";
     return;
   }
 
   button.disabled = true;
 
   try {
-
     const payload = {
       title,
       createdAt: serverTimestamp(),
@@ -350,75 +306,42 @@ $("#contentForm").addEventListener("submit", async e => {
     };
 
     if (type === "updates") {
-
       payload.description = description;
 
     } else if (type === "videos") {
-
-      if (!url) {
-        status.textContent = "Paste a video link.";
-        return;
-      }
-
       payload.description = description;
       payload.url = url;
 
     } else if (type === "certificates") {
-
-      progress.textContent = "Uploading photo...";
-
-      const path =
-        `certificates/${Date.now()}-${photo.name.replace(/[^a-zA-Z0-9_.-]/g, "_")}`;
-
-      const fileRef = ref(storage, path);
-
-      await uploadBytes(
-        fileRef,
-        photo,
-        { contentType: photo.type }
-      );
-
-      payload.imageUrl =
-        await getDownloadURL(fileRef);
-
-      payload.storagePath = path;
-
+      payload.imageUrl = imageUrl;
       payload.description = description;
-
-      progress.textContent = "";
 
     } else {
-
       payload.description = description;
       payload.url = url;
-
     }
 
-    await addDoc(
-      collection(db, type),
-      payload
-    );
+    progress.textContent = "Publishing...";
 
-    status.textContent =
-      "Published successfully.";
+    await addDoc(collection(db, type), payload);
+
+    status.textContent = "Published successfully.";
+    progress.textContent = "";
 
     form.reset();
-
     syncFields();
 
     loadManageList();
 
   } catch (err) {
-
     status.textContent =
-      "Publish failed. Check Firestore/Storage rules and admin permissions.";
+      "Publish failed. Check Firestore rules and admin permissions.";
 
     console.error("Publish Error:", err);
 
   } finally {
-
     button.disabled = false;
-
+    progress.textContent = "";
   }
 });
 
@@ -435,7 +358,6 @@ const TYPE_LABELS = {
 };
 
 async function loadManageList() {
-
   const list = $("#manageList");
 
   if (!db) {
@@ -443,15 +365,12 @@ async function loadManageList() {
     return;
   }
 
-  list.innerHTML =
-    '<p class="muted">Loading…</p>';
+  list.innerHTML = '<p class="muted">Loading…</p>';
 
   const rows = [];
 
   for (const type of Object.keys(TYPE_LABELS)) {
-
     try {
-
       const snap = await getDocs(
         query(
           collection(db, type),
@@ -468,27 +387,19 @@ async function loadManageList() {
       });
 
     } catch (err) {
-
-      console.error(
-        `Could not load ${type}`,
-        err
-      );
-
+      console.error(`Could not load ${type}`, err);
     }
   }
 
   if (!rows.length) {
-    list.innerHTML =
-      '<p class="muted">Nothing published yet.</p>';
+    list.innerHTML = '<p class="muted">Nothing published yet.</p>';
     return;
   }
 
   list.innerHTML = "";
 
   rows.forEach(row => {
-
     const item = document.createElement("div");
-
     item.className = "manage-item";
 
     const thumb = row.imageUrl
@@ -512,12 +423,10 @@ async function loadManageList() {
       </button>
     `;
 
-    item
-      .querySelector(".manage-delete")
+    item.querySelector(".manage-delete")
       .addEventListener("click", () => deleteItem(row));
 
     list.appendChild(item);
-
   });
 }
 
@@ -526,47 +435,17 @@ async function loadManageList() {
 // =====================================
 
 async function deleteItem(row) {
-
-  if (
-    !confirm(
-      `Delete "${row.title}"? This cannot be undone.`
-    )
-  ) return;
+  if (!confirm(`Delete "${row.title}"? This cannot be undone.`)) {
+    return;
+  }
 
   try {
-
-    if (row.storagePath && storage) {
-
-      try {
-
-        await deleteObject(
-          ref(storage, row.storagePath)
-        );
-
-      } catch (err) {
-
-        console.error(
-          "Storage delete failed",
-          err
-        );
-
-      }
-    }
-
-    await deleteDoc(
-      doc(db, row.type, row.id)
-    );
-
+    await deleteDoc(doc(db, row.type, row.id));
     loadManageList();
 
   } catch (err) {
-
-    alert(
-      "Delete failed. Check Firestore rules and admin permissions."
-    );
-
+    alert("Delete failed. Check Firestore rules and admin permissions.");
     console.error(err);
-
   }
 }
 
@@ -575,7 +454,6 @@ async function deleteItem(row) {
 // =====================================
 
 function escapeHtml(value) {
-
   return String(value).replace(
     /[&<>"']/g,
     char => ({
@@ -586,5 +464,4 @@ function escapeHtml(value) {
       "'": "&#39;"
     }[char])
   );
-
 }
