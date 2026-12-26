@@ -293,13 +293,10 @@ const syncFields = () => {
   const type = typeField.value;
 
   photoField.hidden = type !== "certificates";
-
-  // Use an image URL instead of file upload.
-  photoInput.type = "url";
-  photoInput.placeholder = "Paste direct image URL (https://...)";
-  photoInput.accept = "";
-
-  photoInput.required = type === "certificates";
+  photoInput.type = "file";
+  photoInput.accept = "image/jpeg,image/png,image/webp";
+  photoInput.required = type === "certificates" && !editingItem?.imageUrl;
+  photoInput.disabled = type !== "certificates";
 
   urlField.hidden =
     type === "updates" ||
@@ -346,7 +343,8 @@ $("#contentForm").addEventListener("submit", async e => {
   const title = String(f.get("title") || "").trim();
   const description = String(f.get("description") || "").trim();
   const url = String(f.get("url") || "").trim();
-  const imageUrl = String(f.get("photo") || "").trim();
+  const imageFile = f.get("photo");
+  const selectedImage = imageFile instanceof File && imageFile.size > 0 ? imageFile : null;
 
   const status = $("#contentStatus");
   const progress = $("#uploadProgress");
@@ -362,13 +360,16 @@ $("#contentForm").addEventListener("submit", async e => {
   }
 
   if (type === "certificates") {
-    if (!imageUrl) {
-      status.textContent = "Paste an image URL.";
+    if (!selectedImage && !editingItem?.imageUrl) {
+      status.textContent = "Choose a certificate image from your device.";
       return;
     }
-
-    if (!/^https:\/\//i.test(imageUrl)) {
-      status.textContent = "Image URL must start with https://";
+    if (selectedImage && !["image/jpeg", "image/png", "image/webp"].includes(selectedImage.type)) {
+      status.textContent = "Only JPG, PNG, and WebP images are allowed.";
+      return;
+    }
+    if (selectedImage && selectedImage.size > 5 * 1024 * 1024) {
+      status.textContent = "Image must be 5 MB or smaller.";
       return;
     }
   }
@@ -420,8 +421,7 @@ $("#contentForm").addEventListener("submit", async e => {
     loadManageList();
 
   } catch (err) {
-    status.textContent =
-      "Publish failed. Check Firestore rules and admin permissions.";
+    status.textContent = err.message || "Publish failed. Check Worker settings and admin permissions.";
 
     console.error("Publish Error:", err);
 
@@ -620,7 +620,7 @@ async function loadManageList() {
 // =====================================
 
 function startEdit(row) {
-  editingItem = { type: row.type, id: row.id };
+  editingItem = { type: row.type, id: row.id, imageUrl: row.imageUrl || "" };
   typeField.value = row.type;
   typeField.disabled = true;
   syncFields();
@@ -629,7 +629,12 @@ function startEdit(row) {
   form.elements.title.value = row.title || "";
   form.elements.description.value = row.description || "";
   form.elements.url.value = row.url || "";
-  form.elements.photo.value = row.imageUrl || "";
+  form.elements.photo.value = "";
+  if (row.type === "certificates" && row.imageUrl) {
+    photoInput.required = false;
+    photoInput.title = "Leave empty to keep the current image. Choose a new file to replace it.";
+    photoInput.setAttribute("aria-label", "Choose a replacement certificate image; leave empty to keep current image");
+  }
 
   submitButton.textContent = "Save Changes";
   cancelEditButton.hidden = false;
