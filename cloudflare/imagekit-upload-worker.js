@@ -1,15 +1,6 @@
-/**
- * XNANA ImageKit upload proxy
- *
- * Cloudflare Worker settings:
- *   Secret: IMAGEKIT_PRIVATE_KEY = ImageKit private key
- *   Variable: FIREBASE_PROJECT_ID = xnana-cyber-security
- *   Variable: ALLOWED_ORIGIN = https://xnanaofficial-afk.github.io
- *
- * Do not put the ImageKit private key in source control or browser code.
- */
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+const FIREBASE_KEYS_URL = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
 
 function corsHeaders(origin, allowedOrigin) {
   return {
@@ -28,23 +19,61 @@ function json(data, status, cors) {
   });
 }
 
+function decodeBase64Url(value) {
+  const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
+  const padded = base64 + "=".repeat((4 - base64.length % 4) % 4);
+  const binary = atob(padded);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
 async function verifyAdminToken(token, projectId) {
-  const response = await fetch(
-    "https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(token),
-    { headers: { "Accept": "application/json" } }
-  );
-  if (!response.ok) return false;
+  const parts = token.split(".");
+  if (parts.length !== 3) return false;
 
-  const claims = await response.json();
+  let header;
+  let claims;
+  try {
+    header = JSON.parse(new TextDecoder().decode(decodeBase64Url(parts[0])));
+    claims = JSON.parse(new TextDecoder().decode(decodeBase64Url(parts[1])));
+  } catch {
+    return false;
+  }
+
+  if (header.alg !== "RS256" || !header.kid) return false;
+
   const now = Math.floor(Date.now() / 1000);
+  if (
+    claims.aud !== projectId ||
+    claims.iss !== "https://securetoken.google.com/" + projectId ||
+    typeof claims.sub !== "string" ||
+    claims.sub.length === 0 ||
+    Number(claims.exp) <= now ||
+    Number(claims.iat) > now + 60 ||
+    (claims.admin !== true && claims.admin !== "true")
+  ) return false;
 
-  return claims.aud === projectId &&
-    claims.iss === "https://securetoken.google.com/" + projectId &&
-    Number(claims.exp) > now &&
-    Number(claims.iat) <= now + 60 &&
-    typeof claims.sub === "string" &&
-    claims.sub.length > 0 &&
-    (claims.admin === true || claims.admin === "true");
+  const keysResponse = await fetch(FIREBASE_KEYS_URL);
+  if (!keysResponse.ok) return false;
+  const keySet = await keysResponse.json();
+  const jwk = (keySet.keys || []).find(key => key.kid === header.kid);
+  if (!jwk) return false;
+
+  const publicKey = await crypto.subtle.importKey(
+    "jwk",
+    jwk,
+    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+    false,
+    ["verify"]
+  );
+
+  return crypto.subtle.verify(
+    "RSASSA-PKCS1-v1_5",
+    publicKey,
+    decodeBase64Url(parts[2]),
+    new TextEncoder().encode(parts[0] + "." + parts[1])
+  );
 }
 
 export default {
@@ -101,7 +130,7 @@ export default {
       }
 
       return json({ url: result.url, fileId: result.fileId, name: result.name }, 200, cors);
-    } catch (error) {
+    } catch {
       return json({ error: "Upload failed.", details: "Please check your connection and try again." }, 500, cors);
     }
   }
