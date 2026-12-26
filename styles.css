@@ -138,3 +138,8 @@
 .blog-post-card time{font:10px 'DM Mono',monospace;letter-spacing:1px;color:var(--green)}
 .blog-post-card h3{margin:0;font-size:17px}
 .blog-post-card p{margin:0;color:var(--muted);font-size:13px;white-space:pre-wrap}
+
+
+/* Uploaded media in public news and blog cards */
+.feed-image{display:block;width:100%;max-height:340px;object-fit:cover;border:1px solid var(--line);border-radius:8px;margin:8px 0 10px;background:var(--panel)}
+.update-item .feed-image{max-width:760px;max-height:420px}
