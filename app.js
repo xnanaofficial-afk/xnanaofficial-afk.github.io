@@ -157,7 +157,7 @@ if (requestForm) {
 
   try {
     const grid = $("#certificatesGrid"), empty = $("#certificatesEmpty");
-    const snap = await getDocs(query(collection(db, "certificates"), orderBy("createdAt", "desc")));
+    const snap = await getDocs(query(collection(db, "certificates"), where("published", "==", true), orderBy("createdAt", "desc")));
     if (!snap.empty) {
       empty.remove();
       snap.forEach((d) => {
@@ -239,7 +239,7 @@ if (requestForm) {
 
   try {
     const list = $("#updatesList"), empty = $("#updatesEmpty");
-    const snap = await getDocs(query(collection(db, "updates"), orderBy("createdAt", "desc"), limit(10)));
+    const snap = await getDocs(query(collection(db, "updates"), where("published", "==", true), orderBy("createdAt", "desc"), limit(10)));
     if (!snap.empty) {
       empty?.remove();
       for (const d of snap.docs) {
@@ -256,7 +256,7 @@ if (requestForm) {
 
   try {
     const grid = $("#blogPostsGrid"), empty = $("#blogPostsEmpty");
-    const snap = await getDocs(query(collection(db, "posts"), orderBy("createdAt", "desc"), limit(20)));
+    const snap = await getDocs(query(collection(db, "posts"), where("published", "==", true), orderBy("createdAt", "desc"), limit(20)));
     if (!snap.empty) {
       empty?.remove();
       for (const d of snap.docs) {
@@ -272,7 +272,7 @@ if (requestForm) {
 
   try {
     const grid = document.querySelector(".work-grid");
-    const snap = await getDocs(query(collection(db, "videos"), orderBy("createdAt", "desc")));
+    const snap = await getDocs(query(collection(db, "videos"), where("published", "==", true), orderBy("createdAt", "desc")));
     if (grid && !snap.empty) {
       let n = grid.querySelectorAll(".work-card").length;
       snap.forEach((d) => {
