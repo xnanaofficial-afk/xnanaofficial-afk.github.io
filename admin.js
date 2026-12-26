@@ -691,6 +691,22 @@ async function loadManageList() {
     }
   }
 
+  // One-time compatibility migration: content created before Draft/Publish
+  // had no published field. Preserve it as published so it remains public.
+  for (const row of rows) {
+    if (typeof row.published !== "boolean") {
+      try {
+        await updateDoc(doc(db, row.type, row.id), {
+          published: true,
+          updatedAt: serverTimestamp()
+        });
+        row.published = true;
+      } catch (migrationError) {
+        console.error("Could not restore legacy published content:", row.type, row.id, migrationError);
+      }
+    }
+  }
+
   rows.sort((a, b) => {
     const at = a.createdAt && a.createdAt.toMillis ? a.createdAt.toMillis() : 0;
     const bt = b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : 0;
