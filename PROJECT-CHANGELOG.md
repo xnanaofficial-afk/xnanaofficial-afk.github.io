@@ -1,0 +1,77 @@
+# XNANA Website — Project Changelog & Test Checklist
+
+Last updated: 2026-12-27
+
+This file records website work so the owner can review changes later. “Implemented” means code was committed; it does not mean the live website was independently tested. User-confirmed tests are marked separately.
+
+## Latest work
+
+### Public Gallery — full-size photo preview
+- Added a click-to-enlarge preview for each photo in the public Gallery.
+- Added a close button and click-outside-to-close behavior.
+- Uses the browser's native dialog, so Escape closes the preview and keyboard focus is handled by the browser.
+- Kept the normal gallery layout compact; the full image opens only when selected.
+- Files: `app.js`, `index.html`, `styles.css`.
+- Status: Implemented and committed; live test still pending.
+
+### Earlier Gallery improvements
+- Public Gallery has separate Photos and Videos sections.
+- Published photos from Certificates, Daily News, Blog, and Projects are listed newest-first in a vertical layout.
+- Published videos are listed separately with a Watch Video link.
+- Gallery photo display size was reduced to avoid oversized images.
+- Older content without a `createdAt` value is included in public queries.
+- Status: Implemented; the owner should verify the live Gallery and publishing/unpublishing behavior.
+
+### Admin publishing and content management
+- Draft / Preview / Publish / Unpublish controls.
+- Content Manager supports title search and content-type filtering.
+- Edit, cancel edit, delete, and image preview.
+- Single-item unpublish targeting was hardened so document identity cannot be overwritten by stored data fields.
+- Legacy content without a published flag is migrated to published; explicit drafts are preserved.
+- Media Library aggregates uploaded images and supports preview, search, and content-type filtering.
+- Status: Search/filter, Media Library, and content preview were confirmed by the owner. Publishing and unpublishing need a final live check after the latest identity fix.
+
+### Admin dashboard and inbox
+- Dashboard overview with content totals, inbox totals, recent activity, refresh, loading and error states.
+- Contact Messages and Service Orders inbox with filters, read/new status, delete, and email/WhatsApp reply actions.
+- Admin toolbar with profile identity, navigation menu, View Website, and Sign Out.
+- Firebase password-reset flow.
+- Status: Admin UI was confirmed visible by the owner; individual dashboard/inbox actions may be checked during final review.
+
+### Uploads and media
+- Secure ImageKit upload through a Cloudflare Worker.
+- Upload support for Certificates, Daily News, and Blog images.
+- JPG, PNG, and WebP accepted; maximum upload size 5 MB.
+- Worker checks Firebase admin authorization and allowed website origin; private ImageKit key stays in Cloudflare secrets.
+- Status: Owner confirmed certificate, Daily News, and Blog upload tests passed.
+
+### Public reactions
+- Like, Love, Wow, Sad, and Angry reactions on supported Daily News and Blog posts.
+- One reaction per signed-in anonymous Firebase user per post; users can change their reaction.
+- Status: Implemented; owner previously postponed testing.
+
+### Earlier website improvements
+- Responsive dark cyber-security portfolio with English/Bangla language toggle and light/dark theme.
+- Navigation, project/work, service request, updates, certificates, blog, gallery, and contact sections.
+- SEO title/description, canonical URL, Open Graph/Twitter metadata, structured Person data, sitemap, and robots.txt.
+- Status: Existing site features; continue checking on desktop and mobile.
+
+## Final test checklist
+
+- [ ] Open the public website on desktop and mobile.
+- [ ] Open Gallery and click a photo; verify it opens large and closes with ×, outside click, and Escape.
+- [ ] Confirm published photos appear in Photos and published videos appear in Videos.
+- [ ] In Admin, publish one item and confirm it appears publicly.
+- [ ] Unpublish only that same item and confirm other items remain published.
+- [ ] Save a draft and confirm it stays hidden from the public site.
+- [ ] Test the Admin Content Manager search and type filter.
+- [ ] Test Media Library preview and search.
+- [ ] Test certificate, Daily News, and Blog image uploads.
+- [ ] Test a reaction on a Daily News or Blog post.
+- [ ] Test contact form submission and confirm the message appears in Admin Inbox.
+- [ ] Check dashboard totals and inbox read/new controls.
+
+## Important safety notes
+- Never place Firebase credentials, ImageKit private keys, Cloudflare secrets, or access tokens in this repository.
+- Firebase Storage is not used; media uploads go through the Cloudflare Worker to ImageKit.
+- Keep the project on free tiers unless the owner explicitly approves a paid service.
