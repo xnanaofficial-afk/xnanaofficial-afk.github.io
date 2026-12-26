@@ -396,6 +396,7 @@ async function loadOverview() {
   ];
   const totals = {};
   const activity = [];
+  let unreadCount = 0;
   let failed = false;
 
   for (const [name, label] of collections) {
@@ -406,7 +407,7 @@ async function loadOverview() {
         const row = entry.data();
         const stamp = row.createdAt && row.createdAt.toMillis ? row.createdAt.toMillis() : 0;
         if (["messages", "orders"].includes(name) && (row.status || "new") !== "read") {
-          // Count unread items separately below.
+          unreadCount++;
         }
         activity.push({
           collection: name,
@@ -422,23 +423,6 @@ async function loadOverview() {
     }
   }
 
-  const unread = ["messages", "orders"].reduce((sum, name) => {
-    // The detailed inbox query below supplies unread counts when available.
-    return sum + (totals[name] === null ? 0 : 0);
-  }, 0);
-
-  let unreadCount = 0;
-  for (const name of ["messages", "orders"]) {
-    try {
-      const snap = await getDocs(collection(db, name));
-      snap.forEach(entry => {
-        if ((entry.data().status || "new") !== "read") unreadCount++;
-      });
-    } catch (err) {
-      failed = true;
-      console.error("Unread count unavailable for " + name, err);
-    }
-  }
 
   const cards = [
     ["Projects", totals.projects],
