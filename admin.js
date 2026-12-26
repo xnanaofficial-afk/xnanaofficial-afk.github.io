@@ -293,11 +293,12 @@ let editingItem = null;
 const syncFields = () => {
   const type = typeField.value;
 
-  photoField.hidden = type !== "certificates";
+  const supportsImage = ["certificates", "updates", "posts"].includes(type);
+  photoField.hidden = !supportsImage;
   photoInput.type = "file";
   photoInput.accept = "image/jpeg,image/png,image/webp";
   photoInput.required = type === "certificates" && !editingItem?.imageUrl;
-  photoInput.disabled = type !== "certificates";
+  photoInput.disabled = !supportsImage;
 
   urlField.hidden =
     type === "updates" ||
@@ -329,6 +330,24 @@ function resetContentEditor() {
 
 cancelEditButton.addEventListener("click", resetContentEditor);
 
+async function uploadAdminImage(file, progressElement) {
+  progressElement.textContent = "Uploading image securely…";
+  const token = await auth.currentUser.getIdToken();
+  const uploadForm = new FormData();
+  uploadForm.append("file", file, file.name);
+  uploadForm.append("fileName", file.name);
+  const response = await fetch("https://xnana-imagekit-upload.xnanaofficial.workers.dev", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token },
+    body: uploadForm
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || !result.url || !/^https:\/\//i.test(result.url)) {
+    throw new Error(result.error || result.details || "Image upload failed. Check Worker settings.");
+  }
+  return result.url;
+}
+
 $("#contentForm").addEventListener("submit", async e => {
   e.preventDefault();
 
@@ -358,19 +377,18 @@ $("#contentForm").addEventListener("submit", async e => {
     return;
   }
 
-  if (type === "certificates") {
-    if (!selectedImage && !editingItem?.imageUrl) {
-      status.textContent = "Choose a certificate image from your device.";
-      return;
-    }
-    if (selectedImage && !["image/jpeg", "image/png", "image/webp"].includes(selectedImage.type)) {
-      status.textContent = "Only JPG, PNG, and WebP images are allowed.";
-      return;
-    }
-    if (selectedImage && selectedImage.size > 5 * 1024 * 1024) {
-      status.textContent = "Image must be 5 MB or smaller.";
-      return;
-    }
+  const supportsImage = ["certificates", "updates", "posts"].includes(type);
+  if (type === "certificates" && !selectedImage && !editingItem?.imageUrl) {
+    status.textContent = "Choose a certificate image from your device.";
+    return;
+  }
+  if (selectedImage && (!supportsImage || !["image/jpeg", "image/png", "image/webp"].includes(selectedImage.type))) {
+    status.textContent = "Only JPG, PNG, and WebP images are allowed for certificates, news, and blog posts.";
+    return;
+  }
+  if (selectedImage && selectedImage.size > 5 * 1024 * 1024) {
+    status.textContent = "Image must be 5 MB or smaller.";
+    return;
   }
 
   if (type === "videos" && !url) {
@@ -391,6 +409,8 @@ $("#contentForm").addEventListener("submit", async e => {
 
     if (type === "updates") {
       payload.description = description;
+      if (selectedImage) payload.imageUrl = await uploadAdminImage(selectedImage, progress);
+      else if (editingItem?.imageUrl) payload.imageUrl = editingItem.imageUrl;
 
     } else if (type === "videos") {
       payload.description = description;
@@ -421,6 +441,8 @@ $("#contentForm").addEventListener("submit", async e => {
     } else {
       payload.description = description;
       payload.url = url;
+      if (selectedImage) payload.imageUrl = await uploadAdminImage(selectedImage, progress);
+      else if (editingItem?.imageUrl) payload.imageUrl = editingItem.imageUrl;
     }
 
     const successMessage = editingItem ? "Updated successfully." : "Published successfully.";
