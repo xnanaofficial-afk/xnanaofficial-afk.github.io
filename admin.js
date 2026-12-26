@@ -259,6 +259,7 @@ const cancelEditButton = $("#cancelEditBtn");
 
 function resetContentEditor() {
   editingItem = null;
+  typeField.disabled = false;
   $("#contentForm").reset();
   syncFields();
   submitButton.textContent = "Publish";
@@ -277,7 +278,7 @@ $("#contentForm").addEventListener("submit", async e => {
   const form = e.currentTarget;
   const f = new FormData(form);
 
-  const type = f.get("type");
+  const type = editingItem ? editingItem.type : f.get("type");
 
   const title = String(f.get("title") || "").trim();
   const description = String(f.get("description") || "").trim();
@@ -461,6 +462,7 @@ async function loadManageList() {
 function startEdit(row) {
   editingItem = { type: row.type, id: row.id };
   typeField.value = row.type;
+  typeField.disabled = true;
   syncFields();
 
   const form = $("#contentForm");
