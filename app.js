@@ -285,6 +285,89 @@ if (requestForm) {
       });
     }
   } catch (error) { console.error(error); }
+
+  // Public Media Gallery: show every published image and video in separate,
+  // chronological, single-column lists. Drafts remain hidden by Firestore rules.
+  const sortNewest = (a, b) => {
+    const at = a.data.createdAt && a.data.createdAt.toMillis ? a.data.createdAt.toMillis() : 0;
+    const bt = b.data.createdAt && b.data.createdAt.toMillis ? b.data.createdAt.toMillis() : 0;
+    return bt - at;
+  };
+  const imageList = $("#publicImageGallery");
+  const imageCount = $("#publicImageCount");
+  const videoList = $("#publicVideoGallery");
+  const videoCount = $("#publicVideoCount");
+
+  try {
+    const imageCollections = ["certificates", "updates", "posts", "projects"];
+    const imageResults = await Promise.all(imageCollections.map(async (type) => {
+      try {
+        const snap = await getDocs(query(collection(db, type), where("published", "==", true)));
+        return snap.docs.map(d => ({ id: d.id, type, data: d.data() }));
+      } catch (error) {
+        console.error("Gallery could not load " + type, error);
+        return [];
+      }
+    }));
+    const images = imageResults.flat()
+      .filter(row => typeof row.data.imageUrl === "string" && /^https:\/\//i.test(row.data.imageUrl))
+      .sort(sortNewest);
+
+    imageCount.textContent = images.length + (images.length === 1 ? " image" : " images");
+    imageList.innerHTML = "";
+    if (!images.length) {
+      imageList.innerHTML = '<p class="muted">No published photos found yet.</p>';
+    } else {
+      images.forEach((row, index) => {
+        const item = document.createElement("article");
+        item.className = "public-gallery-item";
+        const label = ({certificates:"Certificate",updates:"Daily News",posts:"Blog",projects:"Project"})[row.type] || "Photo";
+        item.innerHTML = `
+          <div class="public-gallery-image-wrap">
+            <img src="${esc(row.data.imageUrl)}" alt="${esc(row.data.title || "Uploaded photo")}" loading="lazy">
+          </div>
+          <div class="public-gallery-copy">
+            <span class="manage-type">${label} · ${String(index + 1).padStart(2, "0")}</span>
+            <h3>${esc(row.data.title || "Untitled photo")}</h3>
+            ${row.data.description ? `<p>${esc(row.data.description)}</p>` : ""}
+          </div>
+        `;
+        imageList.appendChild(item);
+      });
+    }
+  } catch (error) {
+    console.error("Public photo gallery failed:", error);
+    imageList.innerHTML = '<p class="muted">Photos could not be loaded. Please refresh later.</p>';
+  }
+
+  try {
+    const snap = await getDocs(query(collection(db, "videos"), where("published", "==", true)));
+    const videos = snap.docs.map(d => ({ id: d.id, data: d.data() })).filter(row => typeof row.data.url === "string" && /^https:\/\//i.test(row.data.url)).sort(sortNewest);
+    videoCount.textContent = videos.length + (videos.length === 1 ? " video" : " videos");
+    videoList.innerHTML = "";
+    if (!videos.length) {
+      videoList.innerHTML = '<p class="muted">No published videos found yet.</p>';
+    } else {
+      videos.forEach((row, index) => {
+        const item = document.createElement("article");
+        item.className = "public-gallery-video";
+        const link = document.createElement("a");
+        link.className = "btn primary";
+        link.href = row.data.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "Watch Video ↗";
+        const copy = document.createElement("div");
+        copy.className = "public-gallery-copy";
+        copy.innerHTML = `<span class="manage-type">VIDEO · ${String(index + 1).padStart(2, "0")}</span><h3>${esc(row.data.title || "Untitled video")}</h3>${row.data.description ? `<p>${esc(row.data.description)}</p>` : ""}`;
+        item.append(copy, link);
+        videoList.appendChild(item);
+      });
+    }
+  } catch (error) {
+    console.error("Public video gallery failed:", error);
+    videoList.innerHTML = '<p class="muted">Videos could not be loaded. Please refresh later.</p>';
+  }
 })();
 
 // Scroll-reveal animation for every reading block (content stays visible if JS or IntersectionObserver is unavailable)
