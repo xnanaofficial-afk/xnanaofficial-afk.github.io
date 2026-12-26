@@ -34,8 +34,9 @@
       <label>Title<input name="title" required maxlength="120"></label>
       <label id="descriptionField">Short description<textarea name="description" rows="3" maxlength="1200"></textarea></label>
       <label id="urlField" hidden>Video link (YouTube / Google Drive / any URL)<input name="url" type="url" placeholder="https://..."></label>
-      <label id="photoField" hidden>Photo (JPG/PNG/WebP, under 5MB)<input name="photo" type="file" accept="image/png,image/jpeg,image/webp"></label>
+      <label id="photoField" hidden>Photo URL (HTTPS image link)<input name="photo" type="file" accept="image/png,image/jpeg,image/webp"></label>
       <button class="btn primary" type="submit">Publish</button>
+      <button id="cancelEditBtn" class="btn ghost" type="button" hidden>Cancel Edit</button>
       <p id="uploadProgress" class="form-status"></p>
       <p id="contentStatus" class="form-status"></p>
     </form>
@@ -43,7 +44,7 @@
 
   <div class="about-card" style="display:block;margin-top:20px">
     <h3>Manage Existing Content</h3>
-    <p class="muted">Loads automatically after sign-in. Click Delete to remove an item from the live site.</p>
+    <p class="muted">Loads automatically after sign-in. Click Edit to change an item or Delete to remove it from the live site.</p>
     <div id="manageList" class="manage-list"><p class="muted">Loading…</p></div>
   </div>
 
