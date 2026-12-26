@@ -6,6 +6,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/fireba
 import {
   getAuth,
   signInWithEmailAndPassword,
+  sendPasswordResetEmail,
   onAuthStateChanged,
   signOut
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
@@ -168,6 +169,64 @@ $("#loginForm").addEventListener("submit", async e => {
 });
 
 // =====================================
+// FORGOT PASSWORD
+// =====================================
+
+$("#forgotPasswordBtn").addEventListener("click", async () => {
+  if (!auth) {
+    $("#loginStatus").textContent = "Firebase is not initialized.";
+    return;
+  }
+  const email = $("#loginForm").elements.email.value.trim();
+  if (!email) {
+    $("#loginStatus").textContent = "Enter your admin email first, then tap Forgot password.";
+    $("#loginForm").elements.email.focus();
+    return;
+  }
+  const button = $("#forgotPasswordBtn");
+  button.disabled = true;
+  $("#loginStatus").textContent = "Sending password reset email…";
+  try {
+    await sendPasswordResetEmail(auth, email);
+    $("#loginStatus").textContent = "If this email is registered, a password reset link has been sent. Check Inbox and Spam.";
+  } catch (err) {
+    console.error("Password reset error:", err);
+    $("#loginStatus").textContent = err.code === "auth/invalid-email"
+      ? "Please enter a valid email address."
+      : "Could not send reset email. Check the email and Firebase Authentication settings.";
+  } finally {
+    button.disabled = false;
+  }
+});
+
+// =====================================
+// ADMIN MENU
+// =====================================
+
+const adminMenuBtn = $("#adminMenuBtn");
+const adminMenu = $("#adminMenu");
+adminMenuBtn.addEventListener("click", () => {
+  const open = adminMenu.hidden;
+  adminMenu.hidden = !open;
+  adminMenuBtn.setAttribute("aria-expanded", String(open));
+});
+document.addEventListener("click", event => {
+  if (!event.target.closest(".admin-menu-wrap")) {
+    adminMenu.hidden = true;
+    adminMenuBtn.setAttribute("aria-expanded", "false");
+  }
+});
+adminMenu.querySelectorAll('a[href^="#"]').forEach(link => {
+  link.addEventListener("click", () => {
+    adminMenu.hidden = true;
+    adminMenuBtn.setAttribute("aria-expanded", "false");
+  });
+});
+$("#menuSignOutBtn").addEventListener("click", () => {
+  if (auth) signOut(auth);
+});
+
+// =====================================
 // AUTH STATE & ADMIN PERMISSION
 // =====================================
 
@@ -193,6 +252,7 @@ if (auth) {
 
       $("#loginPanel").hidden = true;
       $("#dashboard").hidden = false;
+      $("#adminEmail").textContent = user.email || "Administrator";
 
       loadOverview();
       loadManageList();
@@ -213,7 +273,8 @@ if (auth) {
 // LOGOUT
 // =====================================
 
-$("#logoutBtn").addEventListener("click", () => {
+const legacyLogoutBtn = $("#logoutBtn");
+if (legacyLogoutBtn) legacyLogoutBtn.addEventListener("click", () => {
   if (auth) signOut(auth);
 });
 
@@ -383,7 +444,7 @@ async function loadOverview() {
   if (!db || !overviewStats || !recentActivity) return;
   overviewStats.innerHTML = '<div class="about-card"><span class="muted">Loading…</span></div>';
   recentActivity.innerHTML = '<p class="muted">Loading activity…</p>';
-  overviewStatus.textContent = "Connecting to Firestore…";
+  overviewStatus.textContent = "Connecting to Firestore… If this remains here, use Refresh Overview and check the error below.";
 
   const collections = [
     ["projects", "Projects"],
