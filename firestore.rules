@@ -55,6 +55,29 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
+    // Visitors can create one reaction per post using their Firebase anonymous UID.
+    // The document ID binds the post and UID, preventing duplicate votes per account.
+    match /reactions/{reactionId} {
+      allow read: if true;
+      allow create: if request.auth != null &&
+        reactionId == request.resource.data.postId + "_" + request.auth.uid &&
+        request.resource.data.keys().hasOnly(['postId','userId','reaction','updatedAt']) &&
+        request.resource.data.keys().hasAll(['postId','userId','reaction','updatedAt']) &&
+        request.resource.data.userId == request.auth.uid &&
+        request.resource.data.postId is string &&
+        request.resource.data.postId.size() > 0 &&
+        request.resource.data.reaction in ['like','love','wow','sad','angry'] &&
+        request.resource.data.updatedAt == request.time;
+      allow update: if request.auth != null &&
+        resource.data.userId == request.auth.uid &&
+        request.resource.data.userId == request.auth.uid &&
+        request.resource.data.postId == resource.data.postId &&
+        request.resource.data.reaction in ['like','love','wow','sad','angry'] &&
+        request.resource.data.keys().hasOnly(['postId','userId','reaction','updatedAt']) &&
+        request.resource.data.updatedAt == request.time;
+      allow delete: if request.auth != null && resource.data.userId == request.auth.uid;
+    }
+
     // Public read for published portfolio content; only admins can change it.
     // 'videos'  -> work-sample video links shown in "My Work"
     // 'updates' -> short "Daily Update" news posts shown in "Latest Updates"
