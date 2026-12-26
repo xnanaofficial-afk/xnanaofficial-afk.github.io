@@ -306,6 +306,30 @@ if (requestForm) {
   const videoList = $("#publicVideoGallery");
   const videoCount = $("#publicVideoCount");
 
+  const galleryLightbox = $("#publicGalleryLightbox");
+  const galleryLightboxImage = $("#publicGalleryLightboxImage");
+  const galleryLightboxTitle = $("#publicGalleryLightboxTitle");
+  const closeGalleryLightbox = $("#closePublicGalleryLightbox");
+
+  imageList.addEventListener("click", (event) => {
+    const trigger = event.target.closest(".public-gallery-zoom");
+    if (!trigger) return;
+    const image = trigger.querySelector("img");
+    if (!image || !galleryLightbox || !galleryLightboxImage) return;
+    galleryLightboxImage.src = image.currentSrc || image.src;
+    galleryLightboxImage.alt = image.alt;
+    galleryLightboxTitle.textContent = image.alt || "Gallery photo";
+    galleryLightbox.showModal();
+  });
+
+  closeGalleryLightbox?.addEventListener("click", () => galleryLightbox.close());
+  galleryLightbox?.addEventListener("click", (event) => {
+    if (event.target === galleryLightbox) galleryLightbox.close();
+  });
+  galleryLightbox?.addEventListener("close", () => {
+    galleryLightboxImage.removeAttribute("src");
+  });
+
   try {
     const imageCollections = ["certificates", "updates", "posts", "projects"];
     const imageResults = await Promise.all(imageCollections.map(async (type) => {
@@ -332,7 +356,10 @@ if (requestForm) {
         const label = ({certificates:"Certificate",updates:"Daily News",posts:"Blog",projects:"Project"})[row.type] || "Photo";
         item.innerHTML = `
           <div class="public-gallery-image-wrap">
-            <img src="${esc(row.data.imageUrl)}" alt="${esc(row.data.title || "Uploaded photo")}" loading="lazy">
+            <button class="public-gallery-zoom" type="button" aria-label="View full photo: ${esc(row.data.title || "Uploaded photo")}">
+              <img src="${esc(row.data.imageUrl)}" alt="${esc(row.data.title || "Uploaded photo")}" loading="lazy">
+              <span class="public-gallery-zoom-hint" aria-hidden="true">VIEW FULL PHOTO ↗</span>
+            </button>
           </div>
           <div class="public-gallery-copy">
             <span class="manage-type">${label} · ${String(index + 1).padStart(2, "0")}</span>
