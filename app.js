@@ -9,6 +9,7 @@ const $ = (s) => document.querySelector(s);
 const app = firebaseReady ? initializeApp(firebaseConfig) : null;
 const db = app ? getFirestore(app) : null;
 const auth = app ? getAuth(app) : null;
+const anonymousAuthReady = auth ? (auth.currentUser ? Promise.resolve(auth.currentUser) : signInAnonymously(auth).catch((error) => { console.error("Anonymous sign-in unavailable:", error); return null; })) : Promise.resolve(null);
 
 // Safe localStorage helpers (storage can be blocked in private mode).
 const store = {
@@ -183,6 +184,7 @@ if (requestForm) {
     bar.setAttribute("aria-label", "Post reactions");
     const counts = Object.fromEntries(reactionTypes.map(r => [r.key, 0]));
     let mine = null;
+    await anonymousAuthReady;
     const reactionQuery = query(collection(db, "reactions"), where("postId", "==", postId));
     try {
       const snap = await getDocs(reactionQuery);
