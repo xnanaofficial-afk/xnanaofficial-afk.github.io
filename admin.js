@@ -569,6 +569,31 @@ async function loadOverview() {
 }
 
 // =====================================
+// IMAGE PREVIEW
+// =====================================
+
+let imagePreviewDialog;
+
+function openImagePreview(src, title) {
+  if (!imagePreviewDialog) {
+    imagePreviewDialog = document.createElement("dialog");
+    imagePreviewDialog.className = "image-preview-dialog";
+    imagePreviewDialog.innerHTML = '<div class="image-preview-head"><strong class="image-preview-title"></strong><button class="btn ghost image-preview-close" type="button" aria-label="Close image preview">Close ✕</button></div><img class="image-preview-full" alt="">';
+    document.body.appendChild(imagePreviewDialog);
+    imagePreviewDialog.querySelector(".image-preview-close").addEventListener("click", () => imagePreviewDialog.close());
+    imagePreviewDialog.addEventListener("click", event => {
+      if (event.target === imagePreviewDialog) imagePreviewDialog.close();
+    });
+  }
+
+  imagePreviewDialog.querySelector(".image-preview-title").textContent = title;
+  const image = imagePreviewDialog.querySelector(".image-preview-full");
+  image.src = src;
+  image.alt = title;
+  if (!imagePreviewDialog.open) imagePreviewDialog.showModal();
+}
+
+// =====================================
 // MANAGE EXISTING CONTENT
 // =====================================
 
@@ -626,7 +651,7 @@ async function loadManageList() {
     item.className = "manage-item";
 
     const thumb = row.imageUrl
-      ? `<img src="${escapeHtml(row.imageUrl)}" alt="" class="manage-thumb">`
+      ? '<button class="manage-preview" type="button" aria-label="Preview image for ' + escapeHtml(row.title || "content") + '"><img src="' + escapeHtml(row.imageUrl) + '" alt="" class="manage-thumb"></button>'
       : "";
 
     item.innerHTML = `
@@ -644,6 +669,11 @@ async function loadManageList() {
         <button class="btn ghost manage-delete" type="button">Delete</button>
       </div>
     `;
+
+    const previewButton = item.querySelector(".manage-preview");
+    if (previewButton) {
+      previewButton.addEventListener("click", () => openImagePreview(row.imageUrl, row.title || "Content image"));
+    }
 
     item.querySelector(".manage-edit")
       .addEventListener("click", () => startEdit(row));
