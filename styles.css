@@ -156,3 +156,10 @@
 .image-preview-title{min-width:0;overflow-wrap:anywhere}
 .image-preview-full{display:block;width:100%;max-height:calc(90vh - 90px);object-fit:contain;background:var(--bg);border:1px solid var(--line)}
 @media(max-width:680px){.image-preview-dialog{padding:10px}.image-preview-head{align-items:flex-start}.manage-thumb{width:48px;height:48px}}
+
+
+/* Admin content search and type filters */
+.manage-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,.55fr);gap:12px;margin:16px 0 8px}
+.manage-filters label{display:grid;gap:7px;color:var(--muted);font-size:12px}
+.manage-filters input,.manage-filters select{min-width:0}
+@media(max-width:680px){.manage-filters{grid-template-columns:1fr;gap:10px}}
