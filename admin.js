@@ -311,6 +311,55 @@ const syncFields = () => {
 typeField.addEventListener("change", syncFields);
 syncFields();
 
+
+const previewContentButton = $("#previewContentBtn");
+previewContentButton.addEventListener("click", () => {
+  const form = $("#contentForm");
+  const title = form.elements.title.value.trim() || "Untitled content";
+  const description = form.elements.description.value.trim();
+  const type = typeField.value;
+  const imageFile = form.elements.photo.files?.[0];
+  const existing = editingItem?.imageUrl || "";
+  const status = $("#publishState").value === "draft" ? "Draft preview" : "Publish preview";
+  let dialog = $("#contentPreviewDialog");
+  if (!dialog) {
+    dialog = document.createElement("dialog");
+    dialog.id = "contentPreviewDialog";
+    dialog.className = "content-preview-dialog";
+    dialog.innerHTML = '<div class="image-preview-head"><strong class="image-preview-title">Content preview</strong><button class="btn ghost" type="button">Close ✕</button></div><div class="content-preview-body"></div>';
+    document.body.appendChild(dialog);
+    dialog.querySelector("button").addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
+  }
+  const body = dialog.querySelector(".content-preview-body");
+  body.innerHTML = "";
+  const badge = document.createElement("span");
+  badge.className = "manage-status " + ($("#publishState").value === "draft" ? "is-draft" : "is-published");
+  badge.textContent = status;
+  const heading = document.createElement("h2");
+  heading.textContent = title;
+  const typeLabel = document.createElement("p");
+  typeLabel.className = "muted";
+  typeLabel.textContent = TYPE_LABELS[type] || type;
+  body.append(badge, typeLabel, heading);
+  if (imageFile || existing) {
+    const image = document.createElement("img");
+    image.className = "content-preview-image";
+    image.alt = title;
+    image.src = imageFile ? URL.createObjectURL(imageFile) : existing;
+    body.appendChild(image);
+  }
+  if (type === "videos" && form.elements.url.value.trim()) {
+    const link = document.createElement("p");
+    link.textContent = form.elements.url.value.trim();
+    body.appendChild(link);
+  }
+  const copy = document.createElement("p");
+  copy.textContent = description;
+  body.appendChild(copy);
+  dialog.showModal();
+});
+
 // =====================================
 // PUBLISH / UPDATE CONTENT
 // =====================================
@@ -322,8 +371,9 @@ function resetContentEditor() {
   editingItem = null;
   typeField.disabled = false;
   $("#contentForm").reset();
+  $("#publishState").value = "published";
   syncFields();
-  submitButton.textContent = "Publish";
+  submitButton.textContent = "Save Content";
   cancelEditButton.hidden = true;
   $("#contentStatus").textContent = "";
   $("#uploadProgress").textContent = "";
@@ -403,7 +453,7 @@ $("#contentForm").addEventListener("submit", async e => {
     const payload = {
       title,
       updatedAt: serverTimestamp(),
-      published: true
+      published: f.get("publishState") !== "draft"
     };
 
     if (!editingItem) payload.createdAt = serverTimestamp();
@@ -446,8 +496,11 @@ $("#contentForm").addEventListener("submit", async e => {
       else if (editingItem?.imageUrl) payload.imageUrl = editingItem.imageUrl;
     }
 
-    const successMessage = editingItem ? "Updated successfully." : "Published successfully.";
-    progress.textContent = editingItem ? "Saving changes..." : "Publishing...";
+    const isPublished = payload.published;
+    const successMessage = editingItem
+      ? (isPublished ? "Changes saved and published." : "Draft saved successfully.")
+      : (isPublished ? "Published successfully." : "Draft saved successfully.");
+    progress.textContent = payload.published ? (editingItem ? "Saving changes..." : "Publishing...") : "Saving draft...";
 
     if (editingItem) {
       await updateDoc(doc(db, editingItem.type, editingItem.id), payload);
@@ -689,7 +742,9 @@ function renderManageList() {
         <strong>${escapeHtml(row.title || "(untitled)")}</strong>
       </div>
       <div class="manage-actions">
+        <span class="manage-status ${row.published === false ? "is-draft" : "is-published"}">${row.published === false ? "DRAFT" : "PUBLISHED"}</span>
         <button class="btn ghost manage-edit" type="button">Edit</button>
+        <button class="btn ghost manage-toggle" type="button">${row.published === false ? "Publish" : "Unpublish"}</button>
         <button class="btn ghost manage-delete" type="button">Delete</button>
       </div>
     `;
@@ -701,6 +756,21 @@ function renderManageList() {
 
     item.querySelector(".manage-edit")
       .addEventListener("click", () => startEdit(row));
+    item.querySelector(".manage-toggle").addEventListener("click", async event => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      try {
+        const nextPublished = row.published === false;
+        await updateDoc(doc(db, row.type, row.id), { published: nextPublished, updatedAt: serverTimestamp() });
+        row.published = nextPublished;
+        renderManageList();
+        renderMediaLibrary();
+      } catch (error) {
+        console.error("Could not change publishing status:", error);
+        alert("Could not update publishing status. Please try again.");
+        button.disabled = false;
+      }
+    });
     item.querySelector(".manage-delete")
       .addEventListener("click", () => deleteItem(row));
 
@@ -770,13 +840,15 @@ function startEdit(row) {
   form.elements.description.value = row.description || "";
   form.elements.url.value = row.url || "";
   form.elements.photo.value = "";
+  $("#publishState").value = row.published === false ? "draft" : "published";
   if (row.type === "certificates" && row.imageUrl) {
     photoInput.required = false;
     photoInput.title = "Leave empty to keep the current image. Choose a new file to replace it.";
     photoInput.setAttribute("aria-label", "Choose a replacement certificate image; leave empty to keep current image");
   }
 
-  submitButton.textContent = "Save Changes";
+  submitButton.textContent = "Save Content";
+  $("#publishState").value = row.published === false ? "draft" : "published";
   cancelEditButton.hidden = false;
   $("#contentStatus").textContent = `Editing ${TYPE_LABELS[row.type]}.`;
   $("#contentForm").scrollIntoView({ behavior: "smooth", block: "start" });
