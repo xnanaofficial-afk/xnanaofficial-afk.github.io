@@ -383,7 +383,7 @@ async function loadOverview() {
   if (!db || !overviewStats || !recentActivity) return;
   overviewStats.innerHTML = '<div class="about-card"><span class="muted">Loading…</span></div>';
   recentActivity.innerHTML = '<p class="muted">Loading activity…</p>';
-  overviewStatus.textContent = "";
+  overviewStatus.textContent = "Connecting to Firestore…";
 
   const collections = [
     ["projects", "Projects"],
@@ -394,69 +394,77 @@ async function loadOverview() {
     ["messages", "Messages"],
     ["orders", "Orders"]
   ];
-  const totals = {};
-  const activity = [];
-  let unreadCount = 0;
-  let failed = false;
 
-  for (const [name, label] of collections) {
-    try {
-      const snap = await getDocs(collection(db, name));
-      totals[name] = snap.size;
-      snap.forEach(entry => {
+  try {
+    const results = await Promise.race([
+      Promise.all(collections.map(async ([name, label]) => {
+        try {
+          const snap = await getDocs(collection(db, name));
+          return { name, label, snap, error: null };
+        } catch (error) {
+          console.error("Dashboard overview could not load " + name, error);
+          return { name, label, snap: null, error };
+        }
+      })),
+      new Promise((_, reject) => setTimeout(() => reject(new Error("Dashboard request timed out. Check your internet connection and Firestore access.")), 20000))
+    ]);
+
+    const totals = {};
+    const activity = [];
+    let unreadCount = 0;
+    let failed = false;
+
+    for (const result of results) {
+      if (!result.snap) {
+        totals[result.name] = null;
+        failed = true;
+        continue;
+      }
+      totals[result.name] = result.snap.size;
+      result.snap.forEach(entry => {
         const row = entry.data();
         const stamp = row.createdAt && row.createdAt.toMillis ? row.createdAt.toMillis() : 0;
-        if (["messages", "orders"].includes(name) && (row.status || "new") !== "read") {
-          unreadCount++;
-        }
+        if (["messages", "orders"].includes(result.name) && (row.status || "new") !== "read") unreadCount++;
         activity.push({
-          collection: name,
-          label,
-          title: row.title || row.name || (name === "orders" ? "Service order #" + (row.serial ?? "—") : label.slice(0, -1)),
+          label: result.label,
+          title: row.title || row.name || (result.name === "orders" ? "Service order #" + (row.serial ?? "—") : result.label.slice(0, -1)),
           stamp
         });
       });
-    } catch (err) {
-      failed = true;
-      totals[name] = null;
-      console.error("Dashboard overview could not load " + name, err);
     }
-  }
 
+    const cards = [
+      ["Projects", totals.projects], ["Blog Posts", totals.posts],
+      ["Certificates", totals.certificates], ["Work Videos", totals.videos],
+      ["Daily Updates", totals.updates], ["Messages", totals.messages],
+      ["Orders", totals.orders], ["Unread Inbox", unreadCount]
+    ];
 
-  const cards = [
-    ["Projects", totals.projects],
-    ["Blog Posts", totals.posts],
-    ["Certificates", totals.certificates],
-    ["Work Videos", totals.videos],
-    ["Daily Updates", totals.updates],
-    ["Messages", totals.messages],
-    ["Orders", totals.orders],
-    ["Unread Inbox", unreadCount]
-  ];
-  overviewStats.innerHTML = cards.map(([label, value]) =>
-    '<div class="about-card" style="display:block;padding:16px"><span class="muted">' +
-    escapeHtml(label) + '</span><h3 style="margin:8px 0 0;font-size:1.8rem">' +
-    (value === null ? "—" : String(value)) + '</h3></div>'
-  ).join("");
+    overviewStats.innerHTML = cards.map(([label, value]) =>
+      '<div class="about-card" style="display:block;padding:16px"><span class="muted">' +
+      escapeHtml(label) + '</span><h3 style="margin:8px 0 0;font-size:1.8rem">' +
+      (value === null ? "—" : String(value)) + '</h3></div>'
+    ).join("");
 
-  activity.sort((a, b) => b.stamp - a.stamp);
-  const latest = activity.slice(0, 5);
-  if (!latest.length) {
-    recentActivity.innerHTML = '<p class="muted">No recent activity yet.</p>';
-  } else {
-    recentActivity.innerHTML = latest.map(item =>
+    activity.sort((a, b) => b.stamp - a.stamp);
+    const latest = activity.slice(0, 5);
+    recentActivity.innerHTML = latest.length ? latest.map(item =>
       '<div class="manage-item"><div class="manage-info"><span class="manage-type">' +
       escapeHtml(item.label) + '</span><strong>' + escapeHtml(item.title) +
       '</strong><small class="muted">' +
       (item.stamp ? escapeHtml(new Date(item.stamp).toLocaleString()) : "Date unavailable") +
       '</small></div></div>'
-    ).join("");
-  }
+    ).join("") : '<p class="muted">No recent activity yet.</p>';
 
-  overviewStatus.textContent = failed
-    ? "Some totals could not be loaded. Check Firestore permissions."
-    : "Dashboard refreshed successfully.";
+    overviewStatus.textContent = failed
+      ? "Some collections could not load. Check Firestore rules and browser connection."
+      : "Dashboard refreshed successfully.";
+  } catch (err) {
+    console.error("Dashboard overview failed:", err);
+    overviewStats.innerHTML = '<p class="muted">Dashboard data could not be loaded.</p>';
+    recentActivity.innerHTML = '<p class="muted">Recent activity is unavailable.</p>';
+    overviewStatus.textContent = err.message || "Dashboard failed to load. Please refresh.";
+  }
 }
 
 // =====================================
