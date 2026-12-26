@@ -342,18 +342,18 @@ $("#contentForm").addEventListener("submit", async e => {
       payload.url = url;
     }
 
-    progress.textContent = "Publishing...";
+    const successMessage = editingItem ? "Updated successfully." : "Published successfully.";
+    progress.textContent = editingItem ? "Saving changes..." : "Publishing...";
 
     if (editingItem) {
       await updateDoc(doc(db, editingItem.type, editingItem.id), payload);
-      status.textContent = "Updated successfully.";
     } else {
       await addDoc(collection(db, type), payload);
-      status.textContent = "Published successfully.";
     }
     progress.textContent = "";
 
     resetContentEditor();
+    status.textContent = successMessage;
     loadManageList();
 
   } catch (err) {
