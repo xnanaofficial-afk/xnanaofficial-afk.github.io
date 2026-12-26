@@ -49,7 +49,9 @@ async function verifyAdminToken(token, projectId) {
     claims.iss !== "https://securetoken.google.com/" + projectId ||
     typeof claims.sub !== "string" ||
     claims.sub.length === 0 ||
+    !Number.isFinite(Number(claims.exp)) ||
     Number(claims.exp) <= now ||
+    !Number.isFinite(Number(claims.iat)) ||
     Number(claims.iat) > now + 60 ||
     (claims.admin !== true && claims.admin !== "true")
   ) return false;
