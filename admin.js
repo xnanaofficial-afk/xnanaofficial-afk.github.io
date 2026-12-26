@@ -605,6 +605,14 @@ const TYPE_LABELS = {
   posts: "Blog article"
 };
 
+let manageRows = [];
+
+const manageSearch = $("#manageSearch");
+const manageTypeFilter = $("#manageTypeFilter");
+
+manageSearch.addEventListener("input", renderManageList);
+manageTypeFilter.addEventListener("change", renderManageList);
+
 async function loadManageList() {
   const list = $("#manageList");
 
@@ -614,39 +622,58 @@ async function loadManageList() {
   }
 
   list.innerHTML = '<p class="muted">Loading…</p>';
-
   const rows = [];
 
   for (const type of Object.keys(TYPE_LABELS)) {
     try {
       const snap = await getDocs(
-        query(
-          collection(db, type),
-          orderBy("createdAt", "desc")
-        )
+        query(collection(db, type), orderBy("createdAt", "desc"))
       );
 
       snap.forEach(d => {
-        rows.push({
-          type,
-          id: d.id,
-          ...d.data()
-        });
+        rows.push({ type, id: d.id, ...d.data() });
       });
-
     } catch (err) {
       console.error(`Could not load ${type}`, err);
     }
   }
 
-  if (!rows.length) {
+  rows.sort((a, b) => {
+    const at = a.createdAt && a.createdAt.toMillis ? a.createdAt.toMillis() : 0;
+    const bt = b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : 0;
+    return bt - at;
+  });
+
+  manageRows = rows;
+  renderManageList();
+}
+
+function renderManageList() {
+  const list = $("#manageList");
+  if (!list) return;
+
+  if (!manageRows.length) {
     list.innerHTML = '<p class="muted">Nothing published yet.</p>';
+    return;
+  }
+
+  const searchTerm = manageSearch.value.trim().toLocaleLowerCase();
+  const selectedType = manageTypeFilter.value;
+  const visibleRows = manageRows.filter(row => {
+    const title = String(row.title || "").toLocaleLowerCase();
+    const matchesTitle = !searchTerm || title.includes(searchTerm);
+    const matchesType = selectedType === "all" || row.type === selectedType;
+    return matchesTitle && matchesType;
+  });
+
+  if (!visibleRows.length) {
+    list.innerHTML = '<p class="muted">No content matches your search or filter.</p>';
     return;
   }
 
   list.innerHTML = "";
 
-  rows.forEach(row => {
+  visibleRows.forEach(row => {
     const item = document.createElement("div");
     item.className = "manage-item";
 
@@ -657,12 +684,8 @@ async function loadManageList() {
     item.innerHTML = `
       ${thumb}
       <div class="manage-info">
-        <span class="manage-type">
-          ${TYPE_LABELS[row.type]}
-        </span>
-        <strong>
-          ${escapeHtml(row.title || "(untitled)")}
-        </strong>
+        <span class="manage-type">${TYPE_LABELS[row.type]}</span>
+        <strong>${escapeHtml(row.title || "(untitled)")}</strong>
       </div>
       <div class="manage-actions">
         <button class="btn ghost manage-edit" type="button">Edit</button>
@@ -677,7 +700,6 @@ async function loadManageList() {
 
     item.querySelector(".manage-edit")
       .addEventListener("click", () => startEdit(row));
-
     item.querySelector(".manage-delete")
       .addEventListener("click", () => deleteItem(row));
 
