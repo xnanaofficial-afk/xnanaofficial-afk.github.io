@@ -14,6 +14,7 @@ import {
   getFirestore,
   collection,
   addDoc,
+  updateDoc,
   getDocs,
   deleteDoc,
   doc,
@@ -248,8 +249,25 @@ typeField.addEventListener("change", syncFields);
 syncFields();
 
 // =====================================
-// PUBLISH CONTENT
+// PUBLISH / UPDATE CONTENT
 // =====================================
+
+let editingItem = null;
+
+const submitButton = $("#contentForm").querySelector('button[type="submit"]');
+const cancelEditButton = $("#cancelEditBtn");
+
+function resetContentEditor() {
+  editingItem = null;
+  $("#contentForm").reset();
+  syncFields();
+  submitButton.textContent = "Publish";
+  cancelEditButton.hidden = true;
+  $("#contentStatus").textContent = "";
+  $("#uploadProgress").textContent = "";
+}
+
+cancelEditButton.addEventListener("click", resetContentEditor);
 
 $("#contentForm").addEventListener("submit", async e => {
   e.preventDefault();
@@ -301,9 +319,11 @@ $("#contentForm").addEventListener("submit", async e => {
   try {
     const payload = {
       title,
-      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
       published: true
     };
+
+    if (!editingItem) payload.createdAt = serverTimestamp();
 
     if (type === "updates") {
       payload.description = description;
@@ -323,14 +343,16 @@ $("#contentForm").addEventListener("submit", async e => {
 
     progress.textContent = "Publishing...";
 
-    await addDoc(collection(db, type), payload);
-
-    status.textContent = "Published successfully.";
+    if (editingItem) {
+      await updateDoc(doc(db, editingItem.type, editingItem.id), payload);
+      status.textContent = "Updated successfully.";
+    } else {
+      await addDoc(collection(db, type), payload);
+      status.textContent = "Published successfully.";
+    }
     progress.textContent = "";
 
-    form.reset();
-    syncFields();
-
+    resetContentEditor();
     loadManageList();
 
   } catch (err) {
@@ -416,18 +438,41 @@ async function loadManageList() {
           ${escapeHtml(row.title || "(untitled)")}
         </strong>
       </div>
-      <button
-        class="btn ghost manage-delete"
-        type="button">
-        Delete
-      </button>
+      <div class="manage-actions">
+        <button class="btn ghost manage-edit" type="button">Edit</button>
+        <button class="btn ghost manage-delete" type="button">Delete</button>
+      </div>
     `;
+
+    item.querySelector(".manage-edit")
+      .addEventListener("click", () => startEdit(row));
 
     item.querySelector(".manage-delete")
       .addEventListener("click", () => deleteItem(row));
 
     list.appendChild(item);
   });
+}
+
+// =====================================
+// EDIT CONTENT
+// =====================================
+
+function startEdit(row) {
+  editingItem = { type: row.type, id: row.id };
+  typeField.value = row.type;
+  syncFields();
+
+  const form = $("#contentForm");
+  form.elements.title.value = row.title || "";
+  form.elements.description.value = row.description || "";
+  form.elements.url.value = row.url || "";
+  form.elements.photo.value = row.imageUrl || "";
+
+  submitButton.textContent = "Save Changes";
+  cancelEditButton.hidden = false;
+  $("#contentStatus").textContent = `Editing ${TYPE_LABELS[row.type]}.`;
+  $("#contentForm").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 // =====================================
