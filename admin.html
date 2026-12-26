@@ -66,7 +66,8 @@
       <label id="descriptionField">Short description<textarea name="description" rows="3" maxlength="1200"></textarea></label>
       <label id="urlField" hidden>Video link (YouTube / Google Drive / any URL)<input name="url" type="url" placeholder="https://..."></label>
       <label id="photoField" hidden>Image (JPG / PNG / WebP, max 5 MB; required for certificates)<input name="photo" type="file" accept="image/png,image/jpeg,image/webp"></label>
-      <button class="btn primary" type="submit">Publish</button>
+      <label for="publishState">Publishing status<select id="publishState" name="publishState"><option value="published">Published — visible on website</option><option value="draft">Draft — private</option></select></label>
+      <div class="content-form-actions"><button id="previewContentBtn" class="btn ghost" type="button">Preview</button><button class="btn primary" type="submit">Save Content</button></div>
       <button id="cancelEditBtn" class="btn ghost" type="button" hidden>Cancel Edit</button>
       <p id="uploadProgress" class="form-status"></p>
       <p id="contentStatus" class="form-status"></p>
@@ -137,4 +138,4 @@
   </div>
 </section>
 </main>
-<script type="module" src="admin.js?v=media-library-20261227"></script></body></html>
+<script type="module" src="admin.js?v=draft-preview-publish-20261227"></script></body></html>
