@@ -195,6 +195,7 @@ if (auth) {
       $("#dashboard").hidden = false;
 
       loadManageList();
+      loadInbox();
 
     } catch (err) {
       console.error("Admin authorization error:", err);
@@ -494,6 +495,73 @@ async function deleteItem(row) {
     alert("Delete failed. Check Firestore rules and admin permissions.");
     console.error(err);
   }
+}
+
+// =====================================
+// ADMIN INBOX: CONTACT MESSAGES & SERVICE ORDERS
+// =====================================
+
+const inboxList = $("#inboxList");
+const inboxFilter = $("#inboxFilter");
+const inboxStatus = $("#inboxStatus");
+
+inboxFilter.addEventListener("change", loadInbox);
+
+function formatInboxDate(value) {
+  if (!value) return "Date unavailable";
+  const date = value.toDate ? value.toDate() : new Date(value);
+  return Number.isNaN(date.getTime()) ? "Date unavailable" : date.toLocaleString();
+}
+
+async function loadInbox() {
+  if (!db || !inboxList) return;
+  inboxList.innerHTML = '<p class="muted">Loading inbox…</p>';
+  inboxStatus.textContent = "";
+  const rows = [];
+  for (const type of ["messages", "orders"]) {
+    try {
+      const snap = await getDocs(query(collection(db, type), orderBy("createdAt", "desc")));
+      snap.forEach(d => rows.push({ type, id: d.id, ...d.data() }));
+    } catch (err) {
+      console.error("Could not load " + type, err);
+      inboxStatus.textContent = "Some inbox items could not be loaded. Check Firestore permissions.";
+    }
+  }
+  rows.sort((a, b) => {
+    const at = a.createdAt && a.createdAt.toMillis ? a.createdAt.toMillis() : 0;
+    const bt = b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : 0;
+    return bt - at;
+  });
+  const filter = inboxFilter.value;
+  const visible = rows.filter(row => {
+    if (filter === "all") return true;
+    if (filter === "messages" || filter === "orders") return row.type === filter;
+    return (row.status || "new") === filter;
+  });
+  if (!visible.length) { inboxList.innerHTML = '<p class="muted">No inbox items found.</p>'; return; }
+  inboxList.innerHTML = "";
+  visible.forEach(row => {
+    const isMessage = row.type === "messages";
+    const unread = (row.status || "new") === "new";
+    const item = document.createElement("article");
+    item.className = "manage-item";
+    const title = isMessage ? (row.name || "Website visitor") : ("Order #" + (row.serial ?? "—") + " · " + (row.service || "Service request"));
+    const detail = isMessage ? (row.message || "") : ("Customer: " + (row.name || "—") + " · Contact: " + (row.contact || "—"));
+    const replyHref = isMessage
+      ? "mailto:" + encodeURIComponent(row.email || "") + "?subject=" + encodeURIComponent("Re: Your message to XNANA")
+      : "https://wa.me/" + String(row.contact || "").replace(/\\D/g, "") + "?text=" + encodeURIComponent("Hello " + (row.name || "") + ", regarding your XNANA service request #" + (row.serial ?? "") + ".");
+    item.innerHTML = '<div class="manage-info"><span class="manage-type">' + (isMessage ? "CONTACT MESSAGE" : "SERVICE ORDER") + ' · ' + (unread ? "NEW" : "READ") + '</span><strong>' + escapeHtml(title) + '</strong><p class="muted">' + escapeHtml(detail) + '</p><small class="muted">' + escapeHtml(isMessage ? (row.email || "") : "") + (isMessage ? " · " : "") + escapeHtml(formatInboxDate(row.createdAt)) + '</small></div><div class="manage-actions"><a class="btn ghost" href="' + escapeHtml(replyHref) + '" ' + (isMessage ? "" : 'target="_blank" rel="noopener noreferrer"') + '>' + (isMessage ? "Email Reply" : "WhatsApp") + '</a><button class="btn ghost inbox-toggle" type="button">' + (unread ? "Mark Read" : "Mark New") + '</button><button class="btn ghost manage-delete inbox-delete" type="button">Delete</button></div>';
+    item.querySelector(".inbox-toggle").addEventListener("click", async () => {
+      try { await updateDoc(doc(db, row.type, row.id), { status: unread ? "read" : "new", updatedAt: serverTimestamp() }); loadInbox(); }
+      catch (err) { console.error("Inbox status update failed:", err); inboxStatus.textContent = "Could not update this item. Check Firestore permissions."; }
+    });
+    item.querySelector(".inbox-delete").addEventListener("click", async () => {
+      if (!confirm("Delete " + (isMessage ? "this message" : "order #" + (row.serial ?? "")) + "? This cannot be undone.")) return;
+      try { await deleteDoc(doc(db, row.type, row.id)); loadInbox(); }
+      catch (err) { console.error("Inbox delete failed:", err); inboxStatus.textContent = "Could not delete this item. Check Firestore permissions."; }
+    });
+    inboxList.appendChild(item);
+  });
 }
 
 // =====================================
