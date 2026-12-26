@@ -75,6 +75,21 @@
   <div class="about-card admin-section" id="manageContent" style="display:block;margin-top:20px">
     <h3>02 / Manage Existing Content</h3>
     <p class="muted">Loads automatically after sign-in. Click Edit to change an item or Delete to remove it from the live site.</p>
+    <div class="manage-filters">
+      <label for="manageSearch">Search by title
+        <input id="manageSearch" type="search" placeholder="Type a title to search…" autocomplete="off">
+      </label>
+      <label for="manageTypeFilter">Filter by content type
+        <select id="manageTypeFilter">
+          <option value="all">All content types</option>
+          <option value="updates">Daily News</option>
+          <option value="posts">Blog</option>
+          <option value="certificates">Certificate</option>
+          <option value="projects">Project</option>
+          <option value="videos">Work Video</option>
+        </select>
+      </label>
+    </div>
     <div id="manageList" class="manage-list"><p class="muted">Loading…</p></div>
   </div>
 
@@ -95,4 +110,4 @@
   </div>
 </section>
 </main>
-<script type="module" src="admin.js?v=content-preview-20261227"></script></body></html>
+<script type="module" src="admin.js?v=content-search-filter-20261227"></script></body></html>
