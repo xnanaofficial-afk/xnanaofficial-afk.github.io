@@ -26,6 +26,7 @@
         <a href="#overviewPanel">Dashboard Overview</a>
         <a href="#contentEditor">Add / Edit Content</a>
         <a href="#manageContent">Manage Content</a>
+        <a href="#mediaLibrary">Media Library</a>
         <a href="#adminInbox">Messages &amp; Orders</a>
         <a href="/" target="_blank" rel="noopener">View Website ↗</a>
         <button id="menuSignOutBtn" type="button">Sign Out</button>
@@ -93,8 +94,34 @@
     <div id="manageList" class="manage-list"><p class="muted">Loading…</p></div>
   </div>
 
+  <div class="about-card admin-section" id="mediaLibrary" style="display:block;margin-top:20px">
+    <div class="media-library-heading">
+      <div>
+        <h3>03 / Media Library</h3>
+        <p class="muted">Browse and preview images uploaded to Certificates, Daily News, and Blog posts.</p>
+      </div>
+      <strong id="mediaCount" class="media-count">0 images</strong>
+    </div>
+    <div class="manage-filters">
+      <label for="mediaSearch">Search image title
+        <input id="mediaSearch" type="search" placeholder="Find an uploaded image…" autocomplete="off">
+      </label>
+      <label for="mediaTypeFilter">Filter by content type
+        <select id="mediaTypeFilter">
+          <option value="all">All image types</option>
+          <option value="updates">Daily News</option>
+          <option value="posts">Blog</option>
+          <option value="certificates">Certificate</option>
+          <option value="projects">Project</option>
+          <option value="videos">Work Video</option>
+        </select>
+      </label>
+    </div>
+    <div id="mediaGrid" class="media-grid"><p class="muted">Loading images…</p></div>
+  </div>
+
   <div class="about-card admin-section" id="adminInbox" style="display:block;margin-top:20px">
-    <h3>03 / Inbox · Contact Messages &amp; Service Orders</h3>
+    <h3>04 / Inbox · Contact Messages &amp; Service Orders</h3>
     <p class="muted">View incoming messages and service requests. Reply by email or WhatsApp, mark items as read/new, or delete them.</p>
     <label>Show
       <select id="inboxFilter">
@@ -110,4 +137,4 @@
   </div>
 </section>
 </main>
-<script type="module" src="admin.js?v=content-search-filter-20261227"></script></body></html>
+<script type="module" src="admin.js?v=media-library-20261227"></script></body></html>
