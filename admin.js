@@ -676,23 +676,25 @@ async function loadManageList() {
 
   list.innerHTML = '<p class="muted">Loading…</p>';
   const rows = [];
+  const loadErrors = [];
+  let restoredCount = 0;
+  let restoreErrors = 0;
 
   for (const type of Object.keys(TYPE_LABELS)) {
     try {
-      const snap = await getDocs(
-        query(collection(db, type), orderBy("createdAt", "desc"))
-      );
-
+      // Do not use orderBy here: Firestore silently omits older documents
+      // that do not have createdAt, preventing their publish status repair.
+      const snap = await getDocs(collection(db, type));
       snap.forEach(d => {
         rows.push({ type, id: d.id, ...d.data() });
       });
     } catch (err) {
       console.error(`Could not load ${type}`, err);
+      loadErrors.push(type);
     }
   }
 
-  // One-time compatibility migration: content created before Draft/Publish
-  // had no published field. Preserve it as published so it remains public.
+  // Restore legacy content without changing items explicitly saved as drafts.
   for (const row of rows) {
     if (typeof row.published !== "boolean") {
       try {
@@ -701,10 +703,21 @@ async function loadManageList() {
           updatedAt: serverTimestamp()
         });
         row.published = true;
+        restoredCount++;
       } catch (migrationError) {
+        restoreErrors++;
         console.error("Could not restore legacy published content:", row.type, row.id, migrationError);
       }
     }
+  }
+
+  const migrationStatus = $("#manageMigrationStatus");
+  if (migrationStatus) {
+    const parts = [`Loaded ${rows.length} items.`];
+    if (restoredCount) parts.push(`Restored ${restoredCount} older items as published.`);
+    if (restoreErrors) parts.push(`${restoreErrors} items could not be restored; check Firestore permissions.`);
+    if (loadErrors.length) parts.push(`Could not load: ${loadErrors.join(", ")}.`);
+    migrationStatus.textContent = parts.join(" ");
   }
 
   rows.sort((a, b) => {
