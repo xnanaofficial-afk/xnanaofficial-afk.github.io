@@ -194,6 +194,7 @@ if (auth) {
       $("#loginPanel").hidden = true;
       $("#dashboard").hidden = false;
 
+      loadOverview();
       loadManageList();
       loadInbox();
 
@@ -368,6 +369,111 @@ $("#contentForm").addEventListener("submit", async e => {
     progress.textContent = "";
   }
 });
+
+// =====================================
+// DASHBOARD OVERVIEW
+// =====================================
+
+const overviewStats = $("#overviewStats");
+const recentActivity = $("#recentActivity");
+const overviewStatus = $("#overviewStatus");
+$("#refreshOverviewBtn").addEventListener("click", loadOverview);
+
+async function loadOverview() {
+  if (!db || !overviewStats || !recentActivity) return;
+  overviewStats.innerHTML = '<div class="about-card"><span class="muted">Loading…</span></div>';
+  recentActivity.innerHTML = '<p class="muted">Loading activity…</p>';
+  overviewStatus.textContent = "";
+
+  const collections = [
+    ["projects", "Projects"],
+    ["posts", "Blog Posts"],
+    ["certificates", "Certificates"],
+    ["videos", "Work Videos"],
+    ["updates", "Daily Updates"],
+    ["messages", "Messages"],
+    ["orders", "Orders"]
+  ];
+  const totals = {};
+  const activity = [];
+  let failed = false;
+
+  for (const [name, label] of collections) {
+    try {
+      const snap = await getDocs(collection(db, name));
+      totals[name] = snap.size;
+      snap.forEach(entry => {
+        const row = entry.data();
+        const stamp = row.createdAt && row.createdAt.toMillis ? row.createdAt.toMillis() : 0;
+        if (["messages", "orders"].includes(name) && (row.status || "new") !== "read") {
+          // Count unread items separately below.
+        }
+        activity.push({
+          collection: name,
+          label,
+          title: row.title || row.name || (name === "orders" ? "Service order #" + (row.serial ?? "—") : label.slice(0, -1)),
+          stamp
+        });
+      });
+    } catch (err) {
+      failed = true;
+      totals[name] = null;
+      console.error("Dashboard overview could not load " + name, err);
+    }
+  }
+
+  const unread = ["messages", "orders"].reduce((sum, name) => {
+    // The detailed inbox query below supplies unread counts when available.
+    return sum + (totals[name] === null ? 0 : 0);
+  }, 0);
+
+  let unreadCount = 0;
+  for (const name of ["messages", "orders"]) {
+    try {
+      const snap = await getDocs(collection(db, name));
+      snap.forEach(entry => {
+        if ((entry.data().status || "new") !== "read") unreadCount++;
+      });
+    } catch (err) {
+      failed = true;
+      console.error("Unread count unavailable for " + name, err);
+    }
+  }
+
+  const cards = [
+    ["Projects", totals.projects],
+    ["Blog Posts", totals.posts],
+    ["Certificates", totals.certificates],
+    ["Work Videos", totals.videos],
+    ["Daily Updates", totals.updates],
+    ["Messages", totals.messages],
+    ["Orders", totals.orders],
+    ["Unread Inbox", unreadCount]
+  ];
+  overviewStats.innerHTML = cards.map(([label, value]) =>
+    '<div class="about-card" style="display:block;padding:16px"><span class="muted">' +
+    escapeHtml(label) + '</span><h3 style="margin:8px 0 0;font-size:1.8rem">' +
+    (value === null ? "—" : String(value)) + '</h3></div>'
+  ).join("");
+
+  activity.sort((a, b) => b.stamp - a.stamp);
+  const latest = activity.slice(0, 5);
+  if (!latest.length) {
+    recentActivity.innerHTML = '<p class="muted">No recent activity yet.</p>';
+  } else {
+    recentActivity.innerHTML = latest.map(item =>
+      '<div class="manage-item"><div class="manage-info"><span class="manage-type">' +
+      escapeHtml(item.label) + '</span><strong>' + escapeHtml(item.title) +
+      '</strong><small class="muted">' +
+      (item.stamp ? escapeHtml(new Date(item.stamp).toLocaleString()) : "Date unavailable") +
+      '</small></div></div>'
+    ).join("");
+  }
+
+  overviewStatus.textContent = failed
+    ? "Some totals could not be loaded. Check Firestore permissions."
+    : "Dashboard refreshed successfully.";
+}
 
 // =====================================
 // MANAGE EXISTING CONTENT
