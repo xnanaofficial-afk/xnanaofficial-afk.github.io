@@ -549,7 +549,7 @@ async function loadInbox() {
     const detail = isMessage ? (row.message || "") : ("Customer: " + (row.name || "—") + " · Contact: " + (row.contact || "—"));
     const replyHref = isMessage
       ? "mailto:" + encodeURIComponent(row.email || "") + "?subject=" + encodeURIComponent("Re: Your message to XNANA")
-      : "https://wa.me/" + String(row.contact || "").replace(/\\D/g, "") + "?text=" + encodeURIComponent("Hello " + (row.name || "") + ", regarding your XNANA service request #" + (row.serial ?? "") + ".");
+      : "https://wa.me/" + String(row.contact || "").replace(/\D/g, "") + "?text=" + encodeURIComponent("Hello " + (row.name || "") + ", regarding your XNANA service request #" + (row.serial ?? "") + ".");
     item.innerHTML = '<div class="manage-info"><span class="manage-type">' + (isMessage ? "CONTACT MESSAGE" : "SERVICE ORDER") + ' · ' + (unread ? "NEW" : "READ") + '</span><strong>' + escapeHtml(title) + '</strong><p class="muted">' + escapeHtml(detail) + '</p><small class="muted">' + escapeHtml(isMessage ? (row.email || "") : "") + (isMessage ? " · " : "") + escapeHtml(formatInboxDate(row.createdAt)) + '</small></div><div class="manage-actions"><a class="btn ghost" href="' + escapeHtml(replyHref) + '" ' + (isMessage ? "" : 'target="_blank" rel="noopener noreferrer"') + '>' + (isMessage ? "Email Reply" : "WhatsApp") + '</a><button class="btn ghost inbox-toggle" type="button">' + (unread ? "Mark Read" : "Mark New") + '</button><button class="btn ghost manage-delete inbox-delete" type="button">Delete</button></div>';
     item.querySelector(".inbox-toggle").addEventListener("click", async () => {
       try { await updateDoc(doc(db, row.type, row.id), { status: unread ? "read" : "new", updatedAt: serverTimestamp() }); loadInbox(); }
