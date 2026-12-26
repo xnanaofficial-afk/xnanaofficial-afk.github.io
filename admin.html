@@ -14,6 +14,19 @@
 </section>
 
 <section id="dashboard" hidden>
+  <div class="about-card" id="overviewPanel" style="display:block;margin-bottom:20px">
+    <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
+      <div><h3>Dashboard Overview</h3><p class="muted">Live totals and your latest website activity.</p></div>
+      <button id="refreshOverviewBtn" class="btn ghost" type="button">Refresh Overview</button>
+    </div>
+    <div id="overviewStats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin:18px 0">
+      <div class="about-card"><span class="muted">Loading dashboard…</span></div>
+    </div>
+    <h4>Recent Activity</h4>
+    <div id="recentActivity" class="manage-list"><p class="muted">Loading activity…</p></div>
+    <p id="overviewStatus" class="form-status" aria-live="polite"></p>
+  </div>
+
   <div class="about-card" style="display:block">
     <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
       <h3>Content Manager</h3>
