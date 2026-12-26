@@ -49,8 +49,19 @@
   </div>
 
   <div class="about-card" style="display:block;margin-top:20px">
-    <h3>Contact Messages &amp; Service Orders</h3>
-    <p class="muted">Messages and service-request orders are stored in Firestore (collections <code>messages</code> and <code>orders</code>). Open the Firebase Console → Firestore Database to read them, or ask to have a dedicated inbox view added here later.</p>
+    <h3>Inbox · Contact Messages &amp; Service Orders</h3>
+    <p class="muted">View incoming messages and service requests. Reply by email or WhatsApp, mark items as read/new, or delete them.</p>
+    <label>Show
+      <select id="inboxFilter">
+        <option value="all">All messages &amp; orders</option>
+        <option value="new">New / Unread</option>
+        <option value="read">Read</option>
+        <option value="messages">Contact messages</option>
+        <option value="orders">Service orders</option>
+      </select>
+    </label>
+    <p id="inboxStatus" class="form-status" aria-live="polite"></p>
+    <div id="inboxList" class="manage-list"><p class="muted">Loading inbox…</p></div>
   </div>
 </section>
 </main>
