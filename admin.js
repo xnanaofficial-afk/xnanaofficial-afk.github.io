@@ -302,7 +302,8 @@ const syncFields = () => {
 
   urlField.hidden =
     type === "updates" ||
-    type === "certificates";
+    type === "certificates" ||
+    type === "posts";
 
   descField.hidden = false;
 };
