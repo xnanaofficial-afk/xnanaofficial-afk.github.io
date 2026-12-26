@@ -1,11 +1,14 @@
 import { firebaseConfig, firebaseReady } from "./firebase-config.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getFirestore, collection, addDoc, doc, runTransaction, serverTimestamp, query, orderBy, limit, getDocs } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, collection, addDoc, doc, runTransaction, serverTimestamp, query, orderBy, limit, getDocs, where, setDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 const $ = (s) => document.querySelector(s);
 
 // Initialize Firebase once (calling initializeApp on every submit throws a "duplicate app" error).
-const db = firebaseReady ? getFirestore(initializeApp(firebaseConfig)) : null;
+const app = firebaseReady ? initializeApp(firebaseConfig) : null;
+const db = app ? getFirestore(app) : null;
+const auth = app ? getAuth(app) : null;
 
 // Safe localStorage helpers (storage can be blocked in private mode).
 const store = {
@@ -166,21 +169,104 @@ if (requestForm) {
     }
   } catch (error) { console.error(error); }
 
+  // Reaction controls are shared by Daily Updates and Blog posts.
+  const reactionTypes = [
+    { key: "like", icon: "👍", label: "Like" },
+    { key: "love", icon: "❤️", label: "Love" },
+    { key: "wow", icon: "😮", label: "Wow" },
+    { key: "sad", icon: "😢", label: "Sad" },
+    { key: "angry", icon: "😡", label: "Angry" }
+  ];
+  const attachReactions = async (container, postId) => {
+    const bar = document.createElement("div");
+    bar.className = "reaction-bar";
+    bar.setAttribute("aria-label", "Post reactions");
+    const counts = Object.fromEntries(reactionTypes.map(r => [r.key, 0]));
+    let mine = null;
+    const reactionQuery = query(collection(db, "reactions"), where("postId", "==", postId));
+    try {
+      const snap = await getDocs(reactionQuery);
+      snap.forEach((item) => {
+        const data = item.data();
+        if (counts[data.reaction] !== undefined) counts[data.reaction] += 1;
+        if (auth?.currentUser && data.userId === auth.currentUser.uid) mine = data.reaction;
+      });
+    } catch (error) {
+      console.error("Could not load reactions:", error);
+      bar.innerHTML = '<span class="reaction-note">Reactions unavailable</span>';
+      container.appendChild(bar);
+      return;
+    }
+    const paint = () => {
+      bar.innerHTML = "";
+      reactionTypes.forEach((r) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "reaction-btn" + (mine === r.key ? " is-active" : "");
+        button.setAttribute("aria-pressed", String(mine === r.key));
+        button.setAttribute("aria-label", `${r.label}: ${counts[r.key]}`);
+        button.innerHTML = `<span>${r.icon}</span><span>${counts[r.key]}</span>`;
+        button.addEventListener("click", async () => {
+          if (button.disabled) return;
+          button.disabled = true;
+          try {
+            if (!auth.currentUser) await signInAnonymously(auth);
+            const uid = auth.currentUser.uid;
+            const ref = doc(db, "reactions", `${postId}_${uid}`);
+            const previous = mine;
+            if (previous === r.key) return;
+            await setDoc(ref, { postId, userId: uid, reaction: r.key, updatedAt: serverTimestamp() });
+            if (previous && counts[previous] > 0) counts[previous] -= 1;
+            counts[r.key] += 1;
+            mine = r.key;
+            paint();
+          } catch (error) {
+            console.error("Reaction failed:", error);
+            bar.dataset.error = "true";
+            button.title = "Could not save reaction. Please try again.";
+          } finally {
+            button.disabled = false;
+          }
+        });
+        bar.appendChild(button);
+      });
+    };
+    paint();
+    container.appendChild(bar);
+  };
+
   try {
     const list = $("#updatesList"), empty = $("#updatesEmpty");
     const snap = await getDocs(query(collection(db, "updates"), orderBy("createdAt", "desc"), limit(10)));
     if (!snap.empty) {
-      empty.remove();
-      snap.forEach((d) => {
+      empty?.remove();
+      for (const d of snap.docs) {
         const u = d.data();
         const when = u.createdAt && u.createdAt.toDate ? u.createdAt.toDate().toLocaleDateString() : "";
         const item = document.createElement("article");
         item.className = "update-item";
         item.innerHTML = `${when ? `<time>${esc(when)}</time>` : ""}<h3>${esc(u.title || "")}</h3>${u.description ? `<p>${esc(u.description)}</p>` : ""}`;
         list.appendChild(item);
-      });
+        await attachReactions(item, d.id);
+      }
     }
   } catch (error) { console.error(error); }
+
+  try {
+    const grid = $("#blogPostsGrid"), empty = $("#blogPostsEmpty");
+    const snap = await getDocs(query(collection(db, "posts"), orderBy("createdAt", "desc"), limit(20)));
+    if (!snap.empty) {
+      empty?.remove();
+      for (const d of snap.docs) {
+        const post = d.data();
+        const card = document.createElement("article");
+        card.className = "blog-post-card";
+        card.innerHTML = `<time>${post.createdAt?.toDate ? esc(post.createdAt.toDate().toLocaleDateString()) : ""}</time><h3>${esc(post.title || "")}</h3>${post.description ? `<p>${esc(post.description)}</p>` : ""}`;
+        grid.appendChild(card);
+        await attachReactions(card, d.id);
+      }
+    }
+  } catch (error) { console.error("Could not load blog posts:", error); }
 
   try {
     const grid = document.querySelector(".work-grid");
