@@ -686,7 +686,7 @@ async function loadManageList() {
       // that do not have createdAt, preventing their publish status repair.
       const snap = await getDocs(collection(db, type));
       snap.forEach(d => {
-        rows.push({ type, id: d.id, ...d.data() });
+        rows.push({ ...d.data(), type, id: d.id });
       });
     } catch (err) {
       console.error(`Could not load ${type}`, err);
@@ -787,16 +787,31 @@ function renderManageList() {
       .addEventListener("click", () => startEdit(row));
     item.querySelector(".manage-toggle").addEventListener("click", async event => {
       const button = event.currentTarget;
+      event.preventDefault();
+      event.stopPropagation();
+
+      // Update only the exact document represented by this row.
+      const targetType = row.type;
+      const targetId = row.id;
+      const nextPublished = row.published === false;
+      const actionLabel = nextPublished ? "Publish" : "Unpublish";
+      if (!window.confirm(`${actionLabel} only "${row.title || "this item"}"? Other content will not be changed.`)) return;
+
       button.disabled = true;
       try {
-        const nextPublished = row.published === false;
-        await updateDoc(doc(db, row.type, row.id), { published: nextPublished, updatedAt: serverTimestamp() });
-        row.published = nextPublished;
+        await updateDoc(doc(db, targetType, targetId), {
+          published: nextPublished,
+          updatedAt: serverTimestamp()
+        });
+
+        // Change only this in-memory row; never bulk-toggle the list.
+        const targetRow = manageRows.find(item => item.type === targetType && item.id === targetId);
+        if (targetRow) targetRow.published = nextPublished;
         renderManageList();
         renderMediaLibrary();
       } catch (error) {
-        console.error("Could not change publishing status:", error);
-        alert("Could not update publishing status. Please try again.");
+        console.error("Could not change publishing status:", targetType, targetId, error);
+        alert("Could not update this item's publishing status. Please try again.");
         button.disabled = false;
       }
     });
