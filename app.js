@@ -157,10 +157,15 @@ if (requestForm) {
 
   try {
     const grid = $("#certificatesGrid"), empty = $("#certificatesEmpty");
-    const snap = await getDocs(query(collection(db, "certificates"), where("published", "==", true), orderBy("createdAt", "desc")));
+    const snap = await getDocs(query(collection(db, "certificates"), where("published", "==", true)));
     if (!snap.empty) {
       empty.remove();
-      snap.forEach((d) => {
+      const certificateDocs = snap.docs.sort((a, b) => {
+        const at = a.data().createdAt?.toMillis?.() || 0;
+        const bt = b.data().createdAt?.toMillis?.() || 0;
+        return bt - at;
+      });
+      certificateDocs.forEach((d) => {
         const c = d.data();
         const card = document.createElement("article");
         card.className = "certificate-card";
@@ -239,10 +244,11 @@ if (requestForm) {
 
   try {
     const list = $("#updatesList"), empty = $("#updatesEmpty");
-    const snap = await getDocs(query(collection(db, "updates"), where("published", "==", true), orderBy("createdAt", "desc"), limit(10)));
+    const snap = await getDocs(query(collection(db, "updates"), where("published", "==", true)));
     if (!snap.empty) {
       empty?.remove();
-      for (const d of snap.docs) {
+      const updateDocs = snap.docs.sort((a, b) => (b.data().createdAt?.toMillis?.() || 0) - (a.data().createdAt?.toMillis?.() || 0)).slice(0, 10);
+      for (const d of updateDocs) {
         const u = d.data();
         const when = u.createdAt && u.createdAt.toDate ? u.createdAt.toDate().toLocaleDateString() : "";
         const item = document.createElement("article");
@@ -256,10 +262,11 @@ if (requestForm) {
 
   try {
     const grid = $("#blogPostsGrid"), empty = $("#blogPostsEmpty");
-    const snap = await getDocs(query(collection(db, "posts"), where("published", "==", true), orderBy("createdAt", "desc"), limit(20)));
+    const snap = await getDocs(query(collection(db, "posts"), where("published", "==", true)));
     if (!snap.empty) {
       empty?.remove();
-      for (const d of snap.docs) {
+      const postDocs = snap.docs.sort((a, b) => (b.data().createdAt?.toMillis?.() || 0) - (a.data().createdAt?.toMillis?.() || 0)).slice(0, 20);
+      for (const d of postDocs) {
         const post = d.data();
         const card = document.createElement("article");
         card.className = "blog-post-card";
@@ -272,10 +279,11 @@ if (requestForm) {
 
   try {
     const grid = document.querySelector(".work-grid");
-    const snap = await getDocs(query(collection(db, "videos"), where("published", "==", true), orderBy("createdAt", "desc")));
+    const snap = await getDocs(query(collection(db, "videos"), where("published", "==", true)));
     if (grid && !snap.empty) {
       let n = grid.querySelectorAll(".work-card").length;
-      snap.forEach((d) => {
+      const videoDocs = snap.docs.sort((a, b) => (b.data().createdAt?.toMillis?.() || 0) - (a.data().createdAt?.toMillis?.() || 0));
+      videoDocs.forEach((d) => {
         const v = d.data(); if (!v.url) return;
         n += 1;
         const a = document.createElement("a");
