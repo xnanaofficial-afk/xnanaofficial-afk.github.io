@@ -288,6 +288,7 @@ const urlField = $("#urlField");
 const photoField = $("#photoField");
 
 const photoInput = photoField.querySelector("input");
+let editingItem = null;
 
 const syncFields = () => {
   const type = typeField.value;
@@ -311,8 +312,6 @@ syncFields();
 // =====================================
 // PUBLISH / UPDATE CONTENT
 // =====================================
-
-let editingItem = null;
 
 const submitButton = $("#contentForm").querySelector('button[type="submit"]');
 const cancelEditButton = $("#cancelEditBtn");
@@ -398,7 +397,25 @@ $("#contentForm").addEventListener("submit", async e => {
       payload.url = url;
 
     } else if (type === "certificates") {
-      payload.imageUrl = imageUrl;
+      let uploadedImageUrl = editingItem?.imageUrl || "";
+      if (selectedImage) {
+        progress.textContent = "Uploading image securely…";
+        const token = await auth.currentUser.getIdToken();
+        const uploadForm = new FormData();
+        uploadForm.append("file", selectedImage, selectedImage.name);
+        uploadForm.append("fileName", selectedImage.name);
+        const uploadResponse = await fetch("https://xnana-imagekit-upload.xnanaofficial.workers.dev", {
+          method: "POST",
+          headers: { Authorization: "Bearer " + token },
+          body: uploadForm
+        });
+        const uploadResult = await uploadResponse.json().catch(() => ({}));
+        if (!uploadResponse.ok || !uploadResult.url || !/^https:\/\//i.test(uploadResult.url)) {
+          throw new Error(uploadResult.error || uploadResult.details || "Image upload failed. Check Worker settings.");
+        }
+        uploadedImageUrl = uploadResult.url;
+      }
+      payload.imageUrl = uploadedImageUrl;
       payload.description = description;
 
     } else {
