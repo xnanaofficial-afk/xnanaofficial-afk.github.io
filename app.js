@@ -247,7 +247,7 @@ if (requestForm) {
         const when = u.createdAt && u.createdAt.toDate ? u.createdAt.toDate().toLocaleDateString() : "";
         const item = document.createElement("article");
         item.className = "update-item";
-        item.innerHTML = `${when ? `<time>${esc(when)}</time>` : ""}<h3>${esc(u.title || "")}</h3>${u.description ? `<p>${esc(u.description)}</p>` : ""}`;
+        item.innerHTML = `${when ? `<time>${esc(when)}</time>` : ""}${u.imageUrl ? `<img class="feed-image" src="${esc(u.imageUrl)}" alt="${esc(u.title || "News image")}" loading="lazy">` : ""}<h3>${esc(u.title || "")}</h3>${u.description ? `<p>${esc(u.description)}</p>` : ""}`;
         list.appendChild(item);
         await attachReactions(item, d.id);
       }
@@ -263,7 +263,7 @@ if (requestForm) {
         const post = d.data();
         const card = document.createElement("article");
         card.className = "blog-post-card";
-        card.innerHTML = `<time>${post.createdAt?.toDate ? esc(post.createdAt.toDate().toLocaleDateString()) : ""}</time><h3>${esc(post.title || "")}</h3>${post.description ? `<p>${esc(post.description)}</p>` : ""}`;
+        card.innerHTML = `<time>${post.createdAt?.toDate ? esc(post.createdAt.toDate().toLocaleDateString()) : ""}</time>${post.imageUrl ? `<img class="feed-image" src="${esc(post.imageUrl)}" alt="${esc(post.title || "Blog image")}" loading="lazy">` : ""}<h3>${esc(post.title || "")}</h3>${post.description ? `<p>${esc(post.description)}</p>` : ""}`;
         grid.appendChild(card);
         await attachReactions(card, d.id);
       }
