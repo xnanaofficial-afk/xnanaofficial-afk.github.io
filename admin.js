@@ -646,6 +646,7 @@ async function loadManageList() {
 
   manageRows = rows;
   renderManageList();
+  renderMediaLibrary();
 }
 
 function renderManageList() {
@@ -704,6 +705,53 @@ function renderManageList() {
       .addEventListener("click", () => deleteItem(row));
 
     list.appendChild(item);
+  });
+}
+
+
+const mediaSearch = $("#mediaSearch");
+const mediaTypeFilter = $("#mediaTypeFilter");
+mediaSearch.addEventListener("input", renderMediaLibrary);
+mediaTypeFilter.addEventListener("change", renderMediaLibrary);
+
+function renderMediaLibrary() {
+  const grid = $("#mediaGrid");
+  const count = $("#mediaCount");
+  if (!grid || !count) return;
+
+  const mediaRows = manageRows.filter(row => typeof row.imageUrl === "string" && /^https:\/\//i.test(row.imageUrl));
+  count.textContent = mediaRows.length + (mediaRows.length === 1 ? " image" : " images");
+
+  const term = mediaSearch.value.trim().toLocaleLowerCase();
+  const selectedType = mediaTypeFilter.value;
+  const visible = mediaRows.filter(row => {
+    const title = String(row.title || "").toLocaleLowerCase();
+    return (!term || title.includes(term)) &&
+      (selectedType === "all" || row.type === selectedType);
+  });
+
+  if (!visible.length) {
+    grid.innerHTML = '<p class="muted media-empty">No images match your search or filter.</p>';
+    return;
+  }
+
+  grid.innerHTML = "";
+  visible.forEach(row => {
+    const card = document.createElement("article");
+    card.className = "media-card";
+    card.innerHTML = `
+      <button class="media-preview" type="button" aria-label="Preview ${escapeHtml(row.title || "image")}">
+        <img src="${escapeHtml(row.imageUrl)}" alt="${escapeHtml(row.title || "Uploaded image")}" loading="lazy">
+      </button>
+      <div class="media-card-info">
+        <span class="manage-type">${TYPE_LABELS[row.type] || "Content"}</span>
+        <strong>${escapeHtml(row.title || "(untitled)")}</strong>
+      </div>
+    `;
+    card.querySelector(".media-preview").addEventListener("click", () =>
+      openImagePreview(row.imageUrl, row.title || "Uploaded image")
+    );
+    grid.appendChild(card);
   });
 }
 
