@@ -8,13 +8,31 @@
   <form id="loginForm" class="contact-form">
     <label>Email<input name="email" type="email" required autocomplete="username"></label>
     <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
-    <button class="btn primary">Sign In</button>
+    <button class="btn primary" type="submit">Sign In</button>
+    <button id="forgotPasswordBtn" class="admin-text-btn" type="button">Forgot password?</button>
     <p id="loginStatus" class="form-status">Firebase setup is required before login works.</p>
   </form>
 </section>
 
 <section id="dashboard" hidden>
-  <div class="about-card" id="overviewPanel" style="display:block;margin-bottom:20px">
+  <div class="admin-toolbar">
+    <div class="admin-identity">
+      <img src="logo-mark.png" alt="XNANA profile logo" class="admin-avatar">
+      <div><strong>XNANA Admin</strong><small id="adminEmail">Administrator</small></div>
+    </div>
+    <div class="admin-menu-wrap">
+      <button id="adminMenuBtn" class="admin-menu-btn" type="button" aria-label="Open admin menu" aria-expanded="false">⋮</button>
+      <div id="adminMenu" class="admin-menu" hidden>
+        <a href="#overviewPanel">Dashboard Overview</a>
+        <a href="#contentEditor">Add / Edit Content</a>
+        <a href="#manageContent">Manage Content</a>
+        <a href="#adminInbox">Messages &amp; Orders</a>
+        <a href="/" target="_blank" rel="noopener">View Website ↗</a>
+        <button id="menuSignOutBtn" type="button">Sign Out</button>
+      </div>
+    </div>
+  </div>
+  <div class="about-card admin-section" id="overviewPanel" style="display:block;margin-bottom:20px">
     <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
       <div><h3>Dashboard Overview</h3><p class="muted">Live totals and your latest website activity.</p></div>
       <button id="refreshOverviewBtn" class="btn ghost" type="button">Refresh Overview</button>
@@ -27,10 +45,9 @@
     <p id="overviewStatus" class="form-status" aria-live="polite"></p>
   </div>
 
-  <div class="about-card" style="display:block">
+  <div class="about-card admin-section" id="contentEditor" style="display:block">
     <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
-      <h3>Content Manager</h3>
-      <button id="logoutBtn" class="btn ghost">Sign Out</button>
+      <h3>01 / Content Manager</h3>
     </div>
     <p class="muted">Add a certificate photo, a work-sample video link, a project, a blog article, or a daily update. Items appear on the public site right away.</p>
 
@@ -55,14 +72,14 @@
     </form>
   </div>
 
-  <div class="about-card" style="display:block;margin-top:20px">
-    <h3>Manage Existing Content</h3>
+  <div class="about-card admin-section" id="manageContent" style="display:block;margin-top:20px">
+    <h3>02 / Manage Existing Content</h3>
     <p class="muted">Loads automatically after sign-in. Click Edit to change an item or Delete to remove it from the live site.</p>
     <div id="manageList" class="manage-list"><p class="muted">Loading…</p></div>
   </div>
 
-  <div class="about-card" style="display:block;margin-top:20px">
-    <h3>Inbox · Contact Messages &amp; Service Orders</h3>
+  <div class="about-card admin-section" id="adminInbox" style="display:block;margin-top:20px">
+    <h3>03 / Inbox · Contact Messages &amp; Service Orders</h3>
     <p class="muted">View incoming messages and service requests. Reply by email or WhatsApp, mark items as read/new, or delete them.</p>
     <label>Show
       <select id="inboxFilter">
