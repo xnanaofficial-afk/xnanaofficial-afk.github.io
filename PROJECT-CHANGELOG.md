@@ -309,3 +309,12 @@ This file records website work so the owner can review changes later. “Impleme
 - Preserved the reduced-motion accessibility override.
 - Updated the public stylesheet cache-buster.
 - Status: source committed and static checks pending; owner visual confirmation required.
+
+
+### Maintenance Admin Control — menu-only panel and dropdown schedule
+- Removed the maintenance control panel from the default dashboard view; it is hidden until opened from the Admin three-dot menu.
+- Added a dedicated Website Maintenance menu entry.
+- Replaced the typed date input with Year, Month, and Day dropdowns. The day list adjusts to month length and leap years. Hour, minute, and AM/PM are selectable dropdowns.
+- Defaults the picker to the current Bangladesh date/time and retains explicit UTC+06:00 conversion.
+- Activation/deactivation failures now show the Firebase error code and message for diagnosis.
+- Refreshed the public app script cache-buster. Code committed; real Firestore activation remains to be verified in the live site.
