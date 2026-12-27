@@ -599,6 +599,7 @@ async function loadOverview() {
 
     const totals = {};
     const activity = [];
+    const translationTotals = { both: 0, english: 0, bangla: 0, partial: 0, missing: 0 };
     let unreadCount = 0;
     let failed = false;
 
@@ -612,6 +613,20 @@ async function loadOverview() {
       result.snap.forEach(entry => {
         const row = entry.data();
         const stamp = row.createdAt && row.createdAt.toMillis ? row.createdAt.toMillis() : 0;
+        if (["projects", "posts", "certificates", "videos", "updates"].includes(result.name)) {
+          const enTitle = String(row.titleEn || row.title || "").trim();
+          const bnTitle = String(row.titleBn || "").trim();
+          const enDescription = String(row.descriptionEn || row.description || "").trim();
+          const bnDescription = String(row.descriptionBn || "").trim();
+          const hasDescription = Boolean(enDescription || bnDescription);
+          const enComplete = Boolean(enTitle && (!hasDescription || enDescription));
+          const bnComplete = Boolean(bnTitle && (!hasDescription || bnDescription));
+          if (enComplete && bnComplete) translationTotals.both++;
+          else if (enTitle && bnTitle) translationTotals.partial++;
+          else if (enTitle) translationTotals.english++;
+          else if (bnTitle) translationTotals.bangla++;
+          else translationTotals.missing++;
+        }
         if (["messages", "orders"].includes(result.name) && (row.status || "new") !== "read") unreadCount++;
         activity.push({
           label: result.label,
@@ -633,6 +648,27 @@ async function loadOverview() {
       escapeHtml(label) + '</span><h3 style="margin:8px 0 0;font-size:1.8rem">' +
       (value === null ? "—" : String(value)) + '</h3></div>'
     ).join("");
+
+    const translationTotal = Object.values(translationTotals).reduce((sum, count) => sum + count, 0);
+    const translationPanel = $("#overviewTranslations");
+    if (translationPanel) {
+      const translationCards = [
+        ["Both languages complete", translationTotals.both],
+        ["English only", translationTotals.english],
+        ["Bangla only", translationTotals.bangla],
+        ["Partial translation", translationTotals.partial],
+        ["Missing title", translationTotals.missing]
+      ];
+      translationPanel.innerHTML =
+        '<div class="translation-overview-head"><div><h4>Translation Overview</h4><p class="muted">Bilingual status across your website content (' +
+        translationTotal + ' items)</p></div><span class="manage-type">' +
+        translationTotals.both + ' complete</span></div>' +
+        '<div class="translation-overview-grid">' +
+        translationCards.map(([label, value]) =>
+          '<div class="about-card translation-overview-card"><span class="muted">' +
+          escapeHtml(label) + '</span><strong>' + value + '</strong></div>'
+        ).join("") + '</div>';
+    }
 
     activity.sort((a, b) => b.stamp - a.stamp);
     const latest = activity.slice(0, 5);
