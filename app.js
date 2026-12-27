@@ -413,7 +413,7 @@ if (requestForm) {
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 
-  const containsBanglaText = value => /[\\u0980-\\u09FF]/.test(String(value || ""));
+  const containsBanglaText = value => /[\u0980-\u09FF]/.test(String(value || ""));
   const localizedContentValues = (item, field) => {
     const source = item || {};
     const enKey = field + "En";
