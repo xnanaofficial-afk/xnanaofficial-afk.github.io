@@ -696,9 +696,28 @@ let manageRows = [];
 
 const manageSearch = $("#manageSearch");
 const manageTypeFilter = $("#manageTypeFilter");
+const manageTranslationFilter = $("#manageTranslationFilter");
+const manageTranslationSummary = $("#manageTranslationSummary");
 
 manageSearch.addEventListener("input", renderManageList);
 manageTypeFilter.addEventListener("change", renderManageList);
+manageTranslationFilter.addEventListener("change", renderManageList);
+
+function getTranslationStatus(row) {
+  const englishTitle = String(row.titleEn || row.title || "").trim();
+  const banglaTitle = String(row.titleBn || "").trim();
+  const englishDescription = String(row.descriptionEn || row.description || "").trim();
+  const banglaDescription = String(row.descriptionBn || "").trim();
+  const hasDescription = Boolean(englishDescription || banglaDescription);
+  const englishComplete = Boolean(englishTitle && (!hasDescription || englishDescription));
+  const banglaComplete = Boolean(banglaTitle && (!hasDescription || banglaDescription));
+
+  if (englishComplete && banglaComplete) return { key: "both", label: "English + Bangla complete" };
+  if (englishTitle && banglaTitle) return { key: "partial", label: "Partial translation" };
+  if (englishTitle) return { key: "english", label: "English only" };
+  if (banglaTitle) return { key: "bangla", label: "Bangla only" };
+  return { key: "missing", label: "Missing title" };
+}
 
 async function loadManageList() {
   const list = $("#manageList");
@@ -776,12 +795,25 @@ function renderManageList() {
 
   const searchTerm = manageSearch.value.trim().toLocaleLowerCase();
   const selectedType = manageTypeFilter.value;
-  const visibleRows = manageRows.filter(row => {
-    const title = [row.titleEn, row.titleBn, row.title].filter(Boolean).join(" ").toLocaleLowerCase();
-    const matchesTitle = !searchTerm || title.includes(searchTerm);
+  const selectedTranslation = manageTranslationFilter.value;
+  const searchRows = manageRows.filter(row => {
+    const searchable = [row.titleEn, row.titleBn, row.title, row.descriptionEn, row.descriptionBn, row.description]
+      .filter(Boolean).join(" ").toLocaleLowerCase();
+    const matchesSearch = !searchTerm || searchable.includes(searchTerm);
     const matchesType = selectedType === "all" || row.type === selectedType;
-    return matchesTitle && matchesType;
+    return matchesSearch && matchesType;
   });
+
+  if (manageTranslationSummary) {
+    const counts = { both: 0, english: 0, bangla: 0, partial: 0, missing: 0 };
+    searchRows.forEach(row => counts[getTranslationStatus(row).key]++);
+    manageTranslationSummary.textContent =
+      `Matching items: ${searchRows.length} · Both: ${counts.both} · English only: ${counts.english} · Bangla only: ${counts.bangla} · Partial: ${counts.partial}`;
+  }
+
+  const visibleRows = searchRows.filter(row =>
+    selectedTranslation === "all" || getTranslationStatus(row).key === selectedTranslation
+  );
 
   if (!visibleRows.length) {
     list.innerHTML = '<p class="muted">No content matches your search or filter.</p>';
@@ -802,6 +834,7 @@ function renderManageList() {
       ${thumb}
       <div class="manage-info">
         <span class="manage-type">${TYPE_LABELS[row.type]}</span>
+        <span class="manage-type translation-status">${escapeHtml(getTranslationStatus(row).label)}</span>
         <strong>${escapeHtml(row.titleEn || row.title || row.titleBn || "(untitled)")}</strong>
         ${row.titleBn && row.titleBn !== (row.titleEn || row.title) ? `<small class="muted">${escapeHtml(row.titleBn)}</small>` : ""}
       </div>
@@ -874,8 +907,9 @@ function renderMediaLibrary() {
   const term = mediaSearch.value.trim().toLocaleLowerCase();
   const selectedType = mediaTypeFilter.value;
   const visible = mediaRows.filter(row => {
-    const title = [row.titleEn, row.titleBn, row.title].filter(Boolean).join(" ").toLocaleLowerCase();
-    return (!term || title.includes(term)) &&
+    const searchable = [row.titleEn, row.titleBn, row.title, row.descriptionEn, row.descriptionBn, row.description]
+      .filter(Boolean).join(" ").toLocaleLowerCase();
+    return (!term || searchable.includes(term)) &&
       (selectedType === "all" || row.type === selectedType);
   });
 
