@@ -413,12 +413,30 @@ if (requestForm) {
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 
+  const containsBanglaText = value => /[\\u0980-\\u09FF]/.test(String(value || ""));
   const localizedContentValues = (item, field) => {
-    const legacy = item?.[field] || "";
-    return {
-      en: String(item?.[field + "En"] || legacy || item?.[field + "Bn"] || ""),
-      bn: String(item?.[field + "Bn"] || legacy || item?.[field + "En"] || "")
-    };
+    const source = item || {};
+    const enKey = field + "En";
+    const bnKey = field + "Bn";
+    const hasEnglishField = Object.prototype.hasOwnProperty.call(source, enKey);
+    const hasBanglaField = Object.prototype.hasOwnProperty.call(source, bnKey);
+    const legacy = String(source[field] ?? "").trim();
+    let en = hasEnglishField ? String(source[enKey] || "").trim() : "";
+    let bn = hasBanglaField ? String(source[bnKey] || "").trim() : "";
+
+    // Older records have only one generic field. Detect its script rather than
+    // copying the same text into both languages.
+    if (!hasEnglishField && !hasBanglaField && legacy) {
+      if (containsBanglaText(legacy)) bn = legacy;
+      else en = legacy;
+    } else if (!hasEnglishField && legacy && legacy !== bn) {
+      if (containsBanglaText(legacy)) { if (!bn) bn = legacy; }
+      else en = legacy;
+    } else if (!hasBanglaField && legacy && legacy !== en) {
+      if (containsBanglaText(legacy)) bn = legacy;
+      else if (!en) en = legacy;
+    }
+    return { en, bn };
   };
   const localizedContentText = (item, field, locale = language) => {
     const values = localizedContentValues(item, field);
