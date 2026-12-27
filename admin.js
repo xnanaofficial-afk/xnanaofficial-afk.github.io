@@ -302,6 +302,7 @@ if (legacyLogoutBtn) legacyLogoutBtn.addEventListener("click", () => {
 const typeField = $("#contentType");
 const descField = $("#descriptionField");
 const urlField = $("#urlField");
+const videoThumbnailField = $("#videoThumbnailField");
 const photoField = $("#photoField");
 
 const photoInput = photoField.querySelector("input");
@@ -322,6 +323,7 @@ const syncFields = () => {
     type === "certificates" ||
     type === "posts";
 
+  videoThumbnailField.hidden = type !== "videos";
   descField.hidden = false;
 };
 
@@ -449,6 +451,7 @@ $("#contentForm").addEventListener("submit", async e => {
   const title = titleEn || titleBn;
   const description = descriptionEn || descriptionBn;
   const url = String(f.get("url") || "").trim();
+  const thumbnailUrl = String(f.get("thumbnailUrl") || "").trim();
   const imageFile = f.get("photo");
   const selectedImage = imageFile instanceof File && imageFile.size > 0 ? imageFile : null;
 
@@ -508,6 +511,8 @@ $("#contentForm").addEventListener("submit", async e => {
     } else if (type === "videos") {
       payload.description = description;
       payload.url = url;
+      if (thumbnailUrl) payload.thumbnailUrl = thumbnailUrl;
+      else if (editingItem?.thumbnailUrl) payload.thumbnailUrl = editingItem.thumbnailUrl;
 
     } else if (type === "certificates") {
       let uploadedImageUrl = editingItem?.imageUrl || "";
@@ -1008,7 +1013,7 @@ function renderMediaLibrary() {
 // =====================================
 
 function startEdit(row) {
-  editingItem = { type: row.type, id: row.id, imageUrl: row.imageUrl || "" };
+  editingItem = { type: row.type, id: row.id, imageUrl: row.imageUrl || "", thumbnailUrl: row.thumbnailUrl || "" };
   typeField.value = row.type;
   typeField.disabled = true;
   syncFields();
@@ -1019,6 +1024,7 @@ function startEdit(row) {
   form.elements.description.value = row.descriptionEn || row.description || "";
   form.elements.descriptionBn.value = row.descriptionBn || "";
   form.elements.url.value = row.url || "";
+  form.elements.thumbnailUrl.value = row.thumbnailUrl || "";
   form.elements.photo.value = "";
   $("#publishState").value = row.published === false ? "draft" : "published";
   if (row.type === "certificates" && row.imageUrl) {
