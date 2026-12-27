@@ -819,19 +819,18 @@ const videoSearch = $("#publicVideoSearch");
       thumbButton.className = "public-video-thumbnail";
       thumbButton.type = "button";
       thumbButton.setAttribute("aria-label", (bn ? "ভিডিও চালান: " : "Play video: ") + title);
+      const graphic = document.createElement("span");
+      graphic.className = "public-video-thumbnail-fallback";
+      graphic.innerHTML = '<span class="public-video-thumbnail-mark">XNANA<span> / MEDIA</span></span><span class="public-video-thumbnail-source">' + esc(sourceLabel) + '</span>';
+      thumbButton.appendChild(graphic);
       if (thumbnail) {
         const image = document.createElement("img");
         image.src = thumbnail;
         image.alt = "";
         image.loading = "lazy";
         image.referrerPolicy = "no-referrer";
-        image.addEventListener("error", () => image.remove());
+        image.addEventListener("error", () => image.remove(), { once: true });
         thumbButton.appendChild(image);
-      } else {
-        const graphic = document.createElement("span");
-        graphic.className = "public-video-thumbnail-fallback";
-        graphic.innerHTML = '<span class="public-video-thumbnail-mark">XNANA<span> / MEDIA</span></span><span class="public-video-thumbnail-source">' + esc(sourceLabel) + '</span>';
-        thumbButton.appendChild(graphic);
       }
       const playMark = document.createElement("span");
       playMark.className = "public-video-play";
