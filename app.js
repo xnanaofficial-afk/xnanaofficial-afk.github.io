@@ -19,8 +19,26 @@ if (app && firebaseAppCheckSiteKey) {
 }
 const db = app ? getFirestore(app) : null;
 
-// Maintenance display gate: GitHub Pages is static, so this controls the visitor UI,
-// not direct access to static asset URLs. Firestore read failures fail open.
+// Maintenance display gate: keep the branded gate visible until Firestore confirms
+// that maintenance is OFF. A temporary network/rules error must never flash the live site.
+let maintenanceRetryTimer = null;
+const maintenanceCheckMessage = textValue => {
+  const message = document.getElementById("maintenanceMessage");
+  const date = document.getElementById("maintenanceReturnDate");
+  if (message) message.textContent = textValue;
+  if (date) date.textContent = document.documentElement.lang === "bn" ? "যাচাই চলছে…" : "VERIFYING STATUS…";
+  ["maintenanceDays", "maintenanceHours", "maintenanceMinutes", "maintenanceSeconds"].forEach(id => {
+    const node = document.getElementById(id);
+    if (node) node.textContent = "—";
+  });
+};
+const scheduleMaintenanceRetry = () => {
+  if (maintenanceRetryTimer !== null) window.clearTimeout(maintenanceRetryTimer);
+  maintenanceRetryTimer = window.setTimeout(() => {
+    maintenanceRetryTimer = null;
+    checkMaintenanceMode();
+  }, 3500);
+};
 const activateMaintenanceScreen = endAt => {
   const screen = document.getElementById("maintenanceScreen");
   if (!screen) return;
@@ -60,25 +78,40 @@ const activateMaintenanceScreen = endAt => {
 
 const checkMaintenanceMode = async () => {
   if (!db) {
-    document.documentElement.classList.remove("maintenance-checking");
+    maintenanceCheckMessage(document.documentElement.lang === "bn"
+      ? "সার্ভারের সঙ্গে সংযোগ হচ্ছে না। আবার চেষ্টা করা হচ্ছে…" : "Connecting to the maintenance service. Retrying…");
+    scheduleMaintenanceRetry();
     return;
   }
   try {
-    const readSetting = getDoc(doc(db, "siteSettings", "maintenance"));
     const snapshot = await Promise.race([
-      readSetting,
-      new Promise((_, reject) => window.setTimeout(() => reject(new Error("Maintenance check timed out")), 7000))
+      getDoc(doc(db, "siteSettings", "maintenance")),
+      new Promise((_, reject) => window.setTimeout(() => reject(new Error("Maintenance check timed out")), 12000))
     ]);
     const settings = snapshot.exists() ? snapshot.data() : null;
     const endAt = settings?.endAt?.toDate?.();
     if (settings?.enabled === true && endAt instanceof Date && Number.isFinite(endAt.getTime()) && endAt.getTime() > Date.now()) {
+      if (maintenanceRetryTimer !== null) window.clearTimeout(maintenanceRetryTimer);
+      maintenanceRetryTimer = null;
       activateMaintenanceScreen(endAt);
       return;
     }
+    if (settings?.enabled === true && (!endAt || !Number.isFinite(endAt.getTime()))) {
+      maintenanceCheckMessage(document.documentElement.lang === "bn"
+        ? "মেইনটেন্যান্সের সময় যাচাই করা যাচ্ছে না। আবার চেষ্টা করা হচ্ছে…" : "The maintenance schedule could not be verified. Retrying…");
+      scheduleMaintenanceRetry();
+      return;
+    }
+    if (maintenanceRetryTimer !== null) window.clearTimeout(maintenanceRetryTimer);
+    maintenanceRetryTimer = null;
+    document.documentElement.classList.remove("maintenance-checking", "maintenance-active");
   } catch (error) {
-    console.warn("Maintenance status could not be checked; showing the website:", error);
+    console.warn("Maintenance status check failed; keeping the public site gated and retrying:", error);
+    maintenanceCheckMessage(document.documentElement.lang === "bn"
+      ? "সার্ভারের সঙ্গে সংযোগে সমস্যা হচ্ছে। নিরাপত্তার জন্য ওয়েবসাইট যাচাই না হওয়া পর্যন্ত বন্ধ রাখা হয়েছে। আবার চেষ্টা করা হচ্ছে…" 
+      : "The maintenance service is temporarily unavailable. The website will stay gated until its status is verified. Retrying…");
+    scheduleMaintenanceRetry();
   }
-  document.documentElement.classList.remove("maintenance-checking");
 };
 checkMaintenanceMode();
 const auth = app ? getAuth(app) : null;
