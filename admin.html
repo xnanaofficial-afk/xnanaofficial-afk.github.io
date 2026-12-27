@@ -38,7 +38,16 @@
     <div class="maintenance-admin-heading"><div><p class="eyebrow">CONTROL ROOM / 00</p><h3 id="maintenanceAdminTitle">Website Maintenance Control</h3><p class="muted">Schedule a temporary maintenance screen. The public site reopens automatically when the countdown ends.</p></div><span class="maintenance-admin-orb"><img src="logo-mark.png" alt="" width="36" height="36"></span></div>
     <div class="maintenance-admin-grid">
       <div class="maintenance-admin-status"><span class="muted">CURRENT MODE</span><strong id="maintenanceAdminStatus">Checking status…</strong><small id="maintenanceAdminDetail">Loading saved schedule</small></div>
-      <label class="maintenance-admin-date">REOPEN DATE &amp; TIME (BANGLADESH LOCAL TIME)<input id="maintenanceEndAt" type="datetime-local" required></label>
+      <div class="maintenance-admin-date">
+        <span class="maintenance-date-label">REOPEN SCHEDULE / BANGLADESH TIME (UTC+6)</span>
+        <div class="maintenance-date-controls">
+          <label class="maintenance-date-part">DATE<input id="maintenanceEndDate" type="date" required></label>
+          <label class="maintenance-date-part">HOUR<select id="maintenanceEndHour" required aria-label="Hour"></select></label>
+          <label class="maintenance-date-part">MINUTE<select id="maintenanceEndMinute" required aria-label="Minute"></select></label>
+          <label class="maintenance-date-part">PERIOD<select id="maintenanceEndPeriod" required aria-label="AM or PM"><option value="AM">AM</option><option value="PM">PM</option></select></label>
+        </div>
+        <small class="maintenance-time-hint">Choose the reopening date and time. All times use Bangladesh time.</small>
+      </div>
     </div>
     <div class="maintenance-admin-actions"><button id="maintenanceEnableBtn" class="btn primary" type="button">◉ Activate Maintenance</button><button id="maintenanceDisableBtn" class="btn ghost" type="button">↗ Turn Off / Open Website</button><a class="btn ghost" href="/" target="_blank" rel="noopener">Preview Public Site ↗</a></div>
     <p id="maintenanceAdminMessage" class="form-status" aria-live="polite"></p>
@@ -165,4 +174,4 @@
   </div>
 </section>
 </main>
-<script type="module" src="admin.js?v=maintenance-command-center-20261227"></script></body></html>
+<script type="module" src="admin.js?v=maintenance-picker-retry-20261227"></script></body></html>
