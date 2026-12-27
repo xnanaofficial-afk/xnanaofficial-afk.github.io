@@ -759,12 +759,18 @@ function getTranslationStatus(row) {
   const hasDescription = Boolean(englishDescription || banglaDescription);
   const englishComplete = Boolean(englishTitle && (!hasDescription || englishDescription));
   const banglaComplete = Boolean(banglaTitle && (!hasDescription || banglaDescription));
+  const missing = [];
 
-  if (englishComplete && banglaComplete) return { key: "both", label: "English + Bangla complete" };
-  if (englishTitle && banglaTitle) return { key: "partial", label: "Partial translation" };
-  if (englishTitle) return { key: "english", label: "English only" };
-  if (banglaTitle) return { key: "bangla", label: "Bangla only" };
-  return { key: "missing", label: "Missing title" };
+  if (!englishTitle) missing.push("English title");
+  if (!banglaTitle) missing.push("Bangla title");
+  if (hasDescription && !englishDescription) missing.push("English description");
+  if (hasDescription && !banglaDescription) missing.push("Bangla description");
+
+  if (englishComplete && banglaComplete) return { key: "both", label: "English + Bangla complete", missing };
+  if (englishTitle && banglaTitle) return { key: "partial", label: "Partial translation", missing };
+  if (englishTitle) return { key: "english", label: "English only", missing };
+  if (banglaTitle) return { key: "bangla", label: "Bangla only", missing };
+  return { key: "missing", label: "Missing title", missing };
 }
 
 async function loadManageList() {
@@ -885,6 +891,7 @@ function renderManageList() {
       <div class="manage-info">
         <span class="manage-type">${TYPE_LABELS[row.type]}</span>
         <span class="manage-type translation-status">${escapeHtml(getTranslationStatus(row).label)}</span>
+        ${getTranslationStatus(row).missing.length ? `<small class="translation-missing-detail">Missing: ${escapeHtml(getTranslationStatus(row).missing.join(", "))}</small>` : ""}
         <strong>${escapeHtml(row.titleEn || row.title || row.titleBn || "(untitled)")}</strong>
         ${row.titleBn && row.titleBn !== (row.titleEn || row.title) ? `<small class="muted">${escapeHtml(row.titleBn)}</small>` : ""}
       </div>
