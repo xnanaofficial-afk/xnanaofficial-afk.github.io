@@ -874,7 +874,7 @@ function renderMediaLibrary() {
   const term = mediaSearch.value.trim().toLocaleLowerCase();
   const selectedType = mediaTypeFilter.value;
   const visible = mediaRows.filter(row => {
-    const title = String(row.title || "").toLocaleLowerCase();
+    const title = [row.titleEn, row.titleBn, row.title].filter(Boolean).join(" ").toLocaleLowerCase();
     return (!term || title.includes(term)) &&
       (selectedType === "all" || row.type === selectedType);
   });
