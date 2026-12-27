@@ -5,31 +5,7 @@ import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/1
 
 const $ = (s) => document.querySelector(s);
 
-// Hide the initial loading screen after the page is ready.
-// A short minimum keeps the animation intentional; a safety limit prevents a stuck overlay.
-(() => {
-  const loader = $("#siteLoader");
-  if (!loader) return;
-  const startedAt = Date.now();
-  let hideScheduled = false;
-  const hideLoader = () => {
-    if (hideScheduled || !loader.isConnected) return;
-    hideScheduled = true;
-    const minimumVisible = Math.max(0, 650 - (Date.now() - startedAt));
-    window.setTimeout(() => {
-      if (!loader.isConnected) return;
-      loader.classList.add("is-hidden");
-      const removeLoader = () => loader.remove();
-      loader.addEventListener("transitionend", event => {
-        if (event.target === loader && event.propertyName === "opacity") removeLoader();
-      }, { once: true });
-      window.setTimeout(removeLoader, 850);
-    }, minimumVisible);
-  };
-  window.addEventListener("load", hideLoader, { once: true });
-  if (document.readyState === "complete") hideLoader();
-  window.setTimeout(hideLoader, 12000);
-})();
+
 
 // Initialize Firebase once (calling initializeApp on every submit throws a "duplicate app" error).
 const app = firebaseReady ? initializeApp(firebaseConfig) : null;
