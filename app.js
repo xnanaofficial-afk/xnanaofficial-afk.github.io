@@ -315,6 +315,27 @@ if (requestForm) {
     lastRequestSubmit = Date.now();
     const button = form.querySelector("button[type=submit]");
     button.disabled = true; setReqStatus("sending");
+
+    // Open a tab during the direct submit gesture so popup blockers do not
+    // suppress WhatsApp after the asynchronous Firestore transaction finishes.
+    let whatsappWindow = null;
+    try {
+      whatsappWindow = window.open("about:blank", "_blank");
+      if (whatsappWindow) {
+        whatsappWindow.opener = null;
+        whatsappWindow.document.title = "XNANA | Preparing WhatsApp";
+        whatsappWindow.document.body.style.cssText =
+          "margin:0;min-height:100vh;display:grid;place-items:center;background:#07110b;color:#dfffe5;font:16px system-ui,sans-serif;text-align:center";
+        const notice = whatsappWindow.document.createElement("p");
+        notice.textContent = language === "bn"
+          ? "আপনার WhatsApp মেসেজ প্রস্তুত হচ্ছে…"
+          : "Preparing your WhatsApp message…";
+        whatsappWindow.document.body.appendChild(notice);
+      }
+    } catch {
+      whatsappWindow = null;
+    }
+
     let serial = null;
     try {
       if (db) {
@@ -348,8 +369,26 @@ if (requestForm) {
     const text = encodeURIComponent(
       `New Service Request ${orderLabel}\nService: ${service}\nName: ${name}\nContact: ${contact}`
     );
-    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, "_blank", "noopener");
+    const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${text}`;
+    let whatsappOpened = false;
+    if (whatsappWindow && !whatsappWindow.closed) {
+      try {
+        whatsappWindow.location.replace(whatsappUrl);
+        whatsappOpened = true;
+      } catch (error) {
+        console.warn("Could not redirect the prepared WhatsApp tab:", error);
+      }
+    }
     setReqStatus(serial !== null ? "sent" : "failed", serial);
+    if (!whatsappOpened && reqStatus) {
+      const link = document.createElement("a");
+      link.className = "request-whatsapp-fallback";
+      link.href = whatsappUrl;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = language === "bn" ? "WhatsApp খুলুন ↗" : "Open WhatsApp ↗";
+      reqStatus.append(document.createTextNode(" "), link);
+    }
     form.reset();
     button.disabled = false;
   });
