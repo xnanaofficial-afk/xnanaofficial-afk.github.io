@@ -374,3 +374,13 @@ This file records website work so the owner can review changes later. “Impleme
 - The atomic counter/order transaction from the previous update remains intact.
 - Updated the public app.js cache-buster and fallback-link styling.
 - Status: Source committed and statically checked; browser popup behavior still needs owner testing.
+
+
+## Admin Inbox — live search
+- Added a search field for incoming contact messages and service orders.
+- Search checks visitor name, email address, message body, service name, contact details, and order serial.
+- Search combines with the existing New/Read and Messages/Orders filters.
+- Filtering now runs against the already-loaded inbox list instead of making another Firestore request on every keystroke.
+- Existing reply, mark-read/new, delete, and notification-count behavior is retained.
+- Updated the Admin JavaScript cache-buster.
+- Status: Source committed and syntax/structure checked; owner should verify with real inbox entries.
