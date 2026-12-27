@@ -258,3 +258,6 @@
 .public-gallery-search,.public-gallery-type{width:100%;min-width:0;min-height:42px;padding:10px 12px;border:1px solid var(--line);border-radius:0;background:var(--bg);color:var(--text);font:13px 'DM Mono',monospace}
 .public-gallery-search:focus,.public-gallery-type:focus{outline:2px solid var(--green);outline-offset:2px}
 @media(max-width:560px){.public-gallery-filters{grid-template-columns:1fr}.public-gallery-search-label,.public-gallery-filter-label{grid-column:1;grid-row:auto}}
+
+/* Public gallery video search and source filters */
+.public-video-filters{margin-top:0}
