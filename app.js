@@ -305,6 +305,9 @@ if (requestForm) {
   const imageCount = $("#publicImageCount");
   const videoList = $("#publicVideoGallery");
   const videoCount = $("#publicVideoCount");
+  const gallerySearch = $("#publicGallerySearch");
+  const galleryType = $("#publicGalleryType");
+  let allGalleryImages = [];
 
   const galleryLightbox = $("#publicGalleryLightbox");
   const galleryLightboxImage = $("#publicGalleryLightboxImage");
@@ -330,6 +333,42 @@ if (requestForm) {
     galleryLightboxImage.removeAttribute("src");
   });
 
+  const renderPublicGalleryImages = () => {
+    const term = (gallerySearch?.value || "").trim().toLocaleLowerCase();
+    const type = galleryType?.value || "all";
+    const filtered = allGalleryImages.filter(row => {
+      if (type !== "all" && row.type !== type) return false;
+      const searchable = [row.data.title || "", row.data.description || ""].join(" ").toLocaleLowerCase();
+      return !term || searchable.includes(term);
+    });
+    imageCount.textContent = filtered.length + " / " + allGalleryImages.length + (allGalleryImages.length === 1 ? " image" : " images");
+    imageList.innerHTML = "";
+    if (!filtered.length) {
+      imageList.innerHTML = '<p class="muted">No photos match your search or filter.</p>';
+      return;
+    }
+    filtered.forEach((row, index) => {
+      const item = document.createElement("article");
+      item.className = "public-gallery-item";
+      const label = ({certificates:"Certificate",updates:"Daily News",posts:"Blog",projects:"Project"})[row.type] || "Photo";
+      item.innerHTML =
+        '<div class="public-gallery-image-wrap">' +
+          '<button class="public-gallery-zoom" type="button" aria-label="View full photo: ' + esc(row.data.title || "Uploaded photo") + '">' +
+            '<img src="' + esc(row.data.imageUrl) + '" alt="' + esc(row.data.title || "Uploaded photo") + '" loading="lazy">' +
+            '<span class="public-gallery-zoom-hint" aria-hidden="true">VIEW FULL PHOTO ↗</span>' +
+          '</button>' +
+        '</div>' +
+        '<div class="public-gallery-copy">' +
+          '<span class="manage-type">' + label + ' · ' + String(index + 1).padStart(2, "0") + '</span>' +
+          '<h3>' + esc(row.data.title || "Untitled photo") + '</h3>' +
+          (row.data.description ? '<p>' + esc(row.data.description) + '</p>' : "") +
+        '</div>';
+      imageList.appendChild(item);
+    });
+  };
+  gallerySearch?.addEventListener("input", renderPublicGalleryImages);
+  galleryType?.addEventListener("change", renderPublicGalleryImages);
+
   try {
     const imageCollections = ["certificates", "updates", "posts", "projects"];
     const imageResults = await Promise.all(imageCollections.map(async (type) => {
@@ -341,35 +380,10 @@ if (requestForm) {
         return [];
       }
     }));
-    const images = imageResults.flat()
+    allGalleryImages = imageResults.flat()
       .filter(row => typeof row.data.imageUrl === "string" && /^https:\/\//i.test(row.data.imageUrl))
       .sort(sortNewest);
-
-    imageCount.textContent = images.length + (images.length === 1 ? " image" : " images");
-    imageList.innerHTML = "";
-    if (!images.length) {
-      imageList.innerHTML = '<p class="muted">No published photos found yet.</p>';
-    } else {
-      images.forEach((row, index) => {
-        const item = document.createElement("article");
-        item.className = "public-gallery-item";
-        const label = ({certificates:"Certificate",updates:"Daily News",posts:"Blog",projects:"Project"})[row.type] || "Photo";
-        item.innerHTML = `
-          <div class="public-gallery-image-wrap">
-            <button class="public-gallery-zoom" type="button" aria-label="View full photo: ${esc(row.data.title || "Uploaded photo")}">
-              <img src="${esc(row.data.imageUrl)}" alt="${esc(row.data.title || "Uploaded photo")}" loading="lazy">
-              <span class="public-gallery-zoom-hint" aria-hidden="true">VIEW FULL PHOTO ↗</span>
-            </button>
-          </div>
-          <div class="public-gallery-copy">
-            <span class="manage-type">${label} · ${String(index + 1).padStart(2, "0")}</span>
-            <h3>${esc(row.data.title || "Untitled photo")}</h3>
-            ${row.data.description ? `<p>${esc(row.data.description)}</p>` : ""}
-          </div>
-        `;
-        imageList.appendChild(item);
-      });
-    }
+    renderPublicGalleryImages();
   } catch (error) {
     console.error("Public photo gallery failed:", error);
     imageList.innerHTML = '<p class="muted">Photos could not be loaded. Please refresh later.</p>';
