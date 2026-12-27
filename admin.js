@@ -233,6 +233,10 @@ $("#menuSignOutBtn").addEventListener("click", () => {
 if (auth) {
   onAuthStateChanged(auth, async user => {
     if (!user) {
+      if (inboxRefreshTimer) {
+        clearInterval(inboxRefreshTimer);
+        inboxRefreshTimer = null;
+      }
       $("#loginPanel").hidden = false;
       $("#dashboard").hidden = true;
       return;
@@ -257,6 +261,11 @@ if (auth) {
       loadOverview();
       loadManageList();
       loadInbox();
+      if (!inboxRefreshTimer) {
+        inboxRefreshTimer = setInterval(() => {
+          if (auth?.currentUser && !$("#dashboard").hidden) loadInbox();
+        }, 60000);
+      }
 
     } catch (err) {
       console.error("Admin authorization error:", err);
@@ -924,6 +933,14 @@ async function deleteItem(row) {
 const inboxList = $("#inboxList");
 const inboxFilter = $("#inboxFilter");
 const inboxStatus = $("#inboxStatus");
+const inboxNotificationBtn = $("#inboxNotificationBtn");
+let inboxRefreshTimer = null;
+
+inboxNotificationBtn.addEventListener("click", () => {
+  inboxFilter.value = "new";
+  loadInbox();
+  $("#adminInbox").scrollIntoView({ behavior: "smooth", block: "start" });
+});
 
 inboxFilter.addEventListener("change", loadInbox);
 
@@ -941,7 +958,7 @@ async function loadInbox() {
   for (const type of ["messages", "orders"]) {
     try {
       const snap = await getDocs(query(collection(db, type), orderBy("createdAt", "desc")));
-      snap.forEach(d => rows.push({ type, id: d.id, ...d.data() }));
+      snap.forEach(d => rows.push({ ...d.data(), type, id: d.id }));
     } catch (err) {
       console.error("Could not load " + type, err);
       inboxStatus.textContent = "Some inbox items could not be loaded. Check Firestore permissions.";
@@ -952,6 +969,12 @@ async function loadInbox() {
     const bt = b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : 0;
     return bt - at;
   });
+  const unreadCount = rows.filter(row => (row.status || "new") === "new").length;
+  inboxNotificationBtn.textContent = unreadCount ? `🔔 New alerts (${unreadCount})` : "🔔 No new alerts";
+  inboxNotificationBtn.classList.toggle("has-alerts", unreadCount > 0);
+  inboxNotificationBtn.setAttribute("aria-label", unreadCount
+    ? `${unreadCount} unread messages or service orders. Open inbox.`
+    : "No unread messages or service orders. Open inbox.");
   const filter = inboxFilter.value;
   const visible = rows.filter(row => {
     if (filter === "all") return true;
