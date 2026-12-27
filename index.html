@@ -266,33 +266,9 @@
 
     <section class="section" id="request">
       <div class="section-heading"><p class="eyebrow" data-en="06 / REQUEST A SERVICE" data-bn="০৬ / সার্ভিস রিকোয়েস্ট">06 / REQUEST A SERVICE</p><h2 data-en="Select a Service &amp; Confirm" data-bn="সার্ভিস বেছে নিয়ে কনফার্ম করুন">Select a Service &amp; Confirm</h2><p class="muted" data-en="Pick what you need, add your contact details and confirm — your request opens as a ready-made WhatsApp message to me, with an order number." data-bn="আপনার প্রয়োজনীয় সার্ভিস বেছে নিন, যোগাযোগের তথ্য দিন ও কনফার্ম করুন — আপনার রিকোয়েস্ট একটি অর্ডার নম্বরসহ তৈরি করা WhatsApp মেসেজ হিসেবে খুলবে।">Pick what you need, add your contact details and confirm — your request opens as a ready-made WhatsApp message to me, with an order number.</p></div>
-      <div class="order-tutorial" id="orderTutorial" aria-label="How to place an order" data-en-aria-label="How to place an order" data-bn-aria-label="কীভাবে অর্ডার করবেন">
-        <div class="order-tutorial-top"><div><span class="order-tutorial-kicker" data-en="QUICK VIDEO GUIDE" data-bn="ছোট ভিডিও গাইড">QUICK VIDEO GUIDE</span><h3 data-en="How to place your order" data-bn="কীভাবে অর্ডার করবেন">How to place your order</h3><p data-en="Watch these simple steps before sending your request." data-bn="রিকোয়েস্ট পাঠানোর আগে সহজ ধাপগুলো দেখে নিন।">Watch these simple steps before sending your request.</p></div><span class="order-tutorial-live"><i></i><span data-en="GUIDE" data-bn="গাইড">GUIDE</span></span></div>
-        <div class="order-tutorial-screen">
-          <div class="order-tutorial-phone" aria-hidden="true">
-            <div class="order-phone-top"><span>XNANA</span><span class="order-phone-dots">•••</span></div>
-            <div class="order-phone-content">
-              <div class="order-phone-brand">SECURE SERVICE</div>
-              <div class="order-phone-step-icon" id="orderTutorialIcon">◎</div>
-              <strong id="orderTutorialPhoneTitle">Choose a service</strong>
-              <div class="order-phone-option" id="orderTutorialPhoneLine1">Facebook Account Recovery</div>
-              <div class="order-phone-option" id="orderTutorialPhoneLine2">Gmail Account Recovery</div>
-              <div class="order-phone-action" id="orderTutorialPhoneAction">SELECT SERVICE</div>
-            </div>
-            <div class="order-phone-home"></div>
-          </div>
-          <div class="order-tutorial-caption">
-            <span class="order-tutorial-step" id="orderTutorialStep">STEP 01 / 04</span>
-            <h4 id="orderTutorialTitle">Choose the service</h4>
-            <p id="orderTutorialDescription">Select the service you need from the available options.</p>
-            <div class="order-tutorial-progress" role="progressbar" aria-label="Tutorial progress" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1" id="orderTutorialProgress"><span id="orderTutorialProgressFill"></span></div>
-          </div>
-        </div>
-        <div class="order-tutorial-controls">
-          <div class="order-tutorial-dots" id="orderTutorialDots"><button type="button" class="is-active" data-step="0" aria-label="Step 1"></button><button type="button" data-step="1" aria-label="Step 2"></button><button type="button" data-step="2" aria-label="Step 3"></button><button type="button" data-step="3" aria-label="Step 4"></button></div>
-          <div class="order-tutorial-buttons"><button type="button" class="btn ghost" id="orderTutorialPrev" data-en="← Back" data-bn="← পেছনে">← Back</button><button type="button" class="btn ghost" id="orderTutorialPlay" aria-pressed="true" data-en="Ⅱ Pause" data-bn="Ⅱ থামান">Ⅱ Pause</button><button type="button" class="btn ghost" id="orderTutorialVoice" aria-pressed="false" data-en="Enable voice" data-bn="ভয়েস চালু করুন">🔊 ভয়েস চালু করুন</button><button type="button" class="btn primary" id="orderTutorialNext" data-en="Next →" data-bn="পরের ধাপ →">Next →</button></div>
-        </div>
-        <a class="order-tutorial-jump" href="#requestForm" data-en="Start my order ↓" data-bn="এখন অর্ডার করুন ↓">Start my order ↓</a>
+      <div class="order-guide-player" id="orderGuidePlayer" aria-label="Order and service video guide" data-en-aria-label="Order and service video guide" data-bn-aria-label="অর্ডার ও সার্ভিস নেওয়ার ভিডিও গাইড">
+        <div class="order-guide-heading"><span class="order-tutorial-kicker" data-en="WATCH BEFORE YOU ORDER" data-bn="অর্ডার করার আগে দেখে নিন">WATCH BEFORE YOU ORDER</span><h3 data-en="How to Order &amp; Get Our Service" data-bn="কীভাবে অর্ডার করবেন ও আমাদের সার্ভিস নেবেন">How to Order &amp; Get Our Service</h3><p data-en="This short video explains how to choose a service and send your request." data-bn="কীভাবে সার্ভিস বেছে নিয়ে রিকোয়েস্ট পাঠাবেন, এই ভিডিওতে সহজভাবে দেখানো হয়েছে।">This short video explains how to choose a service and send your request.</p></div>
+        <div class="order-guide-media" id="orderGuideMedia"><p class="muted" data-en="The updated order guide video will appear here soon." data-bn="নতুন অর্ডার গাইড ভিডিওটি শিগগিরই এখানে দেখা যাবে।">The updated order guide video will appear here soon.</p></div>
       </div>
       <form id="requestForm" class="request-form">
         <div class="service-options" role="radiogroup" aria-label="Select a service" data-en-aria-label="Select a service" data-bn-aria-label="একটি সার্ভিস নির্বাচন করুন">
@@ -462,6 +438,6 @@
       } catch (error) { /* The main app applies the selected language again after startup. */ }
     })();
   </script>
-  <script type="module" src="app.js?v=maintenance-gate-fix-20261228"></script>
+  <script type="module" src="app.js?v=order-guide-video-player-20261228"></script>
 </body>
 </html>
