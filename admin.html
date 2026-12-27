@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Admin | Xnana.SEC</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap"><link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><script>document.documentElement.classList.add("js");try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script><link rel="stylesheet" href="styles.css?v=maintenance-picker-retry-20261227"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Admin | Xnana.SEC</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap"><link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><script>document.documentElement.classList.add("js");try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script><link rel="stylesheet" href="styles.css?v=maintenance-menu-selectors-20261228"></head>
 <body><header class="site-header"><a class="brand" href="/"><img class="brand-logo" src="logo-mark.png" alt="" width="36" height="36"><span>XNANA<span class="green">.SEC</span></span></a><a class="btn ghost" href="/">View Website ↗</a></header>
 <main class="section" style="min-height:80vh">
 <div class="section-heading"><p class="eyebrow">PRIVATE AREA / ADMIN</p><h2>Admin Dashboard</h2><p class="muted">Sign in with the Firebase account authorized by the site owner.</p></div>
@@ -25,6 +25,7 @@
       <button id="adminMenuBtn" class="admin-menu-btn" type="button" aria-label="Open admin menu" aria-expanded="false">⋮</button>
       <div id="adminMenu" class="admin-menu" hidden>
         <a href="#overviewPanel">Dashboard Overview</a>
+        <a href="#maintenanceAdminPanel">Website Maintenance</a>
         <a href="#contentEditor">Add / Edit Content</a>
         <a href="#manageContent">Manage Content</a>
         <a href="#mediaLibrary">Media Library</a>
@@ -34,14 +35,16 @@
       </div>
     </div>
   </div>
-  <section class="maintenance-admin-panel" id="maintenanceAdminPanel" aria-labelledby="maintenanceAdminTitle">
+  <section class="maintenance-admin-panel" id="maintenanceAdminPanel" aria-labelledby="maintenanceAdminTitle" hidden>
     <div class="maintenance-admin-heading"><div><p class="eyebrow">CONTROL ROOM / 00</p><h3 id="maintenanceAdminTitle">Website Maintenance Control</h3><p class="muted">Schedule a temporary maintenance screen. The public site reopens automatically when the countdown ends.</p></div><span class="maintenance-admin-orb"><img src="logo-mark.png" alt="" width="36" height="36"></span></div>
     <div class="maintenance-admin-grid">
       <div class="maintenance-admin-status"><span class="muted">CURRENT MODE</span><strong id="maintenanceAdminStatus">Checking status…</strong><small id="maintenanceAdminDetail">Loading saved schedule</small></div>
       <div class="maintenance-admin-date">
         <span class="maintenance-date-label">REOPEN SCHEDULE / BANGLADESH TIME (UTC+6)</span>
         <div class="maintenance-date-controls">
-          <label class="maintenance-date-part">DATE<input id="maintenanceEndDate" type="date" required></label>
+          <label class="maintenance-date-part">YEAR<select id="maintenanceEndYear" required aria-label="Year"></select></label>
+          <label class="maintenance-date-part">MONTH<select id="maintenanceEndMonth" required aria-label="Month"></select></label>
+          <label class="maintenance-date-part">DAY<select id="maintenanceEndDay" required aria-label="Day"></select></label>
           <label class="maintenance-date-part">HOUR<select id="maintenanceEndHour" required aria-label="Hour"></select></label>
           <label class="maintenance-date-part">MINUTE<select id="maintenanceEndMinute" required aria-label="Minute"></select></label>
           <label class="maintenance-date-part">PERIOD<select id="maintenanceEndPeriod" required aria-label="AM or PM"><option value="AM">AM</option><option value="PM">PM</option></select></label>
