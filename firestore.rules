@@ -44,8 +44,8 @@ service cloud.firestore {
         request.resource.data.keys().hasOnly(['serial','service','name','contact','createdAt','status']) &&
         request.resource.data.keys().hasAll(['serial','service','name','contact','createdAt','status']) &&
         request.resource.data.serial is int &&
-        request.resource.data.service is string &&
-        request.resource.data.service.size() > 0 && request.resource.data.service.size() <= 200 &&
+        request.resource.data['service'] is string &&
+        request.resource.data['service'].size() > 0 && request.resource.data['service'].size() <= 200 &&
         request.resource.data.name is string &&
         request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100 &&
         request.resource.data.contact is string &&
