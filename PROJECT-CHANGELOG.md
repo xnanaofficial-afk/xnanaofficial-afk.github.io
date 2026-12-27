@@ -6,6 +6,15 @@ This file records website work so the owner can review changes later. “Impleme
 
 ## Latest work
 
+### Public Gallery — photo card design refinement
+- Restyled photo entries with a clear green accent, subtle depth, balanced spacing, and a more readable image/details layout.
+- Added separate category and photo-number labels plus a visible “Select to view full photo” hint.
+- Kept images contained within a moderate, consistent frame so portrait and landscape uploads remain visible without oversized cards.
+- Improved mobile stacking and kept the preview hint visible on touch devices.
+- Preserved chronological order, photo search/category filters, and the existing full-size lightbox.
+- Status: Implemented and committed; desktop and mobile appearance still needs owner review.
+
+
 ### Public Gallery — video card design refinement
 - Restyled each video entry with a clear accent edge, subtle depth, responsive spacing, and improved title/description hierarchy.
 - Separated the video number and source into compact labels (YouTube, Vimeo, Google Drive, or Other).
