@@ -667,7 +667,19 @@ async function loadOverview() {
         translationCards.map(([label, value]) =>
           '<div class="about-card translation-overview-card"><span class="muted">' +
           escapeHtml(label) + '</span><strong>' + value + '</strong></div>'
-        ).join("") + '</div>';
+        ).join("") + '</div>' +
+        '<div class="translation-quick-action"><button id="showTranslationWorkBtn" class="btn ghost" type="button">Fix missing translations · ' +
+        (translationTotal - translationTotals.both) + ' items</button></div>';
+      const quickAction = translationPanel.querySelector("#showTranslationWorkBtn");
+      if (quickAction) {
+        quickAction.addEventListener("click", () => {
+          manageSearch.value = "";
+          manageTypeFilter.value = "all";
+          manageTranslationFilter.value = "needs";
+          renderManageList();
+          $("#manageContent").scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      }
     }
 
     activity.sort((a, b) => b.stamp - a.stamp);
@@ -844,12 +856,14 @@ function renderManageList() {
     const counts = { both: 0, english: 0, bangla: 0, partial: 0, missing: 0 };
     searchRows.forEach(row => counts[getTranslationStatus(row).key]++);
     manageTranslationSummary.textContent =
-      `Matching items: ${searchRows.length} · Both: ${counts.both} · English only: ${counts.english} · Bangla only: ${counts.bangla} · Partial: ${counts.partial}`;
+      `Matching items: ${searchRows.length} · Both: ${counts.both} · English only: ${counts.english} · Bangla only: ${counts.bangla} · Partial: ${counts.partial} · Missing: ${counts.missing}`;
   }
 
-  const visibleRows = searchRows.filter(row =>
-    selectedTranslation === "all" || getTranslationStatus(row).key === selectedTranslation
-  );
+  const visibleRows = searchRows.filter(row => {
+    const status = getTranslationStatus(row).key;
+    if (selectedTranslation === "needs") return status !== "both";
+    return selectedTranslation === "all" || status === selectedTranslation;
+  });
 
   if (!visibleRows.length) {
     list.innerHTML = '<p class="muted">No content matches your search or filter.</p>';
