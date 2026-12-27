@@ -1,5 +1,7 @@
-const MAX_FILE_BYTES = 5 * 1024 * 1024;
-const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
+const IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+const VIDEO_TYPES = new Set(["video/mp4"]);
 const FIREBASE_KEYS_URL = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
 
 function corsHeaders(origin, allowedOrigin) {
@@ -125,8 +127,8 @@ export default {
 
     // Reject obviously oversized multipart uploads before parsing the body.
     const declaredLength = Number(request.headers.get("Content-Length"));
-    if (Number.isFinite(declaredLength) && declaredLength > MAX_FILE_BYTES + 65536) {
-      return json({ error: "Image must be 5 MB or smaller." }, 413, cors);
+    if (Number.isFinite(declaredLength) && declaredLength > MAX_VIDEO_BYTES + 65536) {
+      return json({ error: "Video must be 50 MB or smaller." }, 413, cors);
     }
 
     const authorization = request.headers.get("Authorization") || "";
@@ -139,27 +141,38 @@ export default {
 
       const form = await request.formData();
       const file = form.get("file");
-      if (!(file instanceof File)) return json({ error: "Choose an image file." }, 400, cors);
-      if (!ALLOWED_TYPES.has(file.type)) return json({ error: "Only JPG, PNG, and WebP images are allowed." }, 415, cors);
-      if (file.size < 1 || file.size > MAX_FILE_BYTES) return json({ error: "Image must be 5 MB or smaller." }, 413, cors);
-      if (!(await hasValidImageSignature(file))) {
+      if (!(file instanceof File)) return json({ error: "Choose an image or MP4 video file." }, 400, cors);
+      const isImage = IMAGE_TYPES.has(file.type);
+      const isVideo = VIDEO_TYPES.has(file.type);
+      if (!isImage && !isVideo) return json({ error: "Supported formats: JPG, PNG, WebP, and MP4." }, 415, cors);
+      const maxBytes = isVideo ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES;
+      if (file.size < 1 || file.size > maxBytes) return json({ error: isVideo ? "Video must be 50 MB or smaller." : "Image must be 5 MB or smaller." }, 413, cors);
+      if (isImage && !(await hasValidImageSignature(file))) {
         return json({ error: "The file content does not match a supported image format." }, 415, cors);
       }
+      if (isVideo) {
+        const signature = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+        const isMp4 = signature.length >= 12 &&
+          signature[4] === 0x66 && signature[5] === 0x74 &&
+          signature[6] === 0x79 && signature[7] === 0x70;
+        if (!isMp4) return json({ error: "The file content is not a valid MP4 video." }, 415, cors);
+      }
 
-      const rawName = String(form.get("fileName") || file.name || "certificate-image").slice(0, 256);
+      const rawName = String(form.get("fileName") || file.name || (isVideo ? "xnana-order-guide" : "certificate-image")).slice(0, 256);
       const extensionByType = {
         "image/jpeg": ".jpg",
         "image/png": ".png",
-        "image/webp": ".webp"
+        "image/webp": ".webp",
+        "video/mp4": ".mp4"
       };
       const baseName = rawName.split(/[\\/]/).pop().replace(/\.[^.]*$/, "");
-      const safeBaseName = baseName.replace(/[^a-zA-Z0-9_-]/g, "-").slice(0, 80) || "certificate-image";
+      const safeBaseName = baseName.replace(/[^a-zA-Z0-9_-]/g, "-").slice(0, 80) || (isVideo ? "xnana-order-guide" : "certificate-image");
       const safeName = safeBaseName + extensionByType[file.type];
       const uploadForm = new FormData();
       uploadForm.append("file", file, safeName);
       uploadForm.append("fileName", safeName);
       uploadForm.append("useUniqueFileName", "true");
-      uploadForm.append("folder", "/xnana/certificates");
+      uploadForm.append("folder", isVideo ? "/xnana/videos" : "/xnana/certificates");
 
       const imageKitResponse = await fetch("https://upload.imagekit.io/api/v1/files/upload", {
         method: "POST",
