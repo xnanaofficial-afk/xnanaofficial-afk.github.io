@@ -980,7 +980,7 @@ const videoSearch = $("#publicVideoSearch");
   $id("orderTutorialPlay").addEventListener("click", () => { playing = !playing; paint(); start(); });
   voiceButton?.addEventListener("click", () => { if (!speechAvailable) return; voiceOn = !voiceOn; if (voiceOn) paint(); else { stopVoice(); paint(false); } });
   root.querySelectorAll("[data-step]").forEach(button => button.addEventListener("click", () => go(Number(button.dataset.step))));
-  $("#langToggle")?.addEventListener("click", () => paint());
+  document.addEventListener("site-language-change", () => paint());
   root.addEventListener("mouseenter", stop);
   root.addEventListener("mouseleave", start);
   root.addEventListener("focusin", stop);
