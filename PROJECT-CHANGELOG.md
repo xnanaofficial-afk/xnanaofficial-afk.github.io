@@ -15,6 +15,7 @@ This file records website work so the owner can review changes later. “Impleme
 - Status: Implemented and committed; owner should review every section in both language modes.
 - Added an early language bootstrap before the main JavaScript module to prevent the default English copy briefly appearing after refresh when Bangla was previously selected.
 - Also localized the browser metadata and improved the request/reaction messages so Bengali mode does not leave English interface words behind.
+- Localized the visible year, skill-card indexes, reaction counts, and service-request number digits in Bangla mode.
 
 
 ### Website — animated initial loading screen
