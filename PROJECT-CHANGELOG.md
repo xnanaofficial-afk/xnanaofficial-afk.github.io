@@ -395,3 +395,12 @@ This file records website work so the owner can review changes later. “Impleme
 - Corrected an over-escaped Unicode range in the Bangla-script detector so Bengali characters are recognized reliably.
 - Refreshed both public and Admin JavaScript cache-busters after the detector correction.
 - Status: Source changes committed and six language-mapping unit cases checked; owner should verify English/Bangla content on the live website.
+
+
+## Firestore Security — bind order counter increments to order creation
+- Hardened `meta/orderCounter`: a public counter increment is now allowed only when the same atomic transaction creates the matching order document.
+- Added `lastSerial` and `lastOrderId` metadata to the counter write and Firestore `getAfter()` checks on both sides of the transaction.
+- The `orders` create rule now requires the resulting counter document to point back to that exact order and serial.
+- This prevents visitors from incrementing the public serial counter without actually submitting a corresponding order.
+- Updated the public app.js cache-buster and preserved the existing Order document fields and Admin Inbox display.
+- Status: Source committed and static policy structure checked; publish the updated Firestore Rules in Firebase Console before testing public order submissions.
