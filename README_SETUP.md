@@ -103,6 +103,19 @@ The **Request a Service** section lets a visitor pick a service, enter their nam
 - To change the WhatsApp number, edit the `WHATSAPP_NUMBER` constant near the top of the "Request-a-service form" section in `app.js`.
 - To add, remove or edit the listed services, edit the `.service-option` blocks inside the `id="request"` section of `index.html`.
 
+## Firebase App Check setup (recommended before public launch)
+
+App Check helps Firebase distinguish requests from your registered website from many unauthorized scripts. It is an extra layer, not a guarantee against all abuse.
+
+1. Register a **reCAPTCHA v3** website key for `xnanaofficial-afk.github.io` (and any local test hostname you use) in the reCAPTCHA admin console.
+2. In Firebase Console, open **Security → App Check**, register the Web App with the matching reCAPTCHA v3 **secret key**, and save it.
+3. Copy only the matching **site key** (public key) into `firebase-config.js` as the value of `firebaseAppCheckSiteKey`. Never put the reCAPTCHA secret key in GitHub or the website.
+4. Commit the config change and wait for the updated website to load.
+5. In Firebase App Check, monitor Cloud Firestore metrics first. Confirm legitimate requests are verified before enforcing App Check for Cloud Firestore. Enforcing too early can block the website and Admin Panel.
+6. Keep the App Check initialization in both `app.js` and `admin.js`; both public and admin Firestore requests need valid App Check tokens after enforcement.
+
+The code currently leaves App Check inactive while `firebaseAppCheckSiteKey` is empty, so existing visitors are not disrupted before you finish the console setup. Do not enable enforcement until the public site key is configured and verified.
+
 ## 2. Run locally
 Because the site uses JavaScript modules and root-relative paths (`/styles.css`, `/assets/...`), run it through a local web server from the project folder rather than opening `index.html` directly:
 
