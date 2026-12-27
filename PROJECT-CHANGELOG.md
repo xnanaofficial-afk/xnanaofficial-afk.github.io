@@ -356,3 +356,12 @@ This file records website work so the owner can review changes later. “Impleme
 - Removed the XNANA logo image from the center gear/reactor core as requested.
 - Kept the animated core ring, XNANA text label, gear animations, countdown, and maintenance behavior unchanged.
 - Status: Source committed; owner visual confirmation pending.
+
+
+## Service Order — atomic serial reservation and order save
+- Changed the Request a Service flow so the counter increment and new order document are written in one Firestore transaction.
+- A rejected/failed transaction now leaves both the counter and order collection unchanged, preventing skipped serials caused by the previous two-step write.
+- Added validation that the current serial is a safe integer and is not below the starting serial 15.
+- Kept the existing order fields, WhatsApp message, Admin Inbox collection, public confirmation messages, and Firestore rules contract unchanged.
+- Updated the public app.js cache-buster.
+- Status: Source committed and static-checked; a live Firestore order still requires owner testing.
