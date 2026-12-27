@@ -823,3 +823,18 @@
   .translation-overview { padding: 12px; }
   .translation-overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+
+/* Admin dashboard — translation quick action */
+.translation-quick-action {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+.translation-quick-action .btn {
+  min-height: 42px;
+}
+@media (max-width: 520px) {
+  .translation-quick-action { justify-content: stretch; }
+  .translation-quick-action .btn { width: 100%; }
+}
