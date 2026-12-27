@@ -203,11 +203,22 @@ const localizedDigits = value => language === "bn"
 let lastStatus = null;
 const status = $("#formStatus");
 const setStatus = (key) => { lastStatus = key; status.textContent = key ? messages[language][key] : ""; };
-let lastReqStatus = null, lastReqNumber = null;
+let lastReqStatus = null, lastReqNumber = null, lastReqWhatsAppUrl = "";
 const reqStatus = $("#requestStatus");
 const setReqStatus = (key, num) => {
-  lastReqStatus = key; lastReqNumber = num;
+  lastReqStatus = key;
+  lastReqNumber = num;
+  if (!reqStatus) return;
   reqStatus.textContent = key ? reqMessages[language][key].replace("%d", localizedDigits(num)) : "";
+  if (lastReqWhatsAppUrl && key && key !== "sending" && key !== "cooldown") {
+    const link = document.createElement("a");
+    link.className = "request-whatsapp-fallback";
+    link.href = lastReqWhatsAppUrl;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = language === "bn" ? "WhatsApp খুলুন ↗" : "Open WhatsApp ↗";
+    reqStatus.append(document.createTextNode(" "), link);
+  }
 };
 const applyLanguage = () => {
   document.documentElement.lang = language;
@@ -314,7 +325,9 @@ if (requestForm) {
     if (!service || !name || !contact) return;
     lastRequestSubmit = Date.now();
     const button = form.querySelector("button[type=submit]");
-    button.disabled = true; setReqStatus("sending");
+    button.disabled = true;
+    lastReqWhatsAppUrl = "";
+    setReqStatus("sending");
 
     // Open a tab during the direct submit gesture so popup blockers do not
     // suppress WhatsApp after the asynchronous Firestore transaction finishes.
@@ -383,16 +396,8 @@ if (requestForm) {
         console.warn("Could not redirect the prepared WhatsApp tab:", error);
       }
     }
+    lastReqWhatsAppUrl = whatsappOpened ? "" : whatsappUrl;
     setReqStatus(serial !== null ? "sent" : "failed", serial);
-    if (!whatsappOpened && reqStatus) {
-      const link = document.createElement("a");
-      link.className = "request-whatsapp-fallback";
-      link.href = whatsappUrl;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.textContent = language === "bn" ? "WhatsApp খুলুন ↗" : "Open WhatsApp ↗";
-      reqStatus.append(document.createTextNode(" "), link);
-    }
     form.reset();
     button.disabled = false;
   });
