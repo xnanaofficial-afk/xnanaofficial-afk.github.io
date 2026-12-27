@@ -153,7 +153,18 @@ if (requestForm) {
 // published from the admin dashboard. Quietly does nothing if Firebase isn't
 // configured yet or a collection is empty — the static placeholders stay as-is.
 (async () => {
-  if (!db) return;
+  if (!db) {
+    const bengali = document.documentElement.lang === "bn";
+    const imageList = $("#publicImageGallery");
+    const videoList = $("#publicVideoGallery");
+    if (imageList) imageList.textContent = bengali
+      ? "গ্যালারি লোড করা যাচ্ছে না। Firebase সেটআপ পরীক্ষা করে আবার চেষ্টা করুন।"
+      : "Gallery is unavailable. Check the site connection and Firebase setup, then try again.";
+    if (videoList) videoList.textContent = bengali
+      ? "ভিডিও গ্যালারি লোড করা যাচ্ছে না। পরে আবার চেষ্টা করুন।"
+      : "Video gallery is unavailable. Please try again later.";
+    return;
+  }
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   try {
@@ -309,6 +320,36 @@ if (requestForm) {
   const gallerySearch = $("#publicGallerySearch");
   const galleryType = $("#publicGalleryType");
   let allGalleryImages = [];
+  let imageGalleryLoadIssue = false;
+  let videoGalleryLoadIssue = false;
+
+  const galleryMessages = () => {
+    const bn = document.documentElement.lang === "bn";
+    return bn ? {
+      emptyImages: "এখনো কোনো প্রকাশিত ছবি নেই। নতুন ছবি প্রকাশ করলে এখানে দেখা যাবে।",
+      errorImages: "ছবিগুলো লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে পেজটি রিফ্রেশ করুন।",
+      partialImages: "গ্যালারির কিছু ছবি লোড হয়নি। তাই কয়েকটি ছবি এখানে নাও দেখা যেতে পারে।",
+      noImageMatches: "আপনার সার্চ বা ফিল্টারের সঙ্গে মেলে এমন কোনো ছবি পাওয়া যায়নি।",
+      emptyVideos: "এখনো কোনো প্রকাশিত ভিডিও নেই। নতুন ভিডিও প্রকাশ করলে এখানে দেখা যাবে।",
+      errorVideos: "ভিডিওগুলো লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে পেজটি রিফ্রেশ করুন।",
+      noVideoMatches: "আপনার সার্চ বা ফিল্টারের সঙ্গে মেলে এমন কোনো ভিডিও পাওয়া যায়নি।"
+    } : {
+      emptyImages: "No published photos yet. New photos will appear here after they are published.",
+      errorImages: "Photos could not be loaded. Check your connection and refresh the page.",
+      partialImages: "Some photos may be missing because part of the gallery could not be loaded.",
+      noImageMatches: "No photos match your search or filter.",
+      emptyVideos: "No published videos yet. New videos will appear here after they are published.",
+      errorVideos: "Videos could not be loaded. Check your connection and refresh the page.",
+      noVideoMatches: "No videos match your search or filter."
+    };
+  };
+  const makeGalleryState = (kind, message) => {
+    const state = document.createElement("p");
+    state.className = "gallery-state is-" + kind;
+    state.setAttribute("role", kind === "error" ? "alert" : "status");
+    state.textContent = message;
+    return state;
+  };
 
   const galleryLightbox = $("#publicGalleryLightbox");
   const galleryLightboxImage = $("#publicGalleryLightboxImage");
@@ -342,10 +383,20 @@ if (requestForm) {
       const searchable = [row.data.title || "", row.data.description || ""].join(" ").toLocaleLowerCase();
       return !term || searchable.includes(term);
     });
-    imageCount.textContent = filtered.length + " / " + allGalleryImages.length + (allGalleryImages.length === 1 ? " image" : " images");
+    const bn = document.documentElement.lang === "bn";
+    imageCount.textContent = bn
+      ? filtered.length + " / " + allGalleryImages.length + "টি ছবি"
+      : filtered.length + " / " + allGalleryImages.length + (allGalleryImages.length === 1 ? " image" : " images");
     imageList.innerHTML = "";
+    const messages = galleryMessages();
+    if (!allGalleryImages.length) {
+      imageList.appendChild(makeGalleryState(imageGalleryLoadIssue ? "error" : "empty",
+        imageGalleryLoadIssue ? messages.errorImages : messages.emptyImages));
+      return;
+    }
+    if (imageGalleryLoadIssue) imageList.appendChild(makeGalleryState("warning", messages.partialImages));
     if (!filtered.length) {
-      imageList.innerHTML = '<p class="muted">No photos match your search or filter.</p>';
+      imageList.appendChild(makeGalleryState("empty", messages.noImageMatches));
       return;
     }
     filtered.forEach((row, index) => {
@@ -379,19 +430,21 @@ if (requestForm) {
     const imageResults = await Promise.all(imageCollections.map(async (type) => {
       try {
         const snap = await getDocs(query(collection(db, type), where("published", "==", true)));
-        return snap.docs.map(d => ({ id: d.id, type, data: d.data() }));
+        return { rows: snap.docs.map(d => ({ id: d.id, type, data: d.data() })), failed: false };
       } catch (error) {
         console.error("Gallery could not load " + type, error);
-        return [];
+        return { rows: [], failed: true };
       }
     }));
-    allGalleryImages = imageResults.flat()
+    imageGalleryLoadIssue = imageResults.some(result => result.failed);
+    allGalleryImages = imageResults.flatMap(result => result.rows)
       .filter(row => typeof row.data.imageUrl === "string" && /^https:\/\//i.test(row.data.imageUrl))
       .sort(sortNewest);
     renderPublicGalleryImages();
   } catch (error) {
     console.error("Public photo gallery failed:", error);
-    imageList.innerHTML = '<p class="muted">Photos could not be loaded. Please refresh later.</p>';
+    imageGalleryLoadIssue = true;
+    renderPublicGalleryImages();
   }
 
   const getVideoEmbedUrl = rawUrl => {
@@ -481,10 +534,19 @@ if (requestForm) {
       const searchable = [row.data.title || "", row.data.description || ""].join(" ").toLocaleLowerCase();
       return !term || searchable.includes(term);
     });
-    videoCount.textContent = filtered.length + " / " + allGalleryVideos.length + (allGalleryVideos.length === 1 ? " video" : " videos");
+    const bn = document.documentElement.lang === "bn";
+    videoCount.textContent = bn
+      ? filtered.length + " / " + allGalleryVideos.length + "টি ভিডিও"
+      : filtered.length + " / " + allGalleryVideos.length + (allGalleryVideos.length === 1 ? " video" : " videos");
     videoList.innerHTML = "";
+    const messages = galleryMessages();
+    if (!allGalleryVideos.length) {
+      videoList.appendChild(makeGalleryState(videoGalleryLoadIssue ? "error" : "empty",
+        videoGalleryLoadIssue ? messages.errorVideos : messages.emptyVideos));
+      return;
+    }
     if (!filtered.length) {
-      videoList.innerHTML = '<p class="muted">No videos match your search or filter.</p>';
+      videoList.appendChild(makeGalleryState("empty", messages.noVideoMatches));
       return;
     }
     filtered.forEach((row, index) => {
@@ -521,6 +583,10 @@ if (requestForm) {
   };
   videoSearch?.addEventListener("input", renderPublicGalleryVideos);
   videoSourceFilter?.addEventListener("change", renderPublicGalleryVideos);
+  $("#langToggle")?.addEventListener("click", () => {
+    renderPublicGalleryImages();
+    renderPublicGalleryVideos();
+  });
 
   try {
     const snap = await getDocs(query(collection(db, "videos"), where("published", "==", true)));
@@ -530,7 +596,8 @@ if (requestForm) {
     renderPublicGalleryVideos();
   } catch (error) {
     console.error("Public video gallery failed:", error);
-    videoList.innerHTML = '<p class="muted">Videos could not be loaded. Please refresh later.</p>';
+    videoGalleryLoadIssue = true;
+    renderPublicGalleryVideos();
   }
 })();
 
