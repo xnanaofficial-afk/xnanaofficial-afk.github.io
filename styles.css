@@ -1562,3 +1562,17 @@ html.maintenance-active #maintenanceScreen{display:grid}
   .maintenance-copy h1{font-size:clamp(34px,8.5vw,48px)}
   .maintenance-instrument{aspect-ratio:1.55}
 }
+
+/* WhatsApp fallback link when a browser blocks opening a new tab */
+.form-status .request-whatsapp-fallback{
+  display:inline-block;
+  margin-left:6px;
+  color:var(--green);
+  font-weight:700;
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+.form-status .request-whatsapp-fallback:focus-visible{
+  outline:2px solid var(--green);
+  outline-offset:3px;
+}
