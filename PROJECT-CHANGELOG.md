@@ -423,3 +423,11 @@ This file records website work so the owner can review changes later. “Impleme
 - Documented Worker environment variables, secret handling, and the manual Cloudflare Dashboard deployment step in README_SETUP.md.
 - Did not change any existing Cloudflare secrets, Worker environment settings, or paid services.
 - Status: Source committed and syntax/logic checks pending; Cloudflare Worker must be updated and deployed from the new repository source before these protections are active.
+
+
+## Setup Guide — correct ImageKit vs Firebase Storage instructions
+- Updated the Included feature list and Firebase setup steps to reflect the active Cloudflare Worker → ImageKit upload flow.
+- Removed the outdated instruction to create a Firebase Storage bucket for certificate photos.
+- Clarified that Firebase Storage and the legacy storage.rules file are not required for the current image upload path.
+- Documented JPG/PNG/WebP format limits and the 5 MB upload cap in the photo/video explanation.
+- Status: README content updated; Worker security source is committed separately but still needs manual deployment in Cloudflare.
