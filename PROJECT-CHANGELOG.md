@@ -365,3 +365,12 @@ This file records website work so the owner can review changes later. “Impleme
 - Kept the existing order fields, WhatsApp message, Admin Inbox collection, public confirmation messages, and Firestore rules contract unchanged.
 - Updated the public app.js cache-buster.
 - Status: Source committed and static-checked; a live Firestore order still requires owner testing.
+
+
+## Service Order — WhatsApp popup-blocker fallback
+- Opens a lightweight preparation tab directly during the visitor's submit gesture, before asynchronous Firestore work begins.
+- Redirects that prepared tab to the final WhatsApp click-to-chat URL after the order serial is reserved.
+- If the browser blocks the tab or it is closed before the redirect, the confirmation message now includes a keyboard-accessible “Open WhatsApp” fallback link.
+- The atomic counter/order transaction from the previous update remains intact.
+- Updated the public app.js cache-buster and fallback-link styling.
+- Status: Source committed and statically checked; browser popup behavior still needs owner testing.
