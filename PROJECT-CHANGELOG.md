@@ -6,6 +6,13 @@ This file records website work so the owner can review changes later. “Impleme
 
 ## Latest work
 
+### Public Gallery — video card design refinement
+- Restyled each video entry with a clear accent edge, subtle depth, responsive spacing, and improved title/description hierarchy.
+- Separated the video number and source into compact labels (YouTube, Vimeo, Google Drive, or Other).
+- Improved Preview and Watch Video button sizing and mobile stacking while preserving search, source filters, chronological order, and playback behavior.
+- Added reduced-motion handling for card hover effects.
+- Status: Implemented and committed; visual layout still needs owner review on desktop and mobile.
+
 ### Public Gallery — video search and source filters
 - Added visitor-side search across video titles and descriptions.
 - Added source filters for All, YouTube, Vimeo, Google Drive, and Other sources, inferred safely from each HTTPS video URL without changing stored content.
