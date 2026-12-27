@@ -43,7 +43,8 @@ const store = {
   set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* ignore */ } }
 };
 
-$("#year").textContent = new Date().getFullYear();
+const currentYear = new Date().getFullYear();
+$("#year").textContent = currentYear;
 
 // Mobile menu
 const nav = $("#mainNav"), menuBtn = $("#menuToggle");
@@ -81,6 +82,9 @@ const reqMessages = {
 const COOLDOWN_MS = 15000;
 let lastContactSubmit = 0, lastRequestSubmit = 0;
 let language = store.get("lang") === "bn" ? "bn" : "en";
+const localizedDigits = value => language === "bn"
+  ? String(value).replace(/[0-9]/g, digit => "০১২৩৪৫৬৭৮৯"[Number(digit)])
+  : String(value);
 let lastStatus = null;
 const status = $("#formStatus");
 const setStatus = (key) => { lastStatus = key; status.textContent = key ? messages[language][key] : ""; };
@@ -88,10 +92,14 @@ let lastReqStatus = null, lastReqNumber = null;
 const reqStatus = $("#requestStatus");
 const setReqStatus = (key, num) => {
   lastReqStatus = key; lastReqNumber = num;
-  reqStatus.textContent = key ? reqMessages[language][key].replace("%d", num) : "";
+  reqStatus.textContent = key ? reqMessages[language][key].replace("%d", localizedDigits(num)) : "";
 };
 const applyLanguage = () => {
   document.documentElement.lang = language;
+  $("#year").textContent = localizedDigits(currentYear);
+  document.querySelectorAll(".skill-card > span").forEach((el, index) => {
+    el.textContent = localizedDigits(String(index + 1).padStart(2, "0"));
+  });
   $("#langToggle").textContent = language === "en" ? "বাংলা" : "English";
   document.querySelectorAll("[data-en][data-bn]").forEach(el => { el.textContent = el.dataset[language]; });
   document.querySelectorAll("[data-en-placeholder][data-bn-placeholder]").forEach(el => { el.placeholder = el.dataset[language + "Placeholder"]; });
@@ -134,9 +142,6 @@ document.addEventListener("site-language-change", () => {
   const target = $("#typedText");
   if (target) target.textContent = lines[language][line % lines[language].length];
 });
-const localizedDigits = value => language === "bn"
-  ? String(value).replace(/[0-9]/g, digit => "০১২৩৪৫৬৭৮৯"[Number(digit)])
-  : String(value);
 const localizedDate = value => {
   if (!value) return "";
   const date = value.toDate ? value.toDate() : new Date(value);
@@ -307,7 +312,7 @@ if (requestForm) {
         button.className = "reaction-btn" + (mine === r.key ? " is-active" : "");
         button.setAttribute("aria-pressed", String(mine === r.key));
         button.setAttribute("aria-label", `${r.label[language]}: ${localizedDigits(counts[r.key])}`);
-        button.innerHTML = `<span>${r.icon}</span><span>${counts[r.key]}</span>`;
+        button.innerHTML = `<span>${r.icon}</span><span>${localizedDigits(counts[r.key])}</span>`;
         button.addEventListener("click", async () => {
           if (button.disabled) return;
           button.disabled = true;
