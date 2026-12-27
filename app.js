@@ -20,8 +20,14 @@ if (app && firebaseAppCheckSiteKey) {
 const db = app ? getFirestore(app) : null;
 
 // Maintenance display gate: keep the branded gate visible until Firestore confirms
-// that maintenance is OFF. A temporary network/rules error must never flash the live site.
+// that maintenance is OFF. Re-check active maintenance so an Admin "Turn Off" takes effect
+// for visitors without requiring them to reload the page.
 let maintenanceRetryTimer = null;
+let maintenanceStatusTimer = null;
+let maintenanceCountdownTimer = null;
+let activeMaintenanceEndAtMs = 0;
+let maintenanceCheckInFlight = false;
+
 const maintenanceCheckMessage = textValue => {
   const message = document.getElementById("maintenanceMessage");
   const date = document.getElementById("maintenanceReturnDate");
@@ -32,11 +38,117 @@ const maintenanceCheckMessage = textValue => {
     if (node) node.textContent = "—";
   });
 };
+const clearMaintenanceTimer = name => {
+  if (name === "retry" && maintenanceRetryTimer !== null) window.clearTimeout(maintenanceRetryTimer);
+  if (name === "status" && maintenanceStatusTimer !== null) window.clearTimeout(maintenanceStatusTimer);
+  if (name === "countdown" && maintenanceCountdownTimer !== null) window.clearInterval(maintenanceCountdownTimer);
+  if (name === "retry") maintenanceRetryTimer = null;
+  if (name === "status") maintenanceStatusTimer = null;
+  if (name === "countdown") maintenanceCountdownTimer = null;
+};
 const scheduleMaintenanceRetry = () => {
-  if (maintenanceRetryTimer !== null) window.clearTimeout(maintenanceRetryTimer);
+  clearMaintenanceTimer("retry");
   maintenanceRetryTimer = window.setTimeout(() => {
     maintenanceRetryTimer = null;
     checkMaintenanceMode();
+  }, 3500);
+};
+const scheduleMaintenanceStatusRefresh = () => {
+  clearMaintenanceTimer("status");
+  maintenanceStatusTimer = window.setTimeout(() => {
+    maintenanceStatusTimer = null;
+    checkMaintenanceMode();
+  }, 30000);
+};
+const activateMaintenanceScreen = endAt => {
+  const screen = document.getElementById("maintenanceScreen");
+  if (!screen) return;
+  const endAtMs = endAt.getTime();
+  if (activeMaintenanceEndAtMs === endAtMs && document.documentElement.classList.contains("maintenance-active")) return;
+  clearMaintenanceTimer("countdown");
+  activeMaintenanceEndAtMs = endAtMs;
+  document.documentElement.classList.remove("maintenance-checking");
+  document.documentElement.classList.add("maintenance-active");
+  const lang = document.documentElement.lang === "bn" ? "bn" : "en";
+  const dateOptions = { dateStyle: "full", timeStyle: "short", timeZone: "Asia/Dhaka" };
+  const returnDate = document.getElementById("maintenanceReturnDate");
+  if (returnDate) returnDate.textContent = new Intl.DateTimeFormat(lang === "bn" ? "bn-BD" : "en-GB", dateOptions).format(endAt);
+  const fields = {
+    days: document.getElementById("maintenanceDays"),
+    hours: document.getElementById("maintenanceHours"),
+    minutes: document.getElementById("maintenanceMinutes"),
+    seconds: document.getElementById("maintenanceSeconds")
+  };
+  const digits = value => lang === "bn" ? String(value).replace(/[0-9]/g, d => "০১২৩৪৫৬৭৮৯"[Number(d)]) : String(value);
+  const tick = () => {
+    const remaining = Math.max(0, endAtMs - Date.now());
+    const total = Math.floor(remaining / 1000);
+    const values = {
+      days: Math.floor(total / 86400),
+      hours: Math.floor((total % 86400) / 3600),
+      minutes: Math.floor((total % 3600) / 60),
+      seconds: total % 60
+    };
+    Object.entries(fields).forEach(([key, node]) => { if (node) node.textContent = digits(String(values[key]).padStart(2, "0")); });
+    if (remaining <= 0) {
+      clearMaintenanceTimer("countdown");
+      window.location.reload();
+    }
+  };
+  tick();
+  if (endAtMs > Date.now()) maintenanceCountdownTimer = window.setInterval(tick, 1000);
+};
+
+const checkMaintenanceMode = async () => {
+  if (maintenanceCheckInFlight) return;
+  maintenanceCheckInFlight = true;
+  if (!db) {
+    maintenanceCheckMessage(document.documentElement.lang === "bn"
+      ? "সার্ভারের সঙ্গে সংযোগ হচ্ছে না। আবার চেষ্টা করা হচ্ছে…" : "Connecting to the maintenance service. Retrying…");
+    scheduleMaintenanceRetry();
+    maintenanceCheckInFlight = false;
+    return;
+  }
+  try {
+    const snapshot = await new Promise((resolve, reject) => {
+      const timeoutId = window.setTimeout(() => reject(new Error("Maintenance check timed out")), 12000);
+      getDoc(doc(db, "siteSettings", "maintenance"))
+        .then(resolve, reject)
+        .finally(() => window.clearTimeout(timeoutId));
+    });
+    const settings = snapshot.exists() ? snapshot.data() : null;
+    const endAt = settings?.endAt?.toDate?.();
+    if (settings?.enabled === true && endAt instanceof Date && Number.isFinite(endAt.getTime()) && endAt.getTime() > Date.now()) {
+      clearMaintenanceTimer("retry");
+      activateMaintenanceScreen(endAt);
+      scheduleMaintenanceStatusRefresh();
+      return;
+    }
+    if (settings?.enabled === true && (!endAt || !Number.isFinite(endAt.getTime()))) {
+      maintenanceCheckMessage(document.documentElement.lang === "bn"
+        ? "মেইনটেন্যান্সের সময় যাচাই করা যাচ্ছে না। আবার চেষ্টা করা হচ্ছে…" : "The maintenance schedule could not be verified. Retrying…");
+      scheduleMaintenanceRetry();
+      return;
+    }
+    clearMaintenanceTimer("retry");
+    clearMaintenanceTimer("status");
+    clearMaintenanceTimer("countdown");
+    activeMaintenanceEndAtMs = 0;
+    document.documentElement.classList.remove("maintenance-checking", "maintenance-active");
+  } catch (error) {
+    console.warn("Maintenance status check failed; keeping the public site gated and retrying:", error);
+    maintenanceCheckMessage(document.documentElement.lang === "bn"
+      ? "সার্ভারের সঙ্গে সংযোগে সমস্যা হচ্ছে। নিরাপত্তার জন্য ওয়েবসাইট যাচাই না হওয়া পর্যন্ত বন্ধ রাখা হয়েছে। আবার চেষ্টা করা হচ্ছে…"
+      : "The maintenance service is temporarily unavailable. The website will stay gated until its status is verified. Retrying…");
+    scheduleMaintenanceRetry();
+  } finally {
+    maintenanceCheckInFlight = false;
+  }
+};
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && document.documentElement.classList.contains("maintenance-active")) checkMaintenanceMode();
+});
+checkMaintenanceMode();
   }, 3500);
 };
 const activateMaintenanceScreen = endAt => {
