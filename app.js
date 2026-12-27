@@ -1,4 +1,5 @@
-import { firebaseConfig, firebaseReady } from "./firebase-config.js";
+import { firebaseConfig, firebaseReady, firebaseAppCheckSiteKey } from "./firebase-config.js";
+import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getFirestore, collection, addDoc, doc, runTransaction, serverTimestamp, query, orderBy, limit, getDocs, where, setDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
@@ -9,6 +10,13 @@ const $ = (s) => document.querySelector(s);
 
 // Initialize Firebase once (calling initializeApp on every submit throws a "duplicate app" error).
 const app = firebaseReady ? initializeApp(firebaseConfig) : null;
+// Initialize App Check before using Firebase services when the public site key is configured.
+if (app && firebaseAppCheckSiteKey) {
+  initializeAppCheck(app, {
+    provider: new ReCaptchaV3Provider(firebaseAppCheckSiteKey),
+    isTokenAutoRefreshEnabled: true
+  });
+}
 const db = app ? getFirestore(app) : null;
 const auth = app ? getAuth(app) : null;
 const anonymousAuthReady = auth ? (auth.currentUser ? Promise.resolve(auth.currentUser) : signInAnonymously(auth).catch((error) => { console.error("Anonymous sign-in unavailable:", error); return null; })) : Promise.resolve(null);
