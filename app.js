@@ -644,7 +644,7 @@ if (requestForm) {
   };
 
   let videoPreviewDialog = null;
-  const openVideoPreview = (embedUrl, title, originalUrl) => {
+  const openVideoPreview = (embedUrl, title, originalUrl, isDirectMedia = false) => {
     if (!videoPreviewDialog) {
       videoPreviewDialog = document.createElement("dialog");
       videoPreviewDialog.className = "public-video-dialog";
@@ -663,7 +663,12 @@ if (requestForm) {
       frame.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
       frame.allowFullscreen = true;
       frame.referrerPolicy = "strict-origin-when-cross-origin";
-
+      const nativeVideo = document.createElement("video");
+      nativeVideo.className = "public-video-native";
+      nativeVideo.controls = true;
+      nativeVideo.playsInline = true;
+      nativeVideo.preload = "metadata";
+      nativeVideo.setAttribute("aria-label", "Video player");
       const fallback = document.createElement("div");
       fallback.className = "public-video-fallback";
       const fallbackMessage = document.createElement("span");
@@ -672,15 +677,18 @@ if (requestForm) {
       fallbackLink.rel = "noopener noreferrer";
       fallback.append(fallbackMessage, fallbackLink);
       fallback.setAttribute("aria-live", "polite");
-
       heading.id = "publicVideoPreviewTitle";
       videoPreviewDialog.setAttribute("aria-labelledby", heading.id);
       head.append(heading, close);
-      videoPreviewDialog.append(head, frame, fallback);
+      videoPreviewDialog.append(head, frame, nativeVideo, fallback);
       document.body.appendChild(videoPreviewDialog);
       close.addEventListener("click", () => videoPreviewDialog.close());
       videoPreviewDialog.addEventListener("click", event => {
         if (event.target === videoPreviewDialog) videoPreviewDialog.close();
+      });
+      nativeVideo.addEventListener("error", () => {
+        fallback.classList.add("is-error");
+        fallbackMessage.textContent = galleryMessages().videoPreviewError;
       });
       frame.addEventListener("error", () => {
         fallback.classList.add("is-error");
@@ -688,6 +696,9 @@ if (requestForm) {
       });
       videoPreviewDialog.addEventListener("close", () => {
         frame.src = "about:blank";
+        nativeVideo.pause();
+        nativeVideo.removeAttribute("src");
+        nativeVideo.load();
         heading.textContent = "";
         fallback.classList.remove("is-error");
         if (videoPreviewDialog._opener?.isConnected) videoPreviewDialog._opener.focus();
@@ -695,25 +706,62 @@ if (requestForm) {
       });
       videoPreviewDialog._heading = heading;
       videoPreviewDialog._frame = frame;
+      videoPreviewDialog._nativeVideo = nativeVideo;
       videoPreviewDialog._fallback = fallback;
       videoPreviewDialog._fallbackMessage = fallbackMessage;
       videoPreviewDialog._fallbackLink = fallbackLink;
     }
     videoPreviewDialog._opener = document.activeElement;
     videoPreviewDialog._heading.textContent = title;
-    videoPreviewDialog._frame.title = title;
     videoPreviewDialog._fallback.classList.remove("is-error");
     videoPreviewDialog._fallbackMessage.textContent = galleryMessages().videoPreviewFallback;
     videoPreviewDialog._fallbackLink.href = originalUrl;
     videoPreviewDialog._fallbackLink.textContent = galleryMessages().openOriginalVideo;
-    videoPreviewDialog._frame.src = embedUrl;
-    videoPreviewDialog._frame.setAttribute("title", galleryMessages().previewVideo + title);
+    if (isDirectMedia) {
+      videoPreviewDialog._frame.src = "about:blank";
+      videoPreviewDialog._frame.hidden = true;
+      videoPreviewDialog._nativeVideo.hidden = false;
+      videoPreviewDialog._nativeVideo.src = embedUrl;
+      videoPreviewDialog._nativeVideo.play().catch(() => {});
+    } else {
+      videoPreviewDialog._nativeVideo.pause();
+      videoPreviewDialog._nativeVideo.removeAttribute("src");
+      videoPreviewDialog._nativeVideo.load();
+      videoPreviewDialog._nativeVideo.hidden = true;
+      videoPreviewDialog._frame.hidden = false;
+      videoPreviewDialog._frame.src = embedUrl;
+      videoPreviewDialog._frame.title = title;
+      videoPreviewDialog._frame.setAttribute("title", galleryMessages().previewVideo + title);
+    }
     videoPreviewDialog.querySelector(".public-video-dialog-close").setAttribute("aria-label", galleryMessages().closeVideoPreview);
     videoPreviewDialog.showModal();
     videoPreviewDialog.querySelector(".public-video-dialog-close").focus();
   };
 
-  const videoSearch = $("#publicVideoSearch");
+  const getVideoThumbnail = (rawUrl, customThumbnail = "") => {
+    if (customThumbnail && /^https:\/\//i.test(customThumbnail)) return customThumbnail;
+    try {
+      const url = new URL(rawUrl);
+      const host = url.hostname.toLowerCase().replace(/^www\./, "");
+      let id = "";
+      if (host === "youtu.be") id = url.pathname.split("/").filter(Boolean)[0] || "";
+      if (["youtube.com", "m.youtube.com", "youtube-nocookie.com"].includes(host)) {
+        const parts = url.pathname.split("/").filter(Boolean);
+        id = url.searchParams.get("v") || (["embed", "shorts", "live"].includes(parts[0]) ? parts[1] : "");
+      }
+      if (/^[A-Za-z0-9_-]{11}$/.test(id)) return "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg";
+      if (host === "drive.google.com") {
+        const parts = url.pathname.split("/").filter(Boolean);
+        const fileIndex = parts.indexOf("file");
+        id = (fileIndex >= 0 && parts[fileIndex + 1] === "d" ? parts[fileIndex + 2] : "") || url.searchParams.get("id") || "";
+        if (/^[A-Za-z0-9_-]{10,}$/.test(id)) return "https://drive.google.com/thumbnail?id=" + encodeURIComponent(id) + "&sz=w1280";
+      }
+    } catch {}
+    return "";
+  };
+
+  const isDirectVideoUrl = rawUrl => /\.(mp4|webm|ogg|mov|m4v)(?:$|[?#])/i.test(rawUrl || "");
+const videoSearch = $("#publicVideoSearch");
   const videoSourceFilter = $("#publicVideoSource");
   let allGalleryVideos = [];
   const getVideoSource = rawUrl => {
@@ -757,36 +805,84 @@ if (requestForm) {
       const item = document.createElement("article");
       item.className = "public-gallery-video";
       item.dataset.source = getVideoSource(row.data.url);
+      const title = localizedContentText(row.data, "title") || (bn ? "নামহীন ভিডিও" : "Untitled video");
+      const videoDescription = localizedContentText(row.data, "description");
+      const embedUrl = getVideoEmbedUrl(row.data.url);
+      const directMedia = isDirectVideoUrl(row.data.url);
+      const playableUrl = directMedia ? row.data.url : embedUrl;
+      const sourceKey = getVideoSource(row.data.url);
+      const sourceLabel = (bn
+        ? {youtube:"YouTube",vimeo:"Vimeo",drive:"Google Drive",other:"অন্যান্য উৎস"}
+        : {youtube:"YouTube",vimeo:"Vimeo",drive:"Google Drive",other:"Other source"})[sourceKey];
+      const thumbnail = getVideoThumbnail(row.data.url, row.data.thumbnailUrl || "");
+      const thumbButton = document.createElement("button");
+      thumbButton.className = "public-video-thumbnail";
+      thumbButton.type = "button";
+      thumbButton.setAttribute("aria-label", (bn ? "ভিডিও চালান: " : "Play video: ") + title);
+      if (thumbnail) {
+        const image = document.createElement("img");
+        image.src = thumbnail;
+        image.alt = "";
+        image.loading = "lazy";
+        image.referrerPolicy = "no-referrer";
+        image.addEventListener("error", () => image.remove());
+        thumbButton.appendChild(image);
+      } else {
+        const graphic = document.createElement("span");
+        graphic.className = "public-video-thumbnail-fallback";
+        graphic.innerHTML = '<span class="public-video-thumbnail-mark">XNANA<span> / MEDIA</span></span><span class="public-video-thumbnail-source">' + esc(sourceLabel) + '</span>';
+        thumbButton.appendChild(graphic);
+      }
+      const playMark = document.createElement("span");
+      playMark.className = "public-video-play";
+      playMark.textContent = "▶";
+      thumbButton.appendChild(playMark);
+      if (playableUrl) {
+        thumbButton.addEventListener("click", () => openVideoPreview(playableUrl, title, row.data.url, directMedia));
+      } else {
+        thumbButton.disabled = true;
+        thumbButton.title = bn ? "এই লিংকটি সরাসরি এম্বেড করা যাচ্ছে না" : "This link cannot be embedded directly";
+      }
+      const copy = document.createElement("div");
+      copy.className = "public-gallery-copy";
+      const meta = document.createElement("div");
+      meta.className = "public-video-card-meta";
+      const number = document.createElement("span");
+      number.className = "manage-type";
+      number.textContent = (bn ? "ভিডিও" : "VIDEO") + " · " + localizedDigits(String(index + 1).padStart(2, "0"));
+      const sourceTag = document.createElement("span");
+      sourceTag.className = "public-video-source-tag";
+      sourceTag.textContent = sourceLabel;
+      const heading = document.createElement("h3");
+      heading.textContent = title;
+      meta.append(number, sourceTag);
+      copy.append(meta, heading);
+      if (videoDescription) {
+        const paragraph = document.createElement("p");
+        paragraph.textContent = videoDescription;
+        copy.appendChild(paragraph);
+      }
       const actions = document.createElement("div");
       actions.className = "public-gallery-video-actions";
+      if (playableUrl) {
+        const preview = document.createElement("button");
+        preview.className = "btn primary";
+        preview.type = "button";
+        preview.textContent = bn ? "▶ ভিডিও চালান" : "▶ Play Video";
+        preview.addEventListener("click", () => openVideoPreview(playableUrl, title, row.data.url, directMedia));
+        actions.appendChild(preview);
+      }
       const link = document.createElement("a");
-      link.className = "btn primary";
+      link.className = "btn ghost";
       link.href = row.data.url;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
-      link.textContent = language === "bn" ? "ভিডিও দেখুন ↗" : "Watch Video ↗";
-      const title = localizedContentText(row.data, "title") || (language === "bn" ? "নামহীন ভিডিও" : "Untitled video");
-      const videoDescription = localizedContentText(row.data, "description");
-      const embedUrl = getVideoEmbedUrl(row.data.url);
-      if (embedUrl) {
-        const preview = document.createElement("button");
-        preview.className = "btn ghost";
-        preview.type = "button";
-        preview.textContent = language === "bn" ? "▶ প্রিভিউ" : "▶ Preview";
-        preview.setAttribute("aria-label", galleryMessages().previewVideo + title);
-        preview.setAttribute("aria-haspopup", "dialog");
-        preview.setAttribute("aria-controls", "publicVideoPreviewDialog");
-        preview.addEventListener("click", () => openVideoPreview(embedUrl, title, row.data.url));
-        actions.appendChild(preview);
-      }
+      link.textContent = bn ? "মূল ভিডিও ↗" : "Original ↗";
       actions.appendChild(link);
-      const copy = document.createElement("div");
-      copy.className = "public-gallery-copy";
-      const sourceLabel = (language === "bn"
-        ? {youtube:"YouTube",vimeo:"Vimeo",drive:"Google Drive",other:"অন্যান্য উৎস"}
-        : {youtube:"YouTube",vimeo:"Vimeo",drive:"Google Drive",other:"Other source"})[getVideoSource(row.data.url)];
-      copy.innerHTML = `<div class="public-video-card-meta"><span class="manage-type">${language === "bn" ? "ভিডিও" : "VIDEO"} · ${localizedDigits(String(index + 1).padStart(2, "0"))}</span><span class="public-video-source-tag">${sourceLabel}</span></div><h3>${esc(title)}</h3>${videoDescription ? `<p>${esc(videoDescription)}</p>` : ""}`;
-      item.append(copy, actions);
+      const content = document.createElement("div");
+      content.className = "public-video-card-content";
+      content.append(copy, actions);
+      item.append(thumbButton, content);
       videoList.appendChild(item);
     });
   };
@@ -808,6 +904,64 @@ if (requestForm) {
     videoGalleryLoadIssue = true;
     renderPublicGalleryVideos();
   }
+})();
+
+
+// Animated bilingual order walkthrough (self-contained; no external video or paid service required).
+(() => {
+  const root = document.querySelector("#orderTutorial");
+  if (!root) return;
+  const bn = () => document.documentElement.lang === "bn";
+  const steps = [
+    {icon:"◎",en:["Choose the service","Pick the service you need from the five available options.","Facebook Account Recovery","Gmail Account Recovery","SELECT SERVICE"],bn:["সার্ভিস বেছে নিন","পাঁচটি অপশন থেকে আপনার প্রয়োজনীয় সার্ভিসটি নির্বাচন করুন।","Facebook Account Recovery","Gmail Account Recovery","সার্ভিস নির্বাচন"]},
+    {icon:"✎",en:["Enter your details","Write your name and a phone number, Facebook profile link or email so we can contact you.","Your name: Arman","Contact: 01XXXXXXXXX","YOUR DETAILS"],bn:["তথ্য লিখুন","আপনার নাম এবং যোগাযোগের ফোন নম্বর, Facebook প্রোফাইল লিংক অথবা ইমেইল লিখুন।","নাম: আপনার নাম","যোগাযোগ: 01XXXXXXXXX","তথ্য পূরণ"]},
+    {icon:"↗",en:["Confirm your request","Press the Confirm & Send via WhatsApp button. Your order number is created automatically.","Selected service ✓","Details completed ✓","CONFIRM & SEND"],bn:["রিকোয়েস্ট কনফার্ম করুন","Confirm & Send via WhatsApp বাটনে চাপ দিন। আপনার অর্ডার নম্বর স্বয়ংক্রিয়ভাবে তৈরি হবে।","সার্ভিস নির্বাচন ✓","তথ্য পূরণ ✓","কনফার্ম করুন"]},
+    {icon:"✓",en:["Send the WhatsApp message","WhatsApp opens with your request filled in. Press Send there so the order reaches us.","Order number: generated","WhatsApp message: ready","TAP SEND IN WHATSAPP"],bn:["WhatsApp-এ Send চাপুন","আপনার রিকোয়েস্ট লেখা অবস্থায় WhatsApp খুলবে। অর্ডারটি আমাদের কাছে পাঠাতে সেখানে Send চাপুন।","অর্ডার নম্বর: তৈরি হয়েছে","WhatsApp মেসেজ: প্রস্তুত","WhatsApp-এ Send চাপুন"]}
+  ];
+  const $id = id => document.getElementById(id);
+  let current = 0;
+  let playing = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let timer = null;
+  const paint = () => {
+    const step = steps[current];
+    const data = bn() ? step.bn : step.en;
+    $id("orderTutorialIcon").textContent = step.icon;
+    $id("orderTutorialTitle").textContent = data[0];
+    $id("orderTutorialDescription").textContent = data[1];
+    $id("orderTutorialPhoneTitle").textContent = data[0];
+    $id("orderTutorialPhoneLine1").textContent = data[2];
+    $id("orderTutorialPhoneLine2").textContent = data[3];
+    $id("orderTutorialPhoneAction").textContent = data[4];
+    $id("orderTutorialStep").textContent = (bn() ? "ধাপ " : "STEP ") + String(current + 1).padStart(2, "0") + " / 04";
+    $id("orderTutorialProgress").setAttribute("aria-valuenow", String(current + 1));
+    $id("orderTutorialProgressFill").style.width = ((current + 1) * 25) + "%";
+    root.querySelectorAll("[data-step]").forEach((button, i) => {
+      button.classList.toggle("is-active", i === current);
+      button.setAttribute("aria-current", i === current ? "step" : "false");
+    });
+    $id("orderTutorialPrev").disabled = current === 0;
+    $id("orderTutorialNext").textContent = current === 3 ? (bn() ? "আবার দেখুন ↻" : "Replay ↻") : (bn() ? "পরের ধাপ →" : "Next →");
+    $id("orderTutorialPlay").textContent = playing ? (bn() ? "Ⅱ থামান" : "Ⅱ Pause") : (bn() ? "▶ চালান" : "▶ Play");
+    $id("orderTutorialPlay").setAttribute("aria-pressed", String(playing));
+  };
+  const stop = () => { if (timer) clearInterval(timer); timer = null; };
+  const start = () => {
+    stop();
+    if (!playing) return;
+    timer = setInterval(() => { current = (current + 1) % steps.length; paint(); }, 5200);
+  };
+  const go = index => { current = (index + steps.length) % steps.length; paint(); start(); };
+  $id("orderTutorialPrev").addEventListener("click", () => go(current - 1));
+  $id("orderTutorialNext").addEventListener("click", () => go(current + 1));
+  $id("orderTutorialPlay").addEventListener("click", () => { playing = !playing; paint(); start(); });
+  root.querySelectorAll("[data-step]").forEach(button => button.addEventListener("click", () => go(Number(button.dataset.step))));
+  $("#langToggle")?.addEventListener("click", paint);
+  root.addEventListener("mouseenter", stop);
+  root.addEventListener("mouseleave", start);
+  root.addEventListener("focusin", stop);
+  root.addEventListener("focusout", event => { if (!root.contains(event.relatedTarget)) start(); });
+  paint();
+  start();
 })();
 
 // Scroll-reveal animation for every reading block (content stays visible if JS or IntersectionObserver is unavailable)
