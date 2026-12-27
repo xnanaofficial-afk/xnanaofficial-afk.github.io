@@ -617,8 +617,34 @@ if (requestForm) {
     if (grid && !snap.empty) {
       let n = grid.querySelectorAll(".work-card").length;
       const videoDocs = snap.docs.sort((a, b) => (b.data().createdAt?.toMillis?.() || 0) - (a.data().createdAt?.toMillis?.() || 0));
+      const orderGuide = videoDocs.find(d => d.data().orderGuide === true && d.data().mediaType === "video/mp4" && /^https:\/\//i.test(d.data().url || ""));
+      const playerHost = document.querySelector("#orderGuideMedia");
+      if (playerHost) {
+        playerHost.replaceChildren();
+        if (orderGuide) {
+          const guide = orderGuide.data();
+          const titleNode = makeLocalizedContentNode("h3", guide, "title");
+          titleNode.className = "order-guide-video-title";
+          const format = guide.titleFormat || {};
+          titleNode.style.fontWeight = format.bold === false ? "500" : "700";
+          titleNode.style.textDecoration = format.underline ? "underline" : "none";
+          titleNode.style.fontStyle = format.italic ? "italic" : "normal";
+          const player = document.createElement("video");
+          player.className = "order-guide-video";
+          player.controls = true;
+          player.playsInline = true;
+          player.preload = "metadata";
+          player.setAttribute("controlsList", "nodownload");
+          player.setAttribute("aria-label", language === "bn" ? "অর্ডার করার নির্দেশিকা ভিডিও" : "How to order tutorial video");
+          const source = document.createElement("source");
+          source.src = guide.url;
+          source.type = "video/mp4";
+          player.appendChild(source);
+          playerHost.append(titleNode, player);
+        }
+      }
       videoDocs.forEach((d) => {
-        const v = d.data(); if (!v.url) return;
+        const v = d.data(); if (!v.url || v.orderGuide === true) return;
         n += 1;
         const a = document.createElement("a");
         a.className = "work-card"; a.href = v.url; a.target = "_blank"; a.rel = "noopener noreferrer";
