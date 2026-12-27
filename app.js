@@ -223,6 +223,32 @@ if (requestForm) {
   }
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+
+  const localizedContentValues = (item, field) => {
+    const legacy = item?.[field] || "";
+    return {
+      en: String(item?.[field + "En"] || legacy || item?.[field + "Bn"] || ""),
+      bn: String(item?.[field + "Bn"] || legacy || item?.[field + "En"] || "")
+    };
+  };
+  const localizedContentText = (item, field, locale = language) => {
+    const values = localizedContentValues(item, field);
+    return locale === "bn" ? values.bn : values.en;
+  };
+  const makeLocalizedContentNode = (tagName, item, field) => {
+    const node = document.createElement(tagName);
+    const values = localizedContentValues(item, field);
+    node.dataset.localizedContentEn = values.en;
+    node.dataset.localizedContentBn = values.bn;
+    node.textContent = language === "bn" ? values.bn : values.en;
+    return node;
+  };
+  document.addEventListener("site-language-change", () => {
+    document.querySelectorAll("[data-localized-content-en][data-localized-content-bn]").forEach(node => {
+      node.textContent = language === "bn" ? node.dataset.localizedContentBn : node.dataset.localizedContentEn;
+    });
+  });
+
   try {
     const grid = $("#certificatesGrid"), empty = $("#certificatesEmpty");
     const snap = await getDocs(query(collection(db, "certificates"), where("published", "==", true)));
@@ -237,7 +263,12 @@ if (requestForm) {
         const c = d.data();
         const card = document.createElement("article");
         card.className = "certificate-card";
-        card.innerHTML = `${c.imageUrl ? `<img src="${c.imageUrl}" alt="${esc(c.title || "")}" loading="lazy">` : ""}<div class="cert-body"><h3>${esc(c.title || "")}</h3>${c.description ? `<p>${esc(c.description)}</p>` : ""}</div>`;
+        card.innerHTML = `${c.imageUrl ? `<img src="${esc(c.imageUrl)}" alt="${esc(localizedContentText(c, "title"))}" loading="lazy">` : ""}<div class="cert-body"></div>`;
+        const copy = card.querySelector(".cert-body");
+        copy.appendChild(makeLocalizedContentNode("h3", c, "title"));
+        if (localizedContentText(c, "description", "en") || localizedContentText(c, "description", "bn")) {
+          copy.appendChild(makeLocalizedContentNode("p", c, "description"));
+        }
         grid.appendChild(card);
       });
     }
@@ -331,7 +362,11 @@ if (requestForm) {
         const when = localizedDate(updateDate);
         const item = document.createElement("article");
         item.className = "update-item";
-        item.innerHTML = `${when ? `<time data-localized-date="${updateDate.getTime()}">${esc(when)}</time>` : ""}${u.imageUrl ? `<img class="feed-image" src="${esc(u.imageUrl)}" alt="${esc((language === "bn" ? "সংবাদের ছবি" : "News image") + (u.title ? ": " + u.title : ""))}" loading="lazy">` : ""}<h3>${esc(u.title || "")}</h3>${u.description ? `<p>${esc(u.description)}</p>` : ""}`;
+        item.innerHTML = `${when ? `<time data-localized-date="${updateDate.getTime()}">${esc(when)}</time>` : ""}${u.imageUrl ? `<img class="feed-image" src="${esc(u.imageUrl)}" alt="${esc((language === "bn" ? "সংবাদের ছবি" : "News image") + (localizedContentText(u, "title") ? ": " + localizedContentText(u, "title") : ""))}" loading="lazy">` : ""}`;
+        item.appendChild(makeLocalizedContentNode("h3", u, "title"));
+        if (localizedContentText(u, "description", "en") || localizedContentText(u, "description", "bn")) {
+          item.appendChild(makeLocalizedContentNode("p", u, "description"));
+        }
         list.appendChild(item);
         await attachReactions(item, d.id);
       }
@@ -349,7 +384,11 @@ if (requestForm) {
         const card = document.createElement("article");
         card.className = "blog-post-card";
         const postDate = post.createdAt?.toDate ? post.createdAt.toDate() : null;
-        card.innerHTML = `<time${postDate ? ` data-localized-date="${postDate.getTime()}"` : ""}>${postDate ? esc(localizedDate(postDate)) : ""}</time>${post.imageUrl ? `<img class="feed-image" src="${esc(post.imageUrl)}" alt="${esc((language === "bn" ? "ব্লগের ছবি" : "Blog image") + (post.title ? ": " + post.title : ""))}" loading="lazy">` : ""}<h3>${esc(post.title || "")}</h3>${post.description ? `<p>${esc(post.description)}</p>` : ""}`;
+        card.innerHTML = `<time${postDate ? ` data-localized-date="${postDate.getTime()}"` : ""}>${postDate ? esc(localizedDate(postDate)) : ""}</time>${post.imageUrl ? `<img class="feed-image" src="${esc(post.imageUrl)}" alt="${esc((language === "bn" ? "ব্লগের ছবি" : "Blog image") + (localizedContentText(post, "title") ? ": " + localizedContentText(post, "title") : ""))}" loading="lazy">` : ""}`;
+        card.appendChild(makeLocalizedContentNode("h3", post, "title"));
+        if (localizedContentText(post, "description", "en") || localizedContentText(post, "description", "bn")) {
+          card.appendChild(makeLocalizedContentNode("p", post, "description"));
+        }
         grid.appendChild(card);
         await attachReactions(card, d.id);
       }
@@ -367,7 +406,10 @@ if (requestForm) {
         n += 1;
         const a = document.createElement("a");
         a.className = "work-card"; a.href = v.url; a.target = "_blank"; a.rel = "noopener noreferrer";
-        a.innerHTML = `<span class="work-num">${localizedDigits(String(n).padStart(2, "0"))}</span><h3>${esc(v.title || (language === "bn" ? "দেখুন" : "Watch"))}</h3><span class="work-open">${language === "bn" ? "ভিডিও খুলুন ↗" : "Open video ↗"}</span>`;
+        a.innerHTML = `<span class="work-num">${localizedDigits(String(n).padStart(2, "0"))}</span><span class="work-open">${language === "bn" ? "ভিডিও খুলুন ↗" : "Open video ↗"}</span>`;
+        const videoTitle = makeLocalizedContentNode("h3", v, "title");
+        if (!videoTitle.textContent) videoTitle.textContent = language === "bn" ? "দেখুন" : "Watch";
+        a.insertBefore(videoTitle, a.querySelector(".work-open"));
         grid.appendChild(a);
       });
     }
@@ -468,7 +510,12 @@ if (requestForm) {
     const type = galleryType?.value || "all";
     const filtered = allGalleryImages.filter(row => {
       if (type !== "all" && row.type !== type) return false;
-      const searchable = [row.data.title || "", row.data.description || ""].join(" ").toLocaleLowerCase();
+      const searchable = [
+        localizedContentText(row.data, "title", "en"),
+        localizedContentText(row.data, "title", "bn"),
+        localizedContentText(row.data, "description", "en"),
+        localizedContentText(row.data, "description", "bn")
+      ].join(" ").toLocaleLowerCase();
       return !term || searchable.includes(term);
     });
     const bn = document.documentElement.lang === "bn";
@@ -494,10 +541,12 @@ if (requestForm) {
         ? {certificates:"সার্টিফিকেট",updates:"দৈনিক সংবাদ",posts:"ব্লগ",projects:"প্রজেক্ট"}
         : {certificates:"Certificate",updates:"Daily News",posts:"Blog",projects:"Project"};
       const label = labelMap[row.type] || (language === "bn" ? "ছবি" : "Photo");
+      const photoTitle = localizedContentText(row.data, "title") || (language === "bn" ? "আপলোড করা ছবি" : "Uploaded photo");
+      const photoDescription = localizedContentText(row.data, "description");
       item.innerHTML =
         '<div class="public-gallery-image-wrap">' +
-          '<button class="public-gallery-zoom" type="button" aria-haspopup="dialog" aria-controls="publicGalleryLightbox" aria-label="' + esc(galleryMessages().viewPhoto + (row.data.title || (language === "bn" ? "আপলোড করা ছবি" : "Uploaded photo"))) + '">' +
-            '<img src="' + esc(row.data.imageUrl) + '" alt="' + esc(row.data.title || (language === "bn" ? "আপলোড করা ছবি" : "Uploaded photo")) + '" loading="lazy">' +
+          '<button class="public-gallery-zoom" type="button" aria-haspopup="dialog" aria-controls="publicGalleryLightbox" aria-label="' + esc(galleryMessages().viewPhoto + photoTitle) + '">' +
+            '<img src="' + esc(row.data.imageUrl) + '" alt="' + esc(photoTitle) + '" loading="lazy">' +
             '<span class="public-gallery-zoom-hint" aria-hidden="true">VIEW FULL PHOTO ↗</span>' +
           '</button>' +
         '</div>' +
@@ -506,8 +555,8 @@ if (requestForm) {
             '<span class="public-gallery-photo-type">' + label + '</span>' +
             '<span class="public-gallery-photo-number">' + (language === "bn" ? "ছবি " : "PHOTO ") + localizedDigits(String(index + 1).padStart(2, "0")) + '</span>' +
           '</div>' +
-          '<h3>' + esc(row.data.title || "Untitled photo") + '</h3>' +
-          (row.data.description ? '<p>' + esc(row.data.description) + '</p>' : "") +
+          '<h3>' + esc(photoTitle) + '</h3>' +
+          (photoDescription ? '<p>' + esc(photoDescription) + '</p>' : "") +
           '<span class="public-gallery-open-label">' + (language === "bn" ? "বড় করে দেখতে নির্বাচন করুন ↗" : "SELECT TO VIEW FULL PHOTO ↗") + '</span>' +
         '</div>';
       const photoButton = item.querySelector(".public-gallery-zoom");
@@ -673,7 +722,12 @@ if (requestForm) {
     const source = videoSourceFilter?.value || "all";
     const filtered = allGalleryVideos.filter(row => {
       if (source !== "all" && getVideoSource(row.data.url) !== source) return false;
-      const searchable = [row.data.title || "", row.data.description || ""].join(" ").toLocaleLowerCase();
+      const searchable = [
+        localizedContentText(row.data, "title", "en"),
+        localizedContentText(row.data, "title", "bn"),
+        localizedContentText(row.data, "description", "en"),
+        localizedContentText(row.data, "description", "bn")
+      ].join(" ").toLocaleLowerCase();
       return !term || searchable.includes(term);
     });
     const bn = document.documentElement.lang === "bn";
@@ -703,7 +757,8 @@ if (requestForm) {
       link.target = "_blank";
       link.rel = "noopener noreferrer";
       link.textContent = language === "bn" ? "ভিডিও দেখুন ↗" : "Watch Video ↗";
-      const title = row.data.title || (language === "bn" ? "নামহীন ভিডিও" : "Untitled video");
+      const title = localizedContentText(row.data, "title") || (language === "bn" ? "নামহীন ভিডিও" : "Untitled video");
+      const videoDescription = localizedContentText(row.data, "description");
       const embedUrl = getVideoEmbedUrl(row.data.url);
       if (embedUrl) {
         const preview = document.createElement("button");
@@ -722,7 +777,7 @@ if (requestForm) {
       const sourceLabel = (language === "bn"
         ? {youtube:"YouTube",vimeo:"Vimeo",drive:"Google Drive",other:"অন্যান্য উৎস"}
         : {youtube:"YouTube",vimeo:"Vimeo",drive:"Google Drive",other:"Other source"})[getVideoSource(row.data.url)];
-      copy.innerHTML = `<div class="public-video-card-meta"><span class="manage-type">${language === "bn" ? "ভিডিও" : "VIDEO"} · ${localizedDigits(String(index + 1).padStart(2, "0"))}</span><span class="public-video-source-tag">${sourceLabel}</span></div><h3>${esc(title)}</h3>${row.data.description ? `<p>${esc(row.data.description)}</p>` : ""}`;
+      copy.innerHTML = `<div class="public-video-card-meta"><span class="manage-type">${language === "bn" ? "ভিডিও" : "VIDEO"} · ${localizedDigits(String(index + 1).padStart(2, "0"))}</span><span class="public-video-source-tag">${sourceLabel}</span></div><h3>${esc(title)}</h3>${videoDescription ? `<p>${esc(videoDescription)}</p>` : ""}`;
       item.append(copy, actions);
       videoList.appendChild(item);
     });
