@@ -783,3 +783,43 @@
   .loader-orbit-outer{transform:rotate(28deg)}
   .loader-progress span{left:12%;width:76%}
 }
+
+
+/* Dashboard bilingual translation overview */
+.translation-overview {
+  margin: 18px 0 22px;
+  padding: 16px;
+  border: 1px solid var(--border, rgba(255,255,255,.12));
+  border-radius: 14px;
+  background: rgba(255,255,255,.025);
+}
+.translation-overview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.translation-overview-head h4 { margin: 0 0 4px; }
+.translation-overview-head p { margin: 0; }
+.translation-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 10px;
+}
+.translation-overview-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 13px;
+}
+.translation-overview-card strong {
+  font-size: 1.65rem;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 520px) {
+  .translation-overview { padding: 12px; }
+  .translation-overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
