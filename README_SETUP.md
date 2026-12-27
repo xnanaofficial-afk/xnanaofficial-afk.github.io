@@ -46,7 +46,7 @@ uploading from a phone browser (which flattens folders) still works correctly.
 - Firebase Authentication-based admin sign-in, with a progressive lockout after repeated failed login attempts
 - Admin dashboard: publish certificates (with photo upload), work videos (by link), projects, blog articles and daily updates — and delete any of them later
 - Admin custom-claim authorization
-- Firestore + Storage security rules (strict field allow-list, server timestamp and status checks, 5MB/image-only uploads)
+- Firestore security rules (strict field allow-list, server timestamp and status checks); secure image uploads through the Cloudflare Worker to ImageKit (JPG/PNG/WebP, 5 MB maximum). Firebase Storage is not used.
 - Basic submission cooldown on the contact and request forms, on top of the honeypot field
 - SEO metadata, Open Graph preview, favicon and 404 page
 - security.txt, robots.txt and sitemap.xml for search engines and security researchers
@@ -69,7 +69,7 @@ uploading from a phone browser (which flattens folders) still works correctly.
 5. Create your own admin user in Authentication.
 6. Create a Cloud Firestore database.
 7. Publish the included `firestore.rules`.
-8. Create a **Cloud Storage** bucket (Firebase Console → Storage → Get started) and publish the included `storage.rules` — this is only needed for the certificate photo upload feature in the admin dashboard; everything else works without it.
+8. No Firebase Storage bucket is required for this site. Certificate, Daily News, and Blog images are uploaded through the Cloudflare Worker to ImageKit; configure the Worker secrets/variables in the “Image upload Worker security and deployment” section below.
 9. Set the admin custom claim `admin: true` for your account using the Firebase Admin SDK from a trusted local environment. Never put a service-account private key in this website or ZIP.
 
 ### Set the admin custom claim (trusted local machine only)
@@ -178,7 +178,7 @@ Before collecting real visitor data at scale, also consider:
 3. It only works once: Firebase is configured in `firebase-config.js`, **and** that account has the `admin: true` custom claim set (see "Set the admin custom claim" below). Without both, sign-in will either fail or say "not authorized as an administrator."
 4. Once signed in, use **Content Manager** to publish a certificate photo, a work video link, a project, a blog article or a daily update — pick the type first, the form fields change to match. Use **Manage Existing Content** below it to delete anything you published.
 
-**About "Photo" and "Video" uploads:** certificate photos are uploaded directly (stored in Firebase Storage, under 5MB, images only). Videos are **not** uploaded as files — you paste a link (YouTube, Google Drive, or anywhere else) instead. This is deliberate: Firebase's free tier has limited storage/bandwidth, and video files are usually too large to host that way for free; linking out is faster and has no quota risk.
+**About "Photo" and "Video" uploads:** certificate, Daily News, and Blog images are uploaded through the Cloudflare Worker to ImageKit (JPG, PNG, or WebP, up to 5 MB). The Worker keeps the ImageKit private key server-side and verifies the signed Firebase Admin ID token. Firebase Storage is not used, so you do not need to create a Firebase Storage bucket or publish `storage.rules` for these uploads. Videos are **not** uploaded as files — you paste a link (YouTube, Vimeo, Google Drive, or another HTTPS video URL) instead; this avoids video-storage and bandwidth costs.
 
 ## Image upload Worker security and deployment
 
