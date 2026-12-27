@@ -327,3 +327,9 @@ This file records website work so the owner can review changes later. “Impleme
 - Added explicit cleanup for the Firestore request timeout and maintenance timers to avoid leftover timers and overlapping status checks.
 - Preserved the fail-closed behavior: temporary Firestore/network errors keep the maintenance gate visible and retry automatically.
 - Status: code committed and source-checked; live Firestore and browser behavior still requires owner testing.
+
+
+### Maintenance Schedule — early-morning Bangladesh time fix
+- Fixed schedule validation for Bangladesh local times between 12:00 AM and 5:59 AM. These times correctly convert to the previous UTC calendar date, so validation now round-trips through the Asia/Dhaka timezone instead of incorrectly comparing UTC calendar dates.
+- Added a valid day-of-month check before creating the scheduled timestamp.
+- Status: source-level checks completed; authenticated live activation still requires a signed-in Admin browser session.
