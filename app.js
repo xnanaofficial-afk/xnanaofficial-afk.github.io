@@ -349,7 +349,11 @@ if (requestForm) {
           if (!Number.isSafeInteger(current) || current < 15 || current >= Number.MAX_SAFE_INTEGER) {
             throw new Error("The order counter is not a valid safe integer.");
           }
-          tx.set(counterRef, { next: current + 1 }, { merge: true });
+          tx.set(counterRef, {
+            next: current + 1,
+            lastSerial: current,
+            lastOrderId: orderRef.id
+          }, { merge: true });
           tx.set(orderRef, {
             serial: current,
             service,
