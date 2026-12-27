@@ -6,6 +6,14 @@ This file records website work so the owner can review changes later. “Impleme
 
 ## Latest work
 
+### Security — Firebase App Check client integration
+- Added optional reCAPTCHA v3 App Check initialization to both the public website and Admin Panel, before Firestore/Auth service use.
+- Added a dedicated public site-key setting in `firebase-config.js`; it remains empty until the owner registers the matching reCAPTCHA v3 key.
+- Added setup instructions that keep the reCAPTCHA secret key out of GitHub and warn not to enforce App Check before valid traffic is verified.
+- This is an integration scaffold only: App Check is not active until the public site key is configured, and Firebase Console registration/monitoring/enforcement still require owner action.
+- Status: Code committed and source-verified; App Check remains pending console setup and live testing.
+
+
 ### Admin Content Manager — exact missing translation details
 - Each incomplete content item now lists the exact missing fields: English title, Bangla title, English description, and/or Bangla description.
 - The detail list follows the same legacy-field fallback and optional-description rules as the existing translation status calculation.
