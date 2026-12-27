@@ -318,3 +318,12 @@ This file records website work so the owner can review changes later. “Impleme
 - Defaults the picker to the current Bangladesh date/time and retains explicit UTC+06:00 conversion.
 - Activation/deactivation failures now show the Firebase error code and message for diagnosis.
 - Refreshed the public app script cache-buster. Code committed; real Firestore activation remains to be verified in the live site.
+
+
+### Public Maintenance — live Turn Off and schedule refresh
+- Added an automatic Firestore status re-check while the public maintenance screen is active, so an Admin can turn maintenance OFF without waiting for the original countdown or asking visitors to reload.
+- Public countdown and expected-return time now refresh when an Admin changes the scheduled reopening time.
+- Added an immediate status check when a visitor returns to an already-open browser tab.
+- Added explicit cleanup for the Firestore request timeout and maintenance timers to avoid leftover timers and overlapping status checks.
+- Preserved the fail-closed behavior: temporary Firestore/network errors keep the maintenance gate visible and retry automatically.
+- Status: code committed and source-checked; live Firestore and browser behavior still requires owner testing.
