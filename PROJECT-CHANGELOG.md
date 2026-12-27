@@ -6,6 +6,14 @@ This file records website work so the owner can review changes later. “Impleme
 
 ## Latest work
 
+### Public Gallery — video search and source filters
+- Added visitor-side search across video titles and descriptions.
+- Added source filters for All, YouTube, Vimeo, Google Drive, and Other sources, inferred safely from each HTTPS video URL without changing stored content.
+- Video counts update to show matching and total published videos.
+- Preserved chronological order, supported in-page Preview, and the original Watch Video link.
+- Status: Implemented and committed; live filtering and playback still need owner testing.
+
+
 ### Public Gallery — photo search and category filters
 - Added visitor-side search by photo title and description.
 - Added category filters for All, Certificates, Daily News, Blog, and Projects.
