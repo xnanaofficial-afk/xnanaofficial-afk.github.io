@@ -6,6 +6,15 @@ This file records website work so the owner can review changes later. “Impleme
 
 ## Latest work
 
+### Public video gallery — thumbnail reliability and Admin preview
+- Kept a branded XNANA fallback behind every thumbnail, so broken, private, or unavailable remote thumbnail images no longer leave a blank preview.
+- Standardized video preview banners to a 16:9 frame with improved mobile sizing and keyboard focus visibility.
+- Admin now validates that video and optional thumbnail URLs use HTTPS before saving.
+- Admin Preview now displays the supplied thumbnail image when one is entered.
+- Vimeo and arbitrary-host thumbnails still require an owner-supplied HTTPS thumbnail URL; providers do not expose a universally reliable public thumbnail endpoint.
+- Status: Code committed and source-verified; real provider playback and visual layout still require browser testing.
+
+
 ### Website — animated order guide and video thumbnail/player upgrade
 - Added an auto-playing, pauseable four-step bilingual order walkthrough showing service selection, contact details, WhatsApp confirmation, and the final Send action.
 - Added an Admin-only optional thumbnail/banner URL field for Work Videos; edits preserve an existing thumbnail when the field is left blank.
