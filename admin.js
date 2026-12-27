@@ -1237,9 +1237,11 @@ async function deleteItem(row) {
 
 const inboxList = $("#inboxList");
 const inboxFilter = $("#inboxFilter");
+const inboxSearch = $("#inboxSearch");
 const inboxStatus = $("#inboxStatus");
 const inboxNotificationBtn = $("#inboxNotificationBtn");
 let inboxRefreshTimer = null;
+let inboxRows = [];
 
 inboxNotificationBtn.addEventListener("click", () => {
   inboxFilter.value = "new";
@@ -1247,7 +1249,8 @@ inboxNotificationBtn.addEventListener("click", () => {
   $("#adminInbox").scrollIntoView({ behavior: "smooth", block: "start" });
 });
 
-inboxFilter.addEventListener("change", loadInbox);
+inboxFilter.addEventListener("change", renderInbox);
+inboxSearch.addEventListener("input", renderInbox);
 
 function formatInboxDate(value) {
   if (!value) return "Date unavailable";
@@ -1274,19 +1277,39 @@ async function loadInbox() {
     const bt = b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : 0;
     return bt - at;
   });
-  const unreadCount = rows.filter(row => (row.status || "new") === "new").length;
+  inboxRows = rows;
+  const unreadCount = inboxRows.filter(row => (row.status || "new") === "new").length;
   inboxNotificationBtn.textContent = unreadCount ? `🔔 New alerts (${unreadCount})` : "🔔 No new alerts";
   inboxNotificationBtn.classList.toggle("has-alerts", unreadCount > 0);
   inboxNotificationBtn.setAttribute("aria-label", unreadCount
     ? `${unreadCount} unread messages or service orders. Open inbox.`
     : "No unread messages or service orders. Open inbox.");
+  renderInbox();
+}
+
+function renderInbox() {
+  if (!inboxList) return;
   const filter = inboxFilter.value;
-  const visible = rows.filter(row => {
-    if (filter === "all") return true;
-    if (filter === "messages" || filter === "orders") return row.type === filter;
-    return (row.status || "new") === filter;
+  const term = inboxSearch.value.trim().toLocaleLowerCase();
+  const visible = inboxRows.filter(row => {
+    const matchesFilter = filter === "all"
+      ? true
+      : filter === "messages" || filter === "orders"
+        ? row.type === filter
+        : (row.status || "new") === filter;
+    if (!matchesFilter) return false;
+    if (!term) return true;
+    const searchable = [row.name, row.email, row.message, row.service, row.contact, row.serial]
+      .filter(value => value !== null && value !== undefined)
+      .map(value => String(value))
+      .join(" ")
+      .toLocaleLowerCase();
+    return searchable.includes(term);
   });
-  if (!visible.length) { inboxList.innerHTML = '<p class="muted">No inbox items found.</p>'; return; }
+  if (!visible.length) {
+    inboxList.innerHTML = '<p class="muted">No inbox items match your search or filter.</p>';
+    return;
+  }
   inboxList.innerHTML = "";
   visible.forEach(row => {
     const isMessage = row.type === "messages";
@@ -1300,13 +1323,23 @@ async function loadInbox() {
       : "https://wa.me/" + String(row.contact || "").replace(/\D/g, "") + "?text=" + encodeURIComponent("Hello " + (row.name || "") + ", regarding your XNANA service request #" + (row.serial ?? "") + ".");
     item.innerHTML = '<div class="manage-info"><span class="manage-type">' + (isMessage ? "CONTACT MESSAGE" : "SERVICE ORDER") + ' · ' + (unread ? "NEW" : "READ") + '</span><strong>' + escapeHtml(title) + '</strong><p class="muted">' + escapeHtml(detail) + '</p><small class="muted">' + escapeHtml(isMessage ? (row.email || "") : "") + (isMessage ? " · " : "") + escapeHtml(formatInboxDate(row.createdAt)) + '</small></div><div class="manage-actions"><a class="btn ghost" href="' + escapeHtml(replyHref) + '" ' + (isMessage ? "" : 'target="_blank" rel="noopener noreferrer"') + '>' + (isMessage ? "Email Reply" : "WhatsApp") + '</a><button class="btn ghost inbox-toggle" type="button">' + (unread ? "Mark Read" : "Mark New") + '</button><button class="btn ghost manage-delete inbox-delete" type="button">Delete</button></div>';
     item.querySelector(".inbox-toggle").addEventListener("click", async () => {
-      try { await updateDoc(doc(db, row.type, row.id), { status: unread ? "read" : "new", updatedAt: serverTimestamp() }); loadInbox(); }
-      catch (err) { console.error("Inbox status update failed:", err); inboxStatus.textContent = "Could not update this item. Check Firestore permissions."; }
+      try {
+        await updateDoc(doc(db, row.type, row.id), { status: unread ? "read" : "new", updatedAt: serverTimestamp() });
+        loadInbox();
+      } catch (err) {
+        console.error("Inbox status update failed:", err);
+        inboxStatus.textContent = "Could not update this item. Check Firestore permissions.";
+      }
     });
     item.querySelector(".inbox-delete").addEventListener("click", async () => {
       if (!confirm("Delete " + (isMessage ? "this message" : "order #" + (row.serial ?? "")) + "? This cannot be undone.")) return;
-      try { await deleteDoc(doc(db, row.type, row.id)); loadInbox(); }
-      catch (err) { console.error("Inbox delete failed:", err); inboxStatus.textContent = "Could not delete this item. Check Firestore permissions."; }
+      try {
+        await deleteDoc(doc(db, row.type, row.id));
+        loadInbox();
+      } catch (err) {
+        console.error("Inbox delete failed:", err);
+        inboxStatus.textContent = "Could not delete this item. Check Firestore permissions.";
+      }
     });
     inboxList.appendChild(item);
   });
