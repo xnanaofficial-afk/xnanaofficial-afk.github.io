@@ -1223,3 +1223,11 @@ html.maintenance-active #maintenanceScreen{display:grid}
     animation:none!important;filter:none!important;transition:none!important
   }
 }
+
+
+/* Maintenance panel is opened only from the Admin three-dot menu. */
+.maintenance-admin-panel[hidden], [hidden].maintenance-admin-panel { display:none !important; }
+.maintenance-date-controls { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.maintenance-date-part select { width:100%; min-width:0; min-height:46px; box-sizing:border-box; padding:10px 9px; border:1px solid #34516a; border-radius:8px; background:#07111e; color:#eaf6ff; font:13px 'DM Mono',monospace; color-scheme:dark; cursor:pointer; }
+.maintenance-date-part select:focus-visible { outline:2px solid #55e5e2; outline-offset:3px; }
+@media(max-width:620px) { .maintenance-date-controls { grid-template-columns:repeat(2,minmax(0,1fr)); } }
