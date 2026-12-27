@@ -44,9 +44,9 @@ uploading from a phone browser (which flattens folders) still works correctly.
 - Certificates gallery with real photos you upload from the admin dashboard (falls back to a placeholder until you add the first one)
 - Contact form (Firestore)
 - Firebase Authentication-based admin sign-in, with a progressive lockout after repeated failed login attempts
-- Admin dashboard: publish certificates (with photo upload), work videos (by link), projects, blog articles and daily updates — and delete any of them later
+- Admin dashboard: publish certificates (with photo upload), work videos (MP4 upload or link), projects, blog articles and daily updates — and delete any of them later
 - Admin custom-claim authorization
-- Firestore security rules (strict field allow-list, server timestamp and status checks); secure image uploads through the Cloudflare Worker to ImageKit (JPG/PNG/WebP, 5 MB maximum). Firebase Storage is not used.
+- Firestore security rules (strict field allow-list, server timestamp and status checks); secure image and MP4 video uploads through the Cloudflare Worker to ImageKit (images up to 5 MB; MP4 videos up to 50 MB). Firebase Storage is not used.
 - Basic submission cooldown on the contact and request forms, on top of the honeypot field
 - SEO metadata, Open Graph preview, favicon and 404 page
 - security.txt, robots.txt and sitemap.xml for search engines and security researchers
@@ -182,7 +182,7 @@ Before collecting real visitor data at scale, also consider:
 
 ## Image upload Worker security and deployment
 
-The Admin image uploader uses the Cloudflare Worker source at `cloudflare/imagekit-upload-worker.js`.
+The Admin media uploader uses the Cloudflare Worker source at `cloudflare/imagekit-upload-worker.js`.
 
 The Worker expects these Cloudflare Worker variables/secrets:
 - `IMAGEKIT_PRIVATE_KEY` — Secret containing the ImageKit private API key.
@@ -191,7 +191,7 @@ The Worker expects these Cloudflare Worker variables/secrets:
 
 To apply future Worker source updates, open Cloudflare Dashboard → Workers & Pages → `xnana-imagekit-upload` → Edit code. Replace the Worker code with the current repository file above and Deploy. Do not paste the ImageKit private key into the code editor or GitHub; keep it in the Worker Secret named `IMAGEKIT_PRIVATE_KEY`.
 
-The Worker verifies the signed Firebase Admin ID token, checks the allowed website origin, accepts only JPG/PNG/WebP up to 5 MB, and validates file signatures before sending the image to ImageKit. A source change in GitHub does not automatically deploy to the Cloudflare Worker unless a deployment pipeline has separately been configured.
+The Worker verifies the signed Firebase Admin ID token, checks the allowed website origin, accepts JPG/PNG/WebP images up to 5 MB and MP4 videos up to 50 MB, and validates file signatures before sending media to ImageKit. Video files are stored in `/xnana/videos`; images are stored in `/xnana/certificates`. A source change in GitHub does not automatically deploy to the Cloudflare Worker unless a deployment pipeline has separately been configured.
 
 ## 6. Current contact details
 - Email: xnanaofficial@gmail.com
