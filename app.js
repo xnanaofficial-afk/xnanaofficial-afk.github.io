@@ -47,7 +47,13 @@ $("#year").textContent = new Date().getFullYear();
 
 // Mobile menu
 const nav = $("#mainNav"), menuBtn = $("#menuToggle");
-menuBtn.addEventListener("click", () => menuBtn.setAttribute("aria-expanded", nav.classList.toggle("open")));
+menuBtn.addEventListener("click", () => {
+  const isOpen = nav.classList.toggle("open");
+  menuBtn.setAttribute("aria-expanded", String(isOpen));
+  menuBtn.setAttribute("aria-label", language === "bn"
+    ? (isOpen ? "মেনু বন্ধ করুন" : "মেনু খুলুন")
+    : (isOpen ? "Close navigation" : "Open navigation"));
+});
 nav.querySelectorAll("a").forEach(a => a.addEventListener("click", () => { nav.classList.remove("open"); menuBtn.setAttribute("aria-expanded", "false"); }));
 
 // Theme (saved across visits)
@@ -89,16 +95,59 @@ const applyLanguage = () => {
   $("#langToggle").textContent = language === "en" ? "বাংলা" : "English";
   document.querySelectorAll("[data-en][data-bn]").forEach(el => { el.textContent = el.dataset[language]; });
   document.querySelectorAll("[data-en-placeholder][data-bn-placeholder]").forEach(el => { el.placeholder = el.dataset[language + "Placeholder"]; });
+  document.querySelectorAll("[data-en-aria-label][data-bn-aria-label]").forEach(el => { el.setAttribute("aria-label", el.dataset[language + "AriaLabel"]); });
+  document.querySelectorAll("[data-en-title][data-bn-title]").forEach(el => { el.title = el.dataset[language + "Title"]; });
+  document.title = language === "bn"
+    ? "MD Arman Islam Shanto | সাইবার নিরাপত্তা অনুরাগী"
+    : "MD Arman Islam Shanto | Cyber Security Enthusiast";
+  const description = language === "bn"
+    ? "MD Arman Islam Shanto-এর ব্যক্তিগত পোর্টফোলিও — সাইবার নিরাপত্তা, গবেষণা ও প্রযুক্তি নিয়ে শেখা এবং কাজের পরিচিতি।"
+    : "The personal portfolio of MD Arman Islam Shanto — Cyber Security Enthusiast exploring security, research and technology.";
+  document.querySelector('meta[name="description"]')?.setAttribute("content", description);
+  document.querySelector('meta[property="og:title"]')?.setAttribute("content", document.title);
+  document.querySelector('meta[property="og:description"]')?.setAttribute("content", language === "bn"
+    ? "হুমকি বোঝা। জ্ঞান তৈরি। ডিজিটাল নিরাপত্তার প্রসার।"
+    : "Understanding threats. Building knowledge. Promoting digital security.");
+  menuBtn.setAttribute("aria-label", language === "bn"
+    ? (nav.classList.contains("open") ? "মেনু বন্ধ করুন" : "মেনু খুলুন")
+    : (nav.classList.contains("open") ? "Close navigation" : "Open navigation"));
+  themeBtn.setAttribute("aria-label", language === "bn" ? "থিম পরিবর্তন করুন" : "Switch theme");
+  $("#langToggle").setAttribute("aria-label", language === "bn" ? "ইংরেজিতে পরিবর্তন করুন" : "Switch to Bangla");
   setStatus(lastStatus);
   setReqStatus(lastReqStatus, lastReqNumber);
+  document.dispatchEvent(new Event("site-language-change"));
 };
 applyLanguage();
 $("#langToggle").addEventListener("click", () => { language = language === "en" ? "bn" : "en"; store.set("lang", language); applyLanguage(); });
 
 // Typing effect
-const lines = ["whoami", "learning security", "building responsibly", "root@Xnana"];
+const lines = {
+  en: ["whoami", "learning security", "building responsibly", "root@Xnana"],
+  bn: ["whoami", "সিকিউরিটি শিখছি", "দায়িত্বশীলভাবে তৈরি করছি", "root@Xnana"]
+};
 let line = 0;
-setInterval(() => { const target = $("#typedText"); if (target) target.textContent = lines[++line % lines.length]; }, 2600);
+setInterval(() => {
+  const target = $("#typedText");
+  if (target) target.textContent = lines[language][++line % lines[language].length];
+}, 2600);
+document.addEventListener("site-language-change", () => {
+  const target = $("#typedText");
+  if (target) target.textContent = lines[language][line % lines[language].length];
+});
+const localizedDigits = value => language === "bn"
+  ? String(value).replace(/[0-9]/g, digit => "০১২৩৪৫৬৭৮৯"[Number(digit)])
+  : String(value);
+const localizedDate = value => {
+  if (!value) return "";
+  const date = value.toDate ? value.toDate() : new Date(value);
+  return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString(language === "bn" ? "bn-BD" : "en-US");
+};
+document.addEventListener("site-language-change", () => {
+  document.querySelectorAll("[data-localized-date]").forEach(node => {
+    const timestamp = Number(node.dataset.localizedDate);
+    if (Number.isFinite(timestamp)) node.textContent = localizedDate(new Date(timestamp));
+  });
+});
 
 // Contact form
 $("#contactForm").addEventListener("submit", async (event) => {
@@ -215,16 +264,16 @@ if (requestForm) {
 
   // Reaction controls are shared by Daily Updates and Blog posts.
   const reactionTypes = [
-    { key: "like", icon: "👍", label: "Like" },
-    { key: "love", icon: "❤️", label: "Love" },
-    { key: "wow", icon: "😮", label: "Wow" },
-    { key: "sad", icon: "😢", label: "Sad" },
-    { key: "angry", icon: "😡", label: "Angry" }
+    { key: "like", icon: "👍", label: { en: "Like", bn: "পছন্দ" } },
+    { key: "love", icon: "❤️", label: { en: "Love", bn: "ভালোবাসা" } },
+    { key: "wow", icon: "😮", label: { en: "Wow", bn: "অবাক" } },
+    { key: "sad", icon: "😢", label: { en: "Sad", bn: "দুঃখ" } },
+    { key: "angry", icon: "😡", label: { en: "Angry", bn: "রাগ" } }
   ];
   const attachReactions = async (container, postId) => {
     const bar = document.createElement("div");
     bar.className = "reaction-bar";
-    bar.setAttribute("aria-label", "Post reactions");
+    bar.setAttribute("aria-label", language === "bn" ? "পোস্টে প্রতিক্রিয়া" : "Post reactions");
     const counts = Object.fromEntries(reactionTypes.map(r => [r.key, 0]));
     let mine = null;
     await anonymousAuthReady;
@@ -238,7 +287,7 @@ if (requestForm) {
       });
     } catch (error) {
       console.error("Could not load reactions:", error);
-      bar.innerHTML = '<span class="reaction-note">Reactions unavailable</span>';
+      bar.textContent = language === "bn" ? "প্রতিক্রিয়া লোড করা যায়নি" : "Reactions unavailable";
       container.appendChild(bar);
       return;
     }
@@ -249,7 +298,7 @@ if (requestForm) {
         button.type = "button";
         button.className = "reaction-btn" + (mine === r.key ? " is-active" : "");
         button.setAttribute("aria-pressed", String(mine === r.key));
-        button.setAttribute("aria-label", `${r.label}: ${counts[r.key]}`);
+        button.setAttribute("aria-label", `${r.label[language]}: ${localizedDigits(counts[r.key])}`);
         button.innerHTML = `<span>${r.icon}</span><span>${counts[r.key]}</span>`;
         button.addEventListener("click", async () => {
           if (button.disabled) return;
@@ -268,7 +317,7 @@ if (requestForm) {
           } catch (error) {
             console.error("Reaction failed:", error);
             bar.dataset.error = "true";
-            button.title = "Could not save reaction. Please try again.";
+            button.title = language === "bn" ? "প্রতিক্রিয়া সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।" : "Could not save reaction. Please try again.";
           } finally {
             button.disabled = false;
           }
@@ -277,6 +326,7 @@ if (requestForm) {
       });
     };
     paint();
+    document.addEventListener("site-language-change", paint);
     container.appendChild(bar);
   };
 
@@ -288,10 +338,11 @@ if (requestForm) {
       const updateDocs = snap.docs.sort((a, b) => (b.data().createdAt?.toMillis?.() || 0) - (a.data().createdAt?.toMillis?.() || 0)).slice(0, 10);
       for (const d of updateDocs) {
         const u = d.data();
-        const when = u.createdAt && u.createdAt.toDate ? u.createdAt.toDate().toLocaleDateString() : "";
+        const updateDate = u.createdAt && u.createdAt.toDate ? u.createdAt.toDate() : null;
+        const when = localizedDate(updateDate);
         const item = document.createElement("article");
         item.className = "update-item";
-        item.innerHTML = `${when ? `<time>${esc(when)}</time>` : ""}${u.imageUrl ? `<img class="feed-image" src="${esc(u.imageUrl)}" alt="${esc(u.title || "News image")}" loading="lazy">` : ""}<h3>${esc(u.title || "")}</h3>${u.description ? `<p>${esc(u.description)}</p>` : ""}`;
+        item.innerHTML = `${when ? `<time data-localized-date="${updateDate.getTime()}">${esc(when)}</time>` : ""}${u.imageUrl ? `<img class="feed-image" src="${esc(u.imageUrl)}" alt="${esc((language === "bn" ? "সংবাদের ছবি" : "News image") + (u.title ? ": " + u.title : ""))}" loading="lazy">` : ""}<h3>${esc(u.title || "")}</h3>${u.description ? `<p>${esc(u.description)}</p>` : ""}`;
         list.appendChild(item);
         await attachReactions(item, d.id);
       }
@@ -308,7 +359,8 @@ if (requestForm) {
         const post = d.data();
         const card = document.createElement("article");
         card.className = "blog-post-card";
-        card.innerHTML = `<time>${post.createdAt?.toDate ? esc(post.createdAt.toDate().toLocaleDateString()) : ""}</time>${post.imageUrl ? `<img class="feed-image" src="${esc(post.imageUrl)}" alt="${esc(post.title || "Blog image")}" loading="lazy">` : ""}<h3>${esc(post.title || "")}</h3>${post.description ? `<p>${esc(post.description)}</p>` : ""}`;
+        const postDate = post.createdAt?.toDate ? post.createdAt.toDate() : null;
+        card.innerHTML = `<time${postDate ? ` data-localized-date="${postDate.getTime()}"` : ""}>${postDate ? esc(localizedDate(postDate)) : ""}</time>${post.imageUrl ? `<img class="feed-image" src="${esc(post.imageUrl)}" alt="${esc((language === "bn" ? "ব্লগের ছবি" : "Blog image") + (post.title ? ": " + post.title : ""))}" loading="lazy">` : ""}<h3>${esc(post.title || "")}</h3>${post.description ? `<p>${esc(post.description)}</p>` : ""}`;
         grid.appendChild(card);
         await attachReactions(card, d.id);
       }
@@ -326,7 +378,7 @@ if (requestForm) {
         n += 1;
         const a = document.createElement("a");
         a.className = "work-card"; a.href = v.url; a.target = "_blank"; a.rel = "noopener noreferrer";
-        a.innerHTML = `<span class="work-num">${String(n).padStart(2, "0")}</span><h3>${esc(v.title || "Watch")}</h3><span class="work-open">Open video ↗</span>`;
+        a.innerHTML = `<span class="work-num">${localizedDigits(String(n).padStart(2, "0"))}</span><h3>${esc(v.title || (language === "bn" ? "দেখুন" : "Watch"))}</h3><span class="work-open">${language === "bn" ? "ভিডিও খুলুন ↗" : "Open video ↗"}</span>`;
         grid.appendChild(a);
       });
     }
@@ -406,7 +458,7 @@ if (requestForm) {
     galleryLightbox._opener = trigger;
     galleryLightboxImage.src = image.currentSrc || image.src;
     galleryLightboxImage.alt = image.alt;
-    galleryLightboxTitle.textContent = image.alt || "Gallery photo";
+    galleryLightboxTitle.textContent = image.alt || (language === "bn" ? "গ্যালারির ছবি" : "Gallery photo");
     closeGalleryLightbox.setAttribute("aria-label", galleryMessages().closePhotoPreview);
     galleryLightbox.showModal();
     closeGalleryLightbox.focus();
@@ -432,7 +484,7 @@ if (requestForm) {
     });
     const bn = document.documentElement.lang === "bn";
     imageCount.textContent = bn
-      ? filtered.length + " / " + allGalleryImages.length + "টি ছবি"
+      ? localizedDigits(filtered.length) + " / " + localizedDigits(allGalleryImages.length) + "টি ছবি"
       : filtered.length + " / " + allGalleryImages.length + (allGalleryImages.length === 1 ? " image" : " images");
     imageList.innerHTML = "";
     const messages = galleryMessages();
@@ -449,7 +501,10 @@ if (requestForm) {
     filtered.forEach((row, index) => {
       const item = document.createElement("article");
       item.className = "public-gallery-item";
-      const label = ({certificates:"Certificate",updates:"Daily News",posts:"Blog",projects:"Project"})[row.type] || "Photo";
+      const labelMap = language === "bn"
+        ? {certificates:"সার্টিফিকেট",updates:"দৈনিক সংবাদ",posts:"ব্লগ",projects:"প্রজেক্ট"}
+        : {certificates:"Certificate",updates:"Daily News",posts:"Blog",projects:"Project"};
+      const label = labelMap[row.type] || (language === "bn" ? "ছবি" : "Photo");
       item.innerHTML =
         '<div class="public-gallery-image-wrap">' +
           '<button class="public-gallery-zoom" type="button" aria-haspopup="dialog" aria-controls="publicGalleryLightbox" aria-label="' + esc(galleryMessages().viewPhoto + (row.data.title || "Uploaded photo")) + '">' +
@@ -460,11 +515,11 @@ if (requestForm) {
         '<div class="public-gallery-copy">' +
           '<div class="public-gallery-photo-meta">' +
             '<span class="public-gallery-photo-type">' + label + '</span>' +
-            '<span class="public-gallery-photo-number">PHOTO ' + String(index + 1).padStart(2, "0") + '</span>' +
+            '<span class="public-gallery-photo-number">' + (language === "bn" ? "ছবি " : "PHOTO ") + localizedDigits(String(index + 1).padStart(2, "0")) + '</span>' +
           '</div>' +
           '<h3>' + esc(row.data.title || "Untitled photo") + '</h3>' +
           (row.data.description ? '<p>' + esc(row.data.description) + '</p>' : "") +
-          '<span class="public-gallery-open-label">SELECT TO VIEW FULL PHOTO ↗</span>' +
+          '<span class="public-gallery-open-label">' + (language === "bn" ? "বড় করে দেখতে নির্বাচন করুন ↗" : "SELECT TO VIEW FULL PHOTO ↗") + '</span>' +
         '</div>';
       const photoButton = item.querySelector(".public-gallery-zoom");
       const photo = photoButton?.querySelector("img");
@@ -634,7 +689,7 @@ if (requestForm) {
     });
     const bn = document.documentElement.lang === "bn";
     videoCount.textContent = bn
-      ? filtered.length + " / " + allGalleryVideos.length + "টি ভিডিও"
+      ? localizedDigits(filtered.length) + " / " + localizedDigits(allGalleryVideos.length) + "টি ভিডিও"
       : filtered.length + " / " + allGalleryVideos.length + (allGalleryVideos.length === 1 ? " video" : " videos");
     videoList.innerHTML = "";
     const messages = galleryMessages();
@@ -658,14 +713,14 @@ if (requestForm) {
       link.href = row.data.url;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
-      link.textContent = "Watch Video ↗";
+      link.textContent = language === "bn" ? "ভিডিও দেখুন ↗" : "Watch Video ↗";
       const title = row.data.title || "Untitled video";
       const embedUrl = getVideoEmbedUrl(row.data.url);
       if (embedUrl) {
         const preview = document.createElement("button");
         preview.className = "btn ghost";
         preview.type = "button";
-        preview.textContent = "▶ Preview";
+        preview.textContent = language === "bn" ? "▶ প্রিভিউ" : "▶ Preview";
         preview.setAttribute("aria-label", galleryMessages().previewVideo + title);
         preview.setAttribute("aria-haspopup", "dialog");
         preview.setAttribute("aria-controls", "publicVideoPreviewDialog");
@@ -675,8 +730,10 @@ if (requestForm) {
       actions.appendChild(link);
       const copy = document.createElement("div");
       copy.className = "public-gallery-copy";
-      const sourceLabel = ({youtube:"YouTube",vimeo:"Vimeo",drive:"Google Drive",other:"Other source"})[getVideoSource(row.data.url)];
-      copy.innerHTML = `<div class="public-video-card-meta"><span class="manage-type">VIDEO · ${String(index + 1).padStart(2, "0")}</span><span class="public-video-source-tag">${sourceLabel}</span></div><h3>${esc(title)}</h3>${row.data.description ? `<p>${esc(row.data.description)}</p>` : ""}`;
+      const sourceLabel = (language === "bn"
+        ? {youtube:"YouTube",vimeo:"Vimeo",drive:"Google Drive",other:"অন্যান্য উৎস"}
+        : {youtube:"YouTube",vimeo:"Vimeo",drive:"Google Drive",other:"Other source"})[getVideoSource(row.data.url)];
+      copy.innerHTML = `<div class="public-video-card-meta"><span class="manage-type">${language === "bn" ? "ভিডিও" : "VIDEO"} · ${localizedDigits(String(index + 1).padStart(2, "0"))}</span><span class="public-video-source-tag">${sourceLabel}</span></div><h3>${esc(title)}</h3>${row.data.description ? `<p>${esc(row.data.description)}</p>` : ""}`;
       item.append(copy, actions);
       videoList.appendChild(item);
     });
