@@ -910,3 +910,15 @@
 .public-video-native[hidden],.public-video-frame[hidden]{display:none}
 .public-video-frame[hidden]{display:none}
 @media(max-width:680px){.public-gallery-video{grid-template-columns:1fr}.public-video-thumbnail{min-height:190px;aspect-ratio:16/9}.public-video-card-content{padding:15px}.public-gallery-video-actions{justify-content:flex-start}}
+
+
+/* Video gallery final polish: consistent cinematic thumbnail frames */
+.public-video-thumbnail{aspect-ratio:16/9;min-height:0}
+.public-video-thumbnail-fallback{z-index:0}
+.public-video-thumbnail img{z-index:1}
+.public-video-play{z-index:2}
+.public-video-thumbnail:focus-visible .public-video-play{outline:2px solid var(--green);outline-offset:4px}
+.public-video-card-content .public-gallery-copy p{line-height:1.7;overflow-wrap:anywhere}
+.public-video-source-tag{white-space:nowrap}
+@media(max-width:680px){.public-video-thumbnail{min-height:0;aspect-ratio:16/9}.public-gallery-video{gap:0}}
+@media(prefers-reduced-motion:reduce){.public-video-thumbnail img,.public-video-play{transition:none}}
