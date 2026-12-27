@@ -232,3 +232,10 @@
 .public-gallery-lightbox-image{display:block;width:100%;max-height:calc(94vh - 86px);object-fit:contain;background:var(--bg)}
 @media(max-width:600px){.public-gallery-lightbox{padding:9px}.public-gallery-lightbox-image{max-height:calc(94vh - 78px)}}
 @media(prefers-reduced-motion:reduce){.public-gallery-zoom-hint{transition:none}}
+
+
+/* Admin unread inbox notifications */
+.admin-notification-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:8px 12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:11px 'DM Mono',monospace;cursor:pointer;white-space:nowrap}
+.admin-notification-btn:hover{border-color:var(--green);color:var(--green)}
+.admin-notification-btn.has-alerts{border-color:var(--green);color:var(--green);box-shadow:0 0 12px #45f58a22}
+@media(max-width:680px){.admin-toolbar{flex-wrap:wrap}.admin-notification-btn{order:3;width:100%}}
