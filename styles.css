@@ -1007,3 +1007,24 @@ html.maintenance-active #maintenanceScreen{display:grid}
 .maintenance-help-button:hover{transform:translateY(-3px);background:#124638;box-shadow:0 0 28px #19d99a44}.maintenance-help-icon{font-size:19px;color:#38e5a5;text-shadow:0 0 12px #38e5a5}
 @media(max-width:520px){.maintenance-help{margin:-8px auto 0;padding:13px;gap:10px}.maintenance-help-copy strong{font-size:14px}.maintenance-help-copy>span:last-child{font-size:10px}.maintenance-help-button{min-height:40px;padding:0 11px;font-size:9px;gap:7px}}
 @media(prefers-reduced-motion:reduce){.maintenance-help-button{transition:none}}
+
+
+/* XNANA maintenance cinematic motion layer */
+.maintenance-screen:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.18;background:repeating-linear-gradient(180deg,transparent 0 3px,#8beeff0a 4px,transparent 5px 8px);animation:maintenance-scan 12s linear infinite}
+.maintenance-noise{background-image:linear-gradient(#5ce9ff0c 1px,transparent 1px),linear-gradient(90deg,#5ce9ff0c 1px,transparent 1px),repeating-linear-gradient(180deg,transparent 0 34px,#42e9d51c 35px,transparent 37px 74px);background-size:34px 34px,34px 34px,100% 150px;animation:maintenance-dataflow 16s linear infinite}
+.maintenance-topline{animation:maintenance-enter .8s both}.maintenance-copy{animation:maintenance-enter .95s .12s both}.maintenance-instrument{animation:maintenance-enter 1.15s .2s both}.maintenance-countdown-wrap{animation:maintenance-enter .9s .35s both}.maintenance-help{animation:maintenance-enter .9s .48s both}.maintenance-footer{animation:maintenance-enter .9s .58s both}
+.maintenance-copy h1{animation:maintenance-title-glow 5s ease-in-out infinite}
+.maintenance-reactor-inner img{animation:maintenance-logo-float 4.2s ease-in-out infinite}
+.maintenance-live-dot,.maintenance-footer i{animation:maintenance-live-pulse 1.8s ease-in-out infinite}
+.maintenance-countdown strong{transition:filter .25s ease,text-shadow .25s ease;animation:maintenance-digit-glow 3s ease-in-out infinite}
+.maintenance-countdown>div:nth-of-type(2) strong{animation-delay:.4s}.maintenance-countdown>div:nth-of-type(3) strong{animation-delay:.8s}.maintenance-countdown>div:nth-of-type(4) strong{animation-delay:1.2s}
+.maintenance-help-button{animation:maintenance-help-pulse 3.4s ease-in-out infinite}
+@keyframes maintenance-scan{from{transform:translateY(-8%)}to{transform:translateY(8%)}}
+@keyframes maintenance-dataflow{from{background-position:0 0,0 0,0 -150px}to{background-position:0 0,0 0,0 150px}}
+@keyframes maintenance-enter{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes maintenance-title-glow{50%{text-shadow:0 0 24px #54e7ff20}}
+@keyframes maintenance-logo-float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-7px) scale(1.035)}}
+@keyframes maintenance-live-pulse{50%{opacity:.42;box-shadow:0 0 5px #49e6cb}}
+@keyframes maintenance-digit-glow{50%{text-shadow:0 0 30px #5ce9ff65}}
+@keyframes maintenance-help-pulse{0%,100%{box-shadow:0 0 18px #19d99a14}50%{box-shadow:0 0 28px #19d99a3b}}
+@media(prefers-reduced-motion:reduce){.maintenance-screen:after,.maintenance-noise,.maintenance-topline,.maintenance-copy,.maintenance-instrument,.maintenance-countdown-wrap,.maintenance-help,.maintenance-footer,.maintenance-copy h1,.maintenance-reactor-inner img,.maintenance-live-dot,.maintenance-footer i,.maintenance-countdown strong,.maintenance-help-button{animation:none!important;transition:none!important}}
