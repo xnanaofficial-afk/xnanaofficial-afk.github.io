@@ -838,3 +838,13 @@
   .translation-quick-action { justify-content: stretch; }
   .translation-quick-action .btn { width: 100%; }
 }
+
+
+/* Admin content list — explain exactly which translation fields are missing */
+.translation-missing-detail {
+  display: block;
+  color: var(--muted, #aab7b0);
+  font-size: .82rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
