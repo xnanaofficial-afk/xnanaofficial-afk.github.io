@@ -342,3 +342,11 @@ This file records website work so the owner can review changes later. “Impleme
 - Kept the existing Firestore maintenance status, countdown data bindings, schedule, visitor refresh, and automatic reopening logic unchanged.
 - Added responsive stacked layout for tablets and phones, plus reduced-motion handling.
 - Status: Source committed; visual appearance and animation still require owner live-browser confirmation.
+
+
+## Maintenance Page — heading and vertical-overlap correction
+- Corrected the escaped apostrophe in the English “WE’RE” headline so no backslash is displayed.
+- Replaced the constrained desktop middle grid row with intrinsic content rows; the maintenance copy, expected-return date, gear visual, and countdown now receive separate vertical space instead of overflowing into each other.
+- Added compact desktop and short-viewport spacing so the hero fits better on common laptop screens.
+- Enabled vertical scrolling inside the maintenance overlay only when the available viewport is too short; no maintenance logic or countdown element IDs were changed.
+- Status: Source committed and static structure checks pending owner visual confirmation.
