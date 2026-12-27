@@ -6,6 +6,15 @@ This file records website work so the owner can review changes later. “Impleme
 
 ## Latest work
 
+### Website — circular real-logo loading animation refinement
+- Replaced the plain X text with the repository's actual `logo-mark.png` image, centered and contained inside a circular neon frame without cropping.
+- Rebuilt the loader around concentric circular orbits, orbiting light points, a soft center pulse, and a smoother loading beam.
+- Used fluid sizing, square aspect-ratio constraints, and a short-screen layout so the composition stays centered and proportionate across phones, tablets, and desktops.
+- Moved loader dismissal into a small inline controller that runs independently of the main JavaScript module; it fades away after page load and retains a 12-second safety fallback.
+- Preserved Bangla/English loading copy and added reduced-motion behavior.
+- Status: Implemented and source-verified; visual review on the owner's devices remains pending.
+
+
 ### Public Website — complete English/Bangla language switching
 - Added Bangla and English text pairs for remaining hard-coded hero, skills, project cards, marquee labels, gallery counters, and accessibility labels.
 - Updated the browser tab title and search/social description when the visitor switches language.
