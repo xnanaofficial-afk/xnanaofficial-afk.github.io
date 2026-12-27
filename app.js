@@ -920,8 +920,26 @@ const videoSearch = $("#publicVideoSearch");
   const $id = id => document.getElementById(id);
   let current = 0;
   let playing = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let voiceOn = false;
   let timer = null;
-  const paint = () => {
+  const voiceButton = $id("orderTutorialVoice");
+  const speechAvailable = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+  const stopVoice = () => { if (speechAvailable) window.speechSynthesis.cancel(); };
+  const speakStep = () => {
+    if (!voiceOn || !speechAvailable) return;
+    stopVoice();
+    const data = bn() ? steps[current].bn : steps[current].en;
+    const utterance = new SpeechSynthesisUtterance(data[0] + ". " + data[1]);
+    utterance.lang = bn() ? "bn-BD" : "en-US";
+    utterance.rate = bn() ? 0.88 : 0.94;
+    utterance.pitch = 1;
+    const voices = window.speechSynthesis.getVoices();
+    const prefix = bn() ? "bn" : "en";
+    const match = voices.find(v => v.lang.toLowerCase() === utterance.lang.toLowerCase()) || voices.find(v => v.lang.toLowerCase().startsWith(prefix));
+    if (match) utterance.voice = match;
+    window.speechSynthesis.speak(utterance);
+  };
+  const paint = (announce = true) => {
     const step = steps[current];
     const data = bn() ? step.bn : step.en;
     $id("orderTutorialIcon").textContent = step.icon;
@@ -942,6 +960,13 @@ const videoSearch = $("#publicVideoSearch");
     $id("orderTutorialNext").textContent = current === 3 ? (bn() ? "আবার দেখুন ↻" : "Replay ↻") : (bn() ? "পরের ধাপ →" : "Next →");
     $id("orderTutorialPlay").textContent = playing ? (bn() ? "Ⅱ থামান" : "Ⅱ Pause") : (bn() ? "▶ চালান" : "▶ Play");
     $id("orderTutorialPlay").setAttribute("aria-pressed", String(playing));
+    if (voiceButton) {
+      voiceButton.textContent = voiceOn ? (bn() ? "🔇 ভয়েস বন্ধ করুন" : "🔇 Turn voice off") : (bn() ? "🔊 ভয়েস চালু করুন" : "🔊 Enable voice");
+      voiceButton.setAttribute("aria-pressed", String(voiceOn));
+      voiceButton.disabled = !speechAvailable;
+      voiceButton.title = speechAvailable ? "" : (bn() ? "এই ব্রাউজারে ভয়েস সুবিধা নেই" : "Speech is not available in this browser");
+    }
+    if (announce) speakStep();
   };
   const stop = () => { if (timer) clearInterval(timer); timer = null; };
   const start = () => {
@@ -953,14 +978,16 @@ const videoSearch = $("#publicVideoSearch");
   $id("orderTutorialPrev").addEventListener("click", () => go(current - 1));
   $id("orderTutorialNext").addEventListener("click", () => go(current + 1));
   $id("orderTutorialPlay").addEventListener("click", () => { playing = !playing; paint(); start(); });
+  voiceButton?.addEventListener("click", () => { if (!speechAvailable) return; voiceOn = !voiceOn; if (voiceOn) paint(); else { stopVoice(); paint(false); } });
   root.querySelectorAll("[data-step]").forEach(button => button.addEventListener("click", () => go(Number(button.dataset.step))));
-  $("#langToggle")?.addEventListener("click", paint);
+  $("#langToggle")?.addEventListener("click", () => paint());
   root.addEventListener("mouseenter", stop);
   root.addEventListener("mouseleave", start);
   root.addEventListener("focusin", stop);
   root.addEventListener("focusout", event => { if (!root.contains(event.relatedTarget)) start(); });
-  paint();
+  paint(false);
   start();
+  if (speechAvailable) window.speechSynthesis.onvoiceschanged = () => { if (voiceOn) speakStep(); };
 })();
 
 // Scroll-reveal animation for every reading block (content stays visible if JS or IntersectionObserver is unavailable)
