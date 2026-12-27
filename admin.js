@@ -243,14 +243,50 @@ $("#menuSignOutBtn").addEventListener("click", () => {
 
 const maintenanceStatus = $("#maintenanceAdminStatus");
 const maintenanceDetail = $("#maintenanceAdminDetail");
-const maintenanceDateInput = $("#maintenanceEndAt");
+const maintenanceDateInput = $("#maintenanceEndDate");
+const maintenanceHourInput = $("#maintenanceEndHour");
+const maintenanceMinuteInput = $("#maintenanceEndMinute");
+const maintenancePeriodInput = $("#maintenanceEndPeriod");
 const maintenanceMessage = $("#maintenanceAdminMessage");
 const maintenanceEnableButton = $("#maintenanceEnableBtn");
 const maintenanceDisableButton = $("#maintenanceDisableBtn");
 
-const toLocalDateTimeInput = date => {
-  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
-  return local.toISOString().slice(0, 16);
+for (let hour = 1; hour <= 12; hour++) {
+  const option = document.createElement("option");
+  option.value = String(hour);
+  option.textContent = String(hour).padStart(2, "0");
+  maintenanceHourInput.append(option);
+}
+for (let minute = 0; minute < 60; minute++) {
+  const option = document.createElement("option");
+  option.value = String(minute).padStart(2, "0");
+  option.textContent = String(minute).padStart(2, "0");
+  maintenanceMinuteInput.append(option);
+}
+const bangladeshDateParts = date => Object.fromEntries(
+  new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Dhaka", year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+  }).formatToParts(date).filter(part => part.type !== "literal").map(part => [part.type, part.value])
+);
+const populateMaintenancePicker = date => {
+  const parts = bangladeshDateParts(date);
+  const hour24 = Number(parts.hour);
+  maintenanceDateInput.value = parts.year + "-" + parts.month + "-" + parts.day;
+  maintenanceHourInput.value = String(hour24 % 12 || 12);
+  maintenanceMinuteInput.value = parts.minute;
+  maintenancePeriodInput.value = hour24 >= 12 ? "PM" : "AM";
+};
+const readMaintenancePicker = () => {
+  const dateValue = maintenanceDateInput.value;
+  const hourValue = Number(maintenanceHourInput.value);
+  const minuteValue = Number(maintenanceMinuteInput.value);
+  if (!dateValue || !hourValue || !Number.isInteger(minuteValue)) return null;
+  const [year, month, day] = dateValue.split("-").map(Number);
+  const hour24 = (hourValue % 12) + (maintenancePeriodInput.value === "PM" ? 12 : 0);
+  // Bangladesh time is UTC+06:00; convert explicitly instead of relying on the device timezone.
+  const date = new Date(Date.UTC(year, month - 1, day, hour24 - 6, minuteValue));
+  return Number.isFinite(date.getTime()) ? date : null;
 };
 const renderMaintenanceStatus = settings => {
   const endAt = settings?.endAt?.toDate?.();
@@ -258,9 +294,9 @@ const renderMaintenanceStatus = settings => {
   maintenanceStatus.textContent = active ? "● MAINTENANCE SCHEDULED" : "○ WEBSITE ONLINE";
   maintenanceStatus.classList.toggle("is-active", active);
   maintenanceDetail.textContent = active
-    ? "Automatic reopening: " + endAt.toLocaleString()
+    ? "Automatic reopening: " + new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Dhaka" }).format(endAt) + " (Bangladesh time)"
     : settings?.enabled === true ? "Previous schedule has expired." : "Visitors can access the website.";
-  if (active) maintenanceDateInput.value = toLocalDateTimeInput(endAt);
+  if (active) populateMaintenancePicker(endAt);
   return active;
 };
 const loadMaintenanceSettings = async () => {
