@@ -304,8 +304,17 @@ const readMaintenancePicker = () => {
   const minute=Number(maintenanceMinuteInput.value);
   if(![year,month,day,hour,minute].every(Number.isFinite)||!year||!month||!day||!hour) return null;
   const hour24=(hour%12)+(maintenancePeriodInput.value==="PM"?12:0);
+  const daysInMonth=new Date(Date.UTC(year,month,0)).getUTCDate();
+  if(day<1||day>daysInMonth) return null;
+  // Bangladesh time is UTC+6. Early-morning local hours map to the previous UTC date,
+  // which is valid; verify the round-trip in Asia/Dhaka rather than comparing UTC dates.
   const date=new Date(Date.UTC(year,month-1,day,hour24-6,minute));
-  return date.getUTCFullYear()===year&&date.getUTCMonth()===month-1&&date.getUTCDate()===day ? date : null;
+  const verified=bangladeshDateParts(date);
+  return Number(verified.year)===year &&
+    Number(verified.month)===month &&
+    Number(verified.day)===day &&
+    Number(verified.hour)===hour24 &&
+    Number(verified.minute)===minute ? date : null;
 };
 const renderMaintenanceStatus = settings => {
   const endAt = settings?.endAt?.toDate?.();
