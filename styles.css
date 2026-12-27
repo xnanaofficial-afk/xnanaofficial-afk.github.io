@@ -1576,3 +1576,18 @@ html.maintenance-active #maintenanceScreen{display:grid}
   outline:2px solid var(--green);
   outline-offset:3px;
 }
+
+/* Main service-order video guide */
+.order-guide-player{margin:26px 0 30px;padding:clamp(16px,3vw,26px);border:1px solid rgba(82,255,133,.32);border-radius:18px;background:linear-gradient(145deg,rgba(9,28,17,.96),rgba(3,12,8,.98));box-shadow:0 18px 55px rgba(0,0,0,.24),inset 0 0 28px rgba(67,255,125,.035)}
+.order-guide-heading{margin-bottom:18px}
+.order-guide-heading h3{margin:8px 0;font-size:clamp(1.2rem,3vw,1.8rem);line-height:1.25}
+.order-guide-heading p{margin:0;color:var(--muted,#a7b5aa)}
+.order-guide-media{overflow:hidden;border:1px solid rgba(82,255,133,.22);border-radius:13px;background:#000;min-height:110px;display:grid;place-items:center}
+.order-guide-media>.muted{padding:18px;text-align:center}
+.order-guide-video{display:block;width:100%;max-height:min(70vh,680px);aspect-ratio:16/9;background:#000;object-fit:contain}
+.order-guide-video-title{width:100%;padding:14px 16px;margin:0;color:var(--text,#effff2);font-size:clamp(1rem,2.4vw,1.3rem);line-height:1.45}
+.title-format-controls{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--border,rgba(255,255,255,.12));border-radius:10px}
+.title-format-controls label{display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+.title-format-controls input{accent-color:#55ef83}
+@media(max-width:600px){.order-guide-player{padding:13px;margin:18px 0 24px;border-radius:13px}.order-guide-video{max-height:55vh}}
+
