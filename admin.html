@@ -68,7 +68,7 @@
       </label>
       <label>Title (English)<input name="title" maxlength="120" autocomplete="off"></label><label>Title (Bangla)<input name="titleBn" maxlength="120" autocomplete="off" lang="bn" placeholder="বাংলা শিরোনাম লিখুন"></label>
       <label id="descriptionField">Description (English)<textarea name="description" rows="3" maxlength="1200"></textarea></label><label id="descriptionBnField">Description (Bangla)<textarea name="descriptionBn" rows="3" maxlength="1200" lang="bn" placeholder="বাংলা বর্ণনা লিখুন"></textarea></label>
-      <label id="urlField" hidden>Video link (YouTube / Google Drive / any URL)<input name="url" type="url" placeholder="https://..."></label>
+      <label id="urlField" hidden>Video link (YouTube / Vimeo / Google Drive / direct MP4, WebM, MOV URL)<input name="url" type="url" placeholder="https://..."></label><label id="videoThumbnailField" hidden>Video thumbnail / banner URL (optional)<input name="thumbnailUrl" type="url" placeholder="https://..."></label>
       <label id="photoField" hidden>Image (JPG / PNG / WebP, max 5 MB; required for certificates)<input name="photo" type="file" accept="image/png,image/jpeg,image/webp"></label>
       <label for="publishState">Publishing status<select id="publishState" name="publishState"><option value="published">Published — visible on website</option><option value="draft">Draft — private</option></select></label>
       <div class="content-form-actions"><button id="previewContentBtn" class="btn ghost" type="button">Preview</button><button class="btn primary" type="submit">Save Content</button></div>
