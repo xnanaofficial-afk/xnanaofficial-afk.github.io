@@ -375,6 +375,71 @@ if (requestForm) {
     imageList.innerHTML = '<p class="muted">Photos could not be loaded. Please refresh later.</p>';
   }
 
+  const getVideoEmbedUrl = rawUrl => {
+    try {
+      const url = new URL(rawUrl);
+      if (url.protocol !== "https:") return "";
+      const host = url.hostname.toLowerCase().replace(/^www\\./, "");
+      if (host === "youtu.be") {
+        const id = url.pathname.split("/").filter(Boolean)[0] || "";
+        return /^[A-Za-z0-9_-]{11}$/.test(id) ? "https://www.youtube-nocookie.com/embed/" + id : "";
+      }
+      if (["youtube.com", "m.youtube.com", "youtube-nocookie.com"].includes(host)) {
+        const parts = url.pathname.split("/").filter(Boolean);
+        const id = url.searchParams.get("v") || (["embed", "shorts", "live"].includes(parts[0]) ? parts[1] : "");
+        return /^[A-Za-z0-9_-]{11}$/.test(id || "") ? "https://www.youtube-nocookie.com/embed/" + id : "";
+      }
+      if (host === "vimeo.com" || host === "player.vimeo.com") {
+        const id = url.pathname.split("/").filter(Boolean).find(part => /^\\d+$/.test(part));
+        return id ? "https://player.vimeo.com/video/" + id : "";
+      }
+      if (host === "drive.google.com") {
+        const match = url.pathname.match(/\\/file\\/d\\/([A-Za-z0-9_-]{10,})/);
+        const id = match?.[1] || url.searchParams.get("id");
+        return id && /^[A-Za-z0-9_-]{10,}$/.test(id) ? "https://drive.google.com/file/d/" + id + "/preview" : "";
+      }
+    } catch {}
+    return "";
+  };
+
+  let videoPreviewDialog = null;
+  const openVideoPreview = (embedUrl, title) => {
+    if (!videoPreviewDialog) {
+      videoPreviewDialog = document.createElement("dialog");
+      videoPreviewDialog.className = "public-video-dialog";
+      const head = document.createElement("div");
+      head.className = "public-video-dialog-head";
+      const heading = document.createElement("h3");
+      const close = document.createElement("button");
+      close.className = "public-video-dialog-close";
+      close.type = "button";
+      close.setAttribute("aria-label", "Close video preview");
+      close.textContent = "×";
+      const frame = document.createElement("iframe");
+      frame.className = "public-video-frame";
+      frame.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+      frame.allowFullscreen = true;
+      frame.referrerPolicy = "strict-origin-when-cross-origin";
+      head.append(heading, close);
+      videoPreviewDialog.append(head, frame);
+      document.body.appendChild(videoPreviewDialog);
+      close.addEventListener("click", () => videoPreviewDialog.close());
+      videoPreviewDialog.addEventListener("click", event => {
+        if (event.target === videoPreviewDialog) videoPreviewDialog.close();
+      });
+      videoPreviewDialog.addEventListener("close", () => {
+        frame.src = "about:blank";
+        heading.textContent = "";
+      });
+      videoPreviewDialog._heading = heading;
+      videoPreviewDialog._frame = frame;
+    }
+    videoPreviewDialog._heading.textContent = title;
+    videoPreviewDialog._frame.title = title;
+    videoPreviewDialog._frame.src = embedUrl;
+    videoPreviewDialog.showModal();
+  };
+
   try {
     const snap = await getDocs(query(collection(db, "videos"), where("published", "==", true)));
     const videos = snap.docs.map(d => ({ id: d.id, data: d.data() })).filter(row => typeof row.data.url === "string" && /^https:\/\//i.test(row.data.url)).sort(sortNewest);
@@ -386,16 +451,30 @@ if (requestForm) {
       videos.forEach((row, index) => {
         const item = document.createElement("article");
         item.className = "public-gallery-video";
+        const actions = document.createElement("div");
+        actions.className = "public-gallery-video-actions";
         const link = document.createElement("a");
         link.className = "btn primary";
         link.href = row.data.url;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
         link.textContent = "Watch Video ↗";
+        const title = row.data.title || "Untitled video";
+        const embedUrl = getVideoEmbedUrl(row.data.url);
+        if (embedUrl) {
+          const preview = document.createElement("button");
+          preview.className = "btn ghost";
+          preview.type = "button";
+          preview.textContent = "▶ Preview";
+          preview.setAttribute("aria-label", "Preview video: " + title);
+          preview.addEventListener("click", () => openVideoPreview(embedUrl, title));
+          actions.appendChild(preview);
+        }
+        actions.appendChild(link);
         const copy = document.createElement("div");
         copy.className = "public-gallery-copy";
-        copy.innerHTML = `<span class="manage-type">VIDEO · ${String(index + 1).padStart(2, "0")}</span><h3>${esc(row.data.title || "Untitled video")}</h3>${row.data.description ? `<p>${esc(row.data.description)}</p>` : ""}`;
-        item.append(copy, link);
+        copy.innerHTML = `<span class="manage-type">VIDEO · ${String(index + 1).padStart(2, "0")}</span><h3>${esc(title)}</h3>${row.data.description ? `<p>${esc(row.data.description)}</p>` : ""}`;
+        item.append(copy, actions);
         videoList.appendChild(item);
       });
     }
