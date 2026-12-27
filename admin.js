@@ -14,6 +14,9 @@ import {
 
 import {
   getFirestore,
+  getDoc,
+  setDoc,
+  Timestamp,
   collection,
   addDoc,
   updateDoc,
@@ -235,8 +238,87 @@ $("#menuSignOutBtn").addEventListener("click", () => {
 });
 
 // =====================================
+// WEBSITE MAINTENANCE CONTROL
+// =====================================
+
+const maintenanceStatus = $("#maintenanceAdminStatus");
+const maintenanceDetail = $("#maintenanceAdminDetail");
+const maintenanceDateInput = $("#maintenanceEndAt");
+const maintenanceMessage = $("#maintenanceAdminMessage");
+const maintenanceEnableButton = $("#maintenanceEnableBtn");
+const maintenanceDisableButton = $("#maintenanceDisableBtn");
+
+const toLocalDateTimeInput = date => {
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+  return local.toISOString().slice(0, 16);
+};
+const renderMaintenanceStatus = settings => {
+  const endAt = settings?.endAt?.toDate?.();
+  const active = settings?.enabled === true && endAt instanceof Date && endAt.getTime() > Date.now();
+  maintenanceStatus.textContent = active ? "● MAINTENANCE SCHEDULED" : "○ WEBSITE ONLINE";
+  maintenanceStatus.classList.toggle("is-active", active);
+  maintenanceDetail.textContent = active
+    ? "Automatic reopening: " + endAt.toLocaleString()
+    : settings?.enabled === true ? "Previous schedule has expired." : "Visitors can access the website.";
+  if (active) maintenanceDateInput.value = toLocalDateTimeInput(endAt);
+  return active;
+};
+const loadMaintenanceSettings = async () => {
+  try {
+    const snapshot = await getDoc(doc(db, "siteSettings", "maintenance"));
+    renderMaintenanceStatus(snapshot.exists() ? snapshot.data() : null);
+  } catch (error) {
+    console.error("Maintenance settings load failed:", error);
+    maintenanceStatus.textContent = "STATUS UNAVAILABLE";
+    maintenanceDetail.textContent = "Check Firestore rules and connection.";
+  }
+};
+maintenanceEnableButton.addEventListener("click", async () => {
+  const raw = maintenanceDateInput.value;
+  const endAt = raw ? new Date(raw) : null;
+  if (!endAt || !Number.isFinite(endAt.getTime()) || endAt.getTime() <= Date.now()) {
+    maintenanceMessage.textContent = "Choose a future date and time before activating maintenance.";
+    return;
+  }
+  maintenanceEnableButton.disabled = true;
+  maintenanceMessage.textContent = "Saving maintenance schedule…";
+  try {
+    await setDoc(doc(db, "siteSettings", "maintenance"), {
+      enabled: true,
+      endAt: Timestamp.fromDate(endAt),
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+    renderMaintenanceStatus({ enabled: true, endAt: Timestamp.fromDate(endAt) });
+    maintenanceMessage.textContent = "Maintenance is scheduled. Visitors will see the countdown and the site will reopen automatically.";
+  } catch (error) {
+    console.error("Could not activate maintenance:", error);
+    maintenanceMessage.textContent = "Could not save. Check Firestore rules and your admin permission.";
+  } finally {
+    maintenanceEnableButton.disabled = false;
+  }
+});
+maintenanceDisableButton.addEventListener("click", async () => {
+  maintenanceDisableButton.disabled = true;
+  maintenanceMessage.textContent = "Opening the public website…";
+  try {
+    await setDoc(doc(db, "siteSettings", "maintenance"), {
+      enabled: false,
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+    renderMaintenanceStatus({ enabled: false });
+    maintenanceMessage.textContent = "Maintenance is OFF. The public website is open.";
+  } catch (error) {
+    console.error("Could not disable maintenance:", error);
+    maintenanceMessage.textContent = "Could not update. Check Firestore rules and your admin permission.";
+  } finally {
+    maintenanceDisableButton.disabled = false;
+  }
+});
+
+// =====================================
 // AUTH STATE & ADMIN PERMISSION
 // =====================================
+
 
 if (auth) {
   onAuthStateChanged(auth, async user => {
@@ -266,6 +348,7 @@ if (auth) {
       $("#dashboard").hidden = false;
       $("#adminEmail").textContent = user.email || "Administrator";
 
+      loadMaintenanceSettings();
       loadOverview();
       loadManageList();
       loadInbox();
