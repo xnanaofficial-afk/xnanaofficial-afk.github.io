@@ -6,6 +6,15 @@ This file records website work so the owner can review changes later. “Impleme
 
 ## Latest work
 
+### Public Gallery — bilingual loading, empty and error states
+- Added a visible loading indicator for Photos and Videos while published media is being fetched.
+- Added separate empty messages when there are no published photos or videos, and when a search/filter has no matches.
+- Added readable error messages when a gallery cannot load, plus a partial-load warning when some photo collections fail but others still return images.
+- Localized gallery status messages and media counts in English and Bangla; switching the site language refreshes the visible gallery state.
+- Added a Firebase-unavailable message so the Gallery does not remain stuck on “Loading” when the database is not configured.
+- Status: Implemented and committed; live connection/error and bilingual display still need owner review.
+
+
 ### Public Gallery — photo card design refinement
 - Restyled photo entries with a clear green accent, subtle depth, balanced spacing, and a more readable image/details layout.
 - Added separate category and photo-number labels plus a visible “Select to view full photo” hint.
