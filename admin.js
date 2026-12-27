@@ -450,6 +450,14 @@ const descField = $("#descriptionField");
 const urlField = $("#urlField");
 const videoThumbnailField = $("#videoThumbnailField");
 const photoField = $("#photoField");
+const videoFileField = $("#videoFileField");
+const orderGuideField = $("#orderGuideField");
+const videoFileInput = videoFileField.querySelector("input");
+const titleFormatInputs = {
+  bold: $("#contentForm").elements.titleBold,
+  underline: $("#contentForm").elements.titleUnderline,
+  italic: $("#contentForm").elements.titleItalic
+};
 
 const photoInput = photoField.querySelector("input");
 let editingItem = null;
@@ -463,6 +471,10 @@ const syncFields = () => {
   photoInput.accept = "image/jpeg,image/png,image/webp";
   photoInput.required = type === "certificates" && !editingItem?.imageUrl;
   photoInput.disabled = !supportsImage;
+  videoFileField.hidden = type !== "videos";
+  videoFileInput.disabled = type !== "videos";
+  videoFileInput.required = false;
+  orderGuideField.hidden = type !== "videos";
 
   urlField.hidden =
     type === "updates" ||
@@ -572,7 +584,7 @@ function resetContentEditor() {
 cancelEditButton.addEventListener("click", resetContentEditor);
 
 async function uploadAdminImage(file, progressElement) {
-  progressElement.textContent = "Uploading image securely…";
+  progressElement.textContent = file.type === "video/mp4" ? "Uploading MP4 video securely…" : "Uploading image securely…";
   const token = await auth.currentUser.getIdToken();
   const uploadForm = new FormData();
   uploadForm.append("file", file, file.name);
@@ -604,6 +616,8 @@ $("#contentForm").addEventListener("submit", async e => {
   const descriptionEn = String(f.get("description") || "").trim();
   const descriptionBn = String(f.get("descriptionBn") || "").trim();
   const title = titleEn || titleBn;
+  const videoFile = f.get("videoFile");
+  const selectedVideo = videoFile instanceof File && videoFile.size > 0 ? videoFile : null;
   const description = descriptionEn || descriptionBn;
   const url = String(f.get("url") || "").trim();
   const thumbnailUrl = String(f.get("thumbnailUrl") || "").trim();
@@ -637,11 +651,15 @@ $("#contentForm").addEventListener("submit", async e => {
     return;
   }
 
-  if (type === "videos" && !url) {
-    status.textContent = "Paste a video link.";
+  if (type === "videos" && !url && !selectedVideo && !editingItem?.url) {
+    status.textContent = "Choose an MP4 video or paste a video link.";
     return;
   }
-  if (type === "videos") {
+  if (selectedVideo && (selectedVideo.type !== "video/mp4" || selectedVideo.size > 50 * 1024 * 1024)) {
+    status.textContent = "Choose an MP4 video no larger than 50 MB.";
+    return;
+  }
+  if (type === "videos" && url) {
     try {
       const videoAddress = new URL(url);
       if (videoAddress.protocol !== "https:") throw new Error("https required");
@@ -670,7 +688,12 @@ $("#contentForm").addEventListener("submit", async e => {
       descriptionEn,
       descriptionBn,
       updatedAt: serverTimestamp(),
-      published: f.get("publishState") !== "draft"
+      published: f.get("publishState") !== "draft",
+      titleFormat: {
+        bold: Boolean(f.get("titleBold")),
+        underline: Boolean(f.get("titleUnderline")),
+        italic: Boolean(f.get("titleItalic"))
+      }
     };
 
     if (!editingItem) payload.createdAt = serverTimestamp();
@@ -682,7 +705,14 @@ $("#contentForm").addEventListener("submit", async e => {
 
     } else if (type === "videos") {
       payload.description = description;
-      payload.url = url;
+      if (selectedVideo) {
+        payload.url = await uploadAdminImage(selectedVideo, progress);
+        payload.mediaType = "video/mp4";
+      } else {
+        payload.url = url || editingItem?.url || "";
+        payload.mediaType = "external";
+      }
+      payload.orderGuide = Boolean(f.get("orderGuide"));
       if (thumbnailUrl) payload.thumbnailUrl = thumbnailUrl;
       else if (editingItem?.thumbnailUrl) payload.thumbnailUrl = editingItem.thumbnailUrl;
 
@@ -1212,7 +1242,7 @@ function renderMediaLibrary() {
 // =====================================
 
 function startEdit(row) {
-  editingItem = { type: row.type, id: row.id, imageUrl: row.imageUrl || "", thumbnailUrl: row.thumbnailUrl || "" };
+  editingItem = { type: row.type, id: row.id, imageUrl: row.imageUrl || "", thumbnailUrl: row.thumbnailUrl || "", url: row.url || "" };
   typeField.value = row.type;
   typeField.disabled = true;
   syncFields();
@@ -1227,6 +1257,13 @@ function startEdit(row) {
   form.elements.url.value = row.url || "";
   form.elements.thumbnailUrl.value = row.thumbnailUrl || "";
   form.elements.photo.value = "";
+  form.elements.videoFile.value = "";
+  if (form.elements.orderGuide) form.elements.orderGuide.checked = row.orderGuide === true;
+  if (row.titleFormat) {
+    titleFormatInputs.bold.checked = row.titleFormat.bold === true;
+    titleFormatInputs.underline.checked = row.titleFormat.underline === true;
+    titleFormatInputs.italic.checked = row.titleFormat.italic === true;
+  }
   $("#publishState").value = row.published === false ? "draft" : "published";
   if (row.type === "certificates" && row.imageUrl) {
     photoInput.required = false;
