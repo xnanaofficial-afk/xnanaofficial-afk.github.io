@@ -379,6 +379,15 @@ previewContentButton.addEventListener("click", () => {
     body.appendChild(image);
   }
   if (type === "videos" && form.elements.url.value.trim()) {
+    const thumbnailUrl = form.elements.thumbnailUrl.value.trim() || editingItem?.thumbnailUrl || "";
+    if (thumbnailUrl && /^https:\/\//i.test(thumbnailUrl)) {
+      const banner = document.createElement("img");
+      banner.className = "content-preview-image";
+      banner.alt = "Video thumbnail preview";
+      banner.src = thumbnailUrl;
+      banner.addEventListener("error", () => { banner.alt = "Thumbnail could not be loaded"; }, { once: true });
+      body.appendChild(banner);
+    }
     const link = document.createElement("p");
     link.textContent = form.elements.url.value.trim();
     body.appendChild(link);
@@ -485,6 +494,23 @@ $("#contentForm").addEventListener("submit", async e => {
   if (type === "videos" && !url) {
     status.textContent = "Paste a video link.";
     return;
+  }
+  if (type === "videos") {
+    try {
+      const videoAddress = new URL(url);
+      if (videoAddress.protocol !== "https:") throw new Error("https required");
+    } catch {
+      status.textContent = "Use a valid HTTPS video URL (YouTube, Vimeo, Google Drive, or a direct video file).";
+      return;
+    }
+    if (thumbnailUrl) {
+      try {
+        if (new URL(thumbnailUrl).protocol !== "https:") throw new Error("https required");
+      } catch {
+        status.textContent = "Video thumbnail must be a valid HTTPS image URL.";
+        return;
+      }
+    }
   }
 
   button.disabled = true;
