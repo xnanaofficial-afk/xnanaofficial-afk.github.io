@@ -6,6 +6,14 @@ This file records website work so the owner can review changes later. “Impleme
 
 ## Latest work
 
+### Website — animated initial loading screen
+- Added a full-screen XNANA-themed loader with rotating orbit rings, a glowing animated X mark, and a moving progress beam.
+- Added English and Bangla loading labels that follow the existing language setting.
+- The overlay fades away after the page finishes loading, with a 12-second safety limit so it cannot cover the site indefinitely.
+- Added responsive sizing and reduced-motion support for visitors who prefer less animation.
+- Status: Implemented and committed; the owner should review the visual effect on desktop and mobile.
+
+
 ### Public Gallery — keyboard and screen-reader accessibility
 - Added explicit dialog relationships and descriptive accessible names to photo zoom and video Preview buttons.
 - Opening a photo or video preview now moves keyboard focus to its Close button; closing the dialog returns focus to the button that opened it.
