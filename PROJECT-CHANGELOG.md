@@ -6,6 +6,15 @@ This file records website work so the owner can review changes later. “Impleme
 
 ## Latest work
 
+### Public Gallery — broken media fallbacks
+- Added an in-card fallback when a published photo URL fails to load; the failed image control is disabled so it cannot open an empty lightbox.
+- Added a visible “open original video” option inside the in-page video preview, so visitors still have a direct route to YouTube, Vimeo, or Google Drive if an embedded preview does not work.
+- Added a preview error message for browser-reported iframe errors and kept the original Watch Video link on every video card.
+- Localized fallback messages in Bangla and English.
+- Note: browsers do not reliably expose playback failures inside cross-origin video embeds, so the original-video link is always available rather than relying only on automatic error detection.
+- Status: Implemented and committed; failed-photo and blocked-video behavior still needs owner testing.
+
+
 ### Public Gallery — bilingual loading, empty and error states
 - Added a visible loading indicator for Photos and Videos while published media is being fetched.
 - Added separate empty messages when there are no published photos or videos, and when a search/filter has no matches.
