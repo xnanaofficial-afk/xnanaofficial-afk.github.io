@@ -384,3 +384,13 @@ This file records website work so the owner can review changes later. “Impleme
 - Existing reply, mark-read/new, delete, and notification-count behavior is retained.
 - Updated the Admin JavaScript cache-buster.
 - Status: Source committed and syntax/structure checked; owner should verify with real inbox entries.
+
+
+## Bilingual Content — prevent cross-language fallback
+- Fixed a translation-status issue where a Bangla-only title/description was counted as English-complete because the legacy generic field was copied into both language calculations.
+- Admin translation overview and per-item status now distinguish explicit English and Bangla fields; older single-field records are classified by their script when no locale-specific fields exist.
+- The Edit action now places Bangla-only legacy text in the Bangla fields instead of accidentally copying it into English fields.
+- Public dynamic content now avoids copying a Bangla-only field into English mode or an English-only field into Bangla mode. Legacy single-field content is mapped to its detected script.
+- Existing bilingual values, publish status, images, URLs, and other saved fields remain unchanged.
+- Updated public and Admin JavaScript cache-busters.
+- Status: Source changes committed and unit cases checked; owner should verify English/Bangla content on the live website.
