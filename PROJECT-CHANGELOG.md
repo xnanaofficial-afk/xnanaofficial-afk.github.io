@@ -6,6 +6,14 @@ This file records website work so the owner can review changes later. “Impleme
 
 ## Latest work
 
+### Admin Dashboard — missing translation quick action
+- Added a dashboard button showing the number of content items that still need translation.
+- Clicking it jumps to Manage Existing Content, clears previous search/type filters, and shows every item that is not complete in both languages.
+- Added a combined “Needs translation” filter and included missing-title counts in the translation summary.
+- The quick action reuses the existing loaded content list and does not write to Firestore or change any content.
+- Status: Code committed and source-verified; owner should test the dashboard button and edit flow.
+
+
 ### Admin Dashboard — translation overview
 - Added dashboard-wide translation totals for published and draft content collections: both languages complete, English only, Bangla only, partial translation, and missing title.
 - Reuses the dashboard's existing Firestore collection reads; no extra database requests or data migrations.
