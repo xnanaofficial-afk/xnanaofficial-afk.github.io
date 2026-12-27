@@ -379,7 +379,8 @@ if (requestForm) {
     try {
       const url = new URL(rawUrl);
       if (url.protocol !== "https:") return "";
-      const host = url.hostname.toLowerCase().replace(/^www\\./, "");
+      let host = url.hostname.toLowerCase();
+      if (host.startsWith("www.")) host = host.slice(4);
       if (host === "youtu.be") {
         const id = url.pathname.split("/").filter(Boolean)[0] || "";
         return /^[A-Za-z0-9_-]{11}$/.test(id) ? "https://www.youtube-nocookie.com/embed/" + id : "";
@@ -390,12 +391,13 @@ if (requestForm) {
         return /^[A-Za-z0-9_-]{11}$/.test(id || "") ? "https://www.youtube-nocookie.com/embed/" + id : "";
       }
       if (host === "vimeo.com" || host === "player.vimeo.com") {
-        const id = url.pathname.split("/").filter(Boolean).find(part => /^\\d+$/.test(part));
+        const id = url.pathname.split("/").filter(Boolean).find(part => /^\d+$/.test(part));
         return id ? "https://player.vimeo.com/video/" + id : "";
       }
       if (host === "drive.google.com") {
-        const match = url.pathname.match(/\\/file\\/d\\/([A-Za-z0-9_-]{10,})/);
-        const id = match?.[1] || url.searchParams.get("id");
+        const parts = url.pathname.split("/").filter(Boolean);
+        const fileIndex = parts.indexOf("file");
+        const id = (fileIndex >= 0 && parts[fileIndex + 1] === "d" ? parts[fileIndex + 2] : "") || url.searchParams.get("id");
         return id && /^[A-Za-z0-9_-]{10,}$/.test(id) ? "https://drive.google.com/file/d/" + id + "/preview" : "";
       }
     } catch {}
