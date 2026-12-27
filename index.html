@@ -40,7 +40,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <script>document.documentElement.classList.add("js");try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
-  <link rel="stylesheet" href="styles.css?v=video-preview-20261227">
+  <link rel="stylesheet" href="styles.css?v=public-gallery-filter-20261227">
 </head>
 <body>
   <div class="scanlines" aria-hidden="true"></div>
@@ -235,6 +235,18 @@
       </div>
       <div class="public-gallery-group">
         <div class="public-gallery-subheading"><h3 data-en="All Photos" data-bn="সব ছবি">All Photos</h3><span id="publicImageCount" class="media-count">0 images</span></div>
+        <div class="public-gallery-filters" aria-label="Filter gallery photos">
+          <label class="public-gallery-search-label" for="publicGallerySearch" data-en="Search photos" data-bn="ছবি খুঁজুন">Search photos</label>
+          <input id="publicGallerySearch" class="public-gallery-search" type="search" placeholder="Search by title or description…" data-en-placeholder="Search by title or description…" data-bn-placeholder="শিরোনাম বা বিবরণ দিয়ে খুঁজুন…" autocomplete="off">
+          <label class="public-gallery-filter-label" for="publicGalleryType" data-en="Photo type" data-bn="ছবির ধরন">Photo type</label>
+          <select id="publicGalleryType" class="public-gallery-type">
+            <option value="all" data-en="All photo types" data-bn="সব ধরনের ছবি">All photo types</option>
+            <option value="certificates" data-en="Certificates" data-bn="সার্টিফিকেট">Certificates</option>
+            <option value="updates" data-en="Daily News" data-bn="দৈনিক সংবাদ">Daily News</option>
+            <option value="posts" data-en="Blog" data-bn="ব্লগ">Blog</option>
+            <option value="projects" data-en="Projects" data-bn="প্রজেক্ট">Projects</option>
+          </select>
+        </div>
         <div id="publicImageGallery" class="public-gallery-list" aria-live="polite"><p class="muted">Loading photos…</p></div>
       </div>
       <div class="public-gallery-group">
@@ -281,6 +293,6 @@
   </main>
 
   <footer><a class="brand" href="#home"><img class="brand-logo" src="logo-mark.png" alt="" width="36" height="36" loading="lazy"><span>XNANA<span class="green">.SEC</span></span></a><p>© <span id="year"></span> MD Arman Islam Shanto. <span data-en="Built with care." data-bn="যত্ন নিয়ে তৈরি।">Built with care.</span></p><span></span></footer>
-  <script type="module" src="app.js?v=video-preview-20261227"></script>
+  <script type="module" src="app.js?v=public-gallery-filter-20261227"></script>
 </body>
 </html>
