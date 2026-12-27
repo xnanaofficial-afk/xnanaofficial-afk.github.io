@@ -554,7 +554,7 @@
 .site-loader::after{
   position:absolute;
   inset:0;
-  z-index:-1;
+  z-index:0;
   pointer-events:none;
   content:"";
 }
@@ -582,6 +582,8 @@
   pointer-events:none;
 }
 .site-loader-panel{
+  position:relative;
+  z-index:1;
   display:grid;
   justify-items:center;
   align-content:center;
@@ -766,7 +768,7 @@
   .loader-status{font-size:10px}
 }
 @media(max-height:560px){
-  .loader-panel{padding-block:8px}
+  .site-loader-panel{padding-block:8px}
   .loader-logo-stage{width:clamp(124px,27vh,158px);margin-bottom:10px}
   .loader-kicker{margin-top:6px}
   .loader-progress{margin-top:13px}
