@@ -527,3 +527,170 @@
     box-shadow:none;
   }
 }
+
+
+/* Full-screen XNANA cyber-style website loading animation */
+.site-loader{
+  position:fixed;
+  inset:0;
+  z-index:10000;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  padding:24px;
+  background:
+    radial-gradient(ellipse at 50% 42%,#123321 0%,#09150f 34%,#050907 74%);
+  color:#e8fff0;
+  opacity:1;
+  visibility:visible;
+  transition:opacity .55s ease,visibility 0s linear .55s;
+}
+.site-loader::before,
+.site-loader::after{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  content:"";
+}
+.site-loader::before{
+  opacity:.16;
+  background-image:linear-gradient(#45f58a12 1px,transparent 1px),linear-gradient(90deg,#45f58a12 1px,transparent 1px);
+  background-size:42px 42px;
+  mask-image:radial-gradient(ellipse at center,#000 10%,transparent 76%);
+}
+.site-loader::after{
+  background:linear-gradient(transparent 48%,#45f58a08 50%,transparent 52%);
+  background-size:100% 9px;
+  opacity:.45;
+}
+.site-loader.is-hidden{
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+}
+.site-loader-panel{
+  position:relative;
+  z-index:1;
+  display:grid;
+  justify-items:center;
+  width:min(100%,360px);
+  padding:26px 20px 24px;
+  text-align:center;
+}
+.loader-orbit{
+  position:absolute;
+  top:22px;
+  left:50%;
+  width:142px;
+  height:142px;
+  border:1px solid #45f58a45;
+  border-radius:50%;
+  transform:translateX(-50%);
+}
+.loader-orbit-outer{
+  border-right-color:#45f58a;
+  border-bottom-color:#45f58a18;
+  box-shadow:0 0 24px #45f58a12,inset 0 0 18px #45f58a0d;
+  animation:loader-spin 3.6s linear infinite;
+}
+.loader-orbit-inner{
+  top:34px;
+  width:118px;
+  height:118px;
+  border-style:dashed;
+  border-color:#45f58a30;
+  border-left-color:#45f58a;
+  animation:loader-spin-reverse 5s linear infinite;
+}
+.loader-core{
+  position:relative;
+  display:grid;
+  width:94px;
+  height:94px;
+  margin:46px 0 24px;
+  place-items:center;
+  border:1px solid #45f58a;
+  border-radius:26px;
+  background:linear-gradient(145deg,#142d20,#07110b);
+  box-shadow:0 0 18px #45f58a55,0 0 54px #45f58a25,inset 0 0 20px #45f58a18;
+  animation:loader-pulse 1.8s ease-in-out infinite;
+}
+.loader-core::before{
+  position:absolute;
+  inset:6px;
+  border:1px solid #45f58a45;
+  border-radius:20px;
+  content:"";
+}
+.loader-core span{
+  color:#45f58a;
+  font:700 45px 'Space Grotesk',sans-serif;
+  text-shadow:0 0 18px #45f58a99;
+}
+.loader-brand{
+  margin:0;
+  color:#effff4;
+  font:700 22px 'Space Grotesk',sans-serif;
+  letter-spacing:4px;
+}
+.loader-brand span{color:#45f58a}
+.loader-kicker{
+  margin:9px 0 0;
+  color:#45f58a;
+  font:10px 'DM Mono',monospace;
+  letter-spacing:2.6px;
+}
+.loader-progress{
+  position:relative;
+  width:min(100%,230px);
+  height:3px;
+  margin-top:25px;
+  overflow:hidden;
+  background:#45f58a24;
+}
+.loader-progress span{
+  position:absolute;
+  inset:0 auto 0 -42%;
+  width:42%;
+  background:linear-gradient(90deg,transparent,#45f58a, #b7ffd0);
+  box-shadow:0 0 12px #45f58a;
+  animation:loader-progress-move 1.45s ease-in-out infinite;
+}
+.loader-status{
+  margin:13px 0 0;
+  color:#b7cbbd;
+  font:11px 'DM Mono',monospace;
+  letter-spacing:.5px;
+}
+.loader-accessible{
+  position:absolute;
+  width:1px;
+  height:1px;
+  padding:0;
+  margin:-1px;
+  overflow:hidden;
+  clip:rect(0,0,0,0);
+  white-space:nowrap;
+  border:0;
+}
+@keyframes loader-spin{to{transform:translateX(-50%) rotate(360deg)}}
+@keyframes loader-spin-reverse{to{transform:translateX(-50%) rotate(-360deg)}}
+@keyframes loader-pulse{
+  0%,100%{transform:translateY(0) scale(1);box-shadow:0 0 18px #45f58a55,0 0 54px #45f58a25,inset 0 0 20px #45f58a18}
+  50%{transform:translateY(-5px) scale(1.035);box-shadow:0 0 26px #45f58a88,0 0 70px #45f58a35,inset 0 0 24px #45f58a24}
+}
+@keyframes loader-progress-move{
+  0%{transform:translateX(0)}
+  100%{transform:translateX(340%)}
+}
+@media(max-width:480px){
+  .site-loader-panel{transform:scale(.92)}
+  .loader-status{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  .site-loader,.loader-orbit,.loader-core,.loader-progress span{
+    animation:none!important;
+    transition:none!important;
+  }
+  .loader-progress span{left:15%;width:70%}
+}
