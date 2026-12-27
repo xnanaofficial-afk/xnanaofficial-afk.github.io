@@ -520,8 +520,8 @@ if (requestForm) {
       const label = labelMap[row.type] || (language === "bn" ? "ছবি" : "Photo");
       item.innerHTML =
         '<div class="public-gallery-image-wrap">' +
-          '<button class="public-gallery-zoom" type="button" aria-haspopup="dialog" aria-controls="publicGalleryLightbox" aria-label="' + esc(galleryMessages().viewPhoto + (row.data.title || "Uploaded photo")) + '">' +
-            '<img src="' + esc(row.data.imageUrl) + '" alt="' + esc(row.data.title || "Uploaded photo") + '" loading="lazy">' +
+          '<button class="public-gallery-zoom" type="button" aria-haspopup="dialog" aria-controls="publicGalleryLightbox" aria-label="' + esc(galleryMessages().viewPhoto + (row.data.title || (language === "bn" ? "আপলোড করা ছবি" : "Uploaded photo"))) + '">' +
+            '<img src="' + esc(row.data.imageUrl) + '" alt="' + esc(row.data.title || (language === "bn" ? "আপলোড করা ছবি" : "Uploaded photo")) + '" loading="lazy">' +
             '<span class="public-gallery-zoom-hint" aria-hidden="true">VIEW FULL PHOTO ↗</span>' +
           '</button>' +
         '</div>' +
@@ -727,7 +727,7 @@ if (requestForm) {
       link.target = "_blank";
       link.rel = "noopener noreferrer";
       link.textContent = language === "bn" ? "ভিডিও দেখুন ↗" : "Watch Video ↗";
-      const title = row.data.title || "Untitled video";
+      const title = row.data.title || (language === "bn" ? "নামহীন ভিডিও" : "Untitled video");
       const embedUrl = getVideoEmbedUrl(row.data.url);
       if (embedUrl) {
         const preview = document.createElement("button");
