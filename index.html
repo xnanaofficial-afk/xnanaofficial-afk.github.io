@@ -40,14 +40,21 @@
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <script>document.documentElement.classList.add("js");try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
-  <link rel="stylesheet" href="styles.css?v=full-bilingual-site-20261227">
+  <link rel="stylesheet" href="styles.css?v=site-loader-logo-orbit-20261227">
 </head>
 <body>
   <div class="site-loader" id="siteLoader" role="status" aria-live="polite" aria-atomic="true">
     <div class="site-loader-panel">
-      <div class="loader-orbit loader-orbit-outer" aria-hidden="true"></div>
-      <div class="loader-orbit loader-orbit-inner" aria-hidden="true"></div>
-      <div class="loader-core" aria-hidden="true"><span>X</span></div>
+      <div class="loader-logo-stage" aria-hidden="true">
+        <span class="loader-orbit loader-orbit-outer"></span>
+        <span class="loader-orbit loader-orbit-inner"></span>
+        <span class="loader-orbit loader-orbit-pulse"></span>
+        <span class="loader-orbit-dot loader-orbit-dot-one"></span>
+        <span class="loader-orbit-dot loader-orbit-dot-two"></span>
+        <div class="loader-core">
+          <img class="loader-logo" src="logo-mark.png" alt="" width="96" height="96" decoding="async" fetchpriority="high">
+        </div>
+      </div>
       <p class="loader-brand">XNANA<span>.SEC</span></p>
       <p class="loader-kicker" data-en="SYSTEM INITIALIZING" data-bn="সিস্টেম প্রস্তুত হচ্ছে">SYSTEM INITIALIZING</p>
       <div class="loader-progress" aria-hidden="true"><span></span></div>
@@ -55,6 +62,33 @@
       <span class="loader-accessible" data-en="Please wait while the website loads." data-bn="ওয়েবসাইট লোড হওয়া পর্যন্ত অপেক্ষা করুন।">Please wait while the website loads.</span>
     </div>
   </div>
+  <script>
+    // Keep the loader controller independent from the main module so it can still dismiss if app.js fails.
+    (() => {
+      const loader = document.getElementById("siteLoader");
+      if (!loader) return;
+      const startedAt = Date.now();
+      let scheduled = false;
+      const dismiss = () => {
+        if (scheduled || !loader.isConnected) return;
+        scheduled = true;
+        const wait = Math.max(0, 850 - (Date.now() - startedAt));
+        window.setTimeout(() => {
+          if (!loader.isConnected) return;
+          loader.setAttribute("aria-hidden", "true");
+          loader.classList.add("is-hidden");
+          const remove = () => loader.remove();
+          loader.addEventListener("transitionend", event => {
+            if (event.target === loader && event.propertyName === "opacity") remove();
+          }, { once: true });
+          window.setTimeout(remove, 900);
+        }, wait);
+      };
+      window.addEventListener("load", dismiss, { once: true });
+      if (document.readyState === "complete") dismiss();
+      window.setTimeout(dismiss, 12000);
+    })();
+  </script>
   <div class="scanlines" aria-hidden="true"></div>
   <header class="site-header">
     <a class="brand" href="#home" aria-label="Arman Shanto home" data-en-aria-label="Arman Shanto home" data-bn-aria-label="আরমান শান্তোর মূল পৃষ্ঠা"><img class="brand-logo" src="logo-mark.png" alt="" width="36" height="36"><span>XNANA<span class="green">.SEC</span></span></a>
@@ -347,6 +381,6 @@
       } catch (error) { /* The main app applies the selected language again after startup. */ }
     })();
   </script>
-  <script type="module" src="app.js?v=full-bilingual-site-20261227"></script>
+  <script type="module" src="app.js?v=site-loader-logo-orbit-20261227"></script>
 </body>
 </html>
