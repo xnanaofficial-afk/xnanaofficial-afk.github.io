@@ -6,6 +6,12 @@ This file records website work so the owner can review changes later. “Impleme
 
 ## Latest work
 
+### Admin — bilingual translation status
+- Added a per-item translation status to Manage Existing Content: English + Bangla complete, English only, Bangla only, or partial translation.
+- Added a translation-status filter and live counts that follow the current title/description search and content-type filter.
+- Expanded Admin Content Manager and Media Library search to include English and Bangla descriptions as well as titles.
+- Status: Code committed; live admin-panel behavior still needs owner testing.
+
 ### Admin & Public Website — bilingual content management
 - Added separate English and Bangla title and description fields to the Admin Content Manager.
 - Existing single-language posts remain compatible: their original `title` and `description` values are preserved and used as a fallback until a translation is entered.
