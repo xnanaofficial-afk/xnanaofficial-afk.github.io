@@ -163,18 +163,23 @@
   <div class="about-card admin-section" id="adminInbox" style="display:block;margin-top:20px">
     <h3>04 / Inbox · Contact Messages &amp; Service Orders</h3>
     <p class="muted">View incoming messages and service requests. Reply by email or WhatsApp, mark items as read/new, or delete them.</p>
-    <label>Show
-      <select id="inboxFilter">
-        <option value="all">All messages &amp; orders</option>
-        <option value="new">New / Unread</option>
-        <option value="read">Read</option>
-        <option value="messages">Contact messages</option>
-        <option value="orders">Service orders</option>
-      </select>
-    </label>
+    <div class="manage-filters inbox-filters">
+      <label for="inboxSearch">Search inbox
+        <input id="inboxSearch" type="search" placeholder="Name, email, contact, service or message…" autocomplete="off">
+      </label>
+      <label for="inboxFilter">Show
+        <select id="inboxFilter">
+          <option value="all">All messages &amp; orders</option>
+          <option value="new">New / Unread</option>
+          <option value="read">Read</option>
+          <option value="messages">Contact messages</option>
+          <option value="orders">Service orders</option>
+        </select>
+      </label>
+    </div>
     <p id="inboxStatus" class="form-status" aria-live="polite"></p>
     <div id="inboxList" class="manage-list"><p class="muted">Loading inbox…</p></div>
   </div>
 </section>
 </main>
-<script type="module" src="admin.js?v=maintenance-bangladesh-time-fix-20261228"></script></body></html>
+<script type="module" src="admin.js?v=admin-inbox-search-20261228"></script></body></html>
