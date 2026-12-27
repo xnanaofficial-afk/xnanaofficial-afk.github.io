@@ -15,8 +15,35 @@ function corsHeaders(origin, allowedOrigin) {
 function json(data, status, cors) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "Content-Type": "application/json; charset=utf-8", ...cors }
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
+      ...cors
+    }
   });
+}
+
+async function hasValidImageSignature(file) {
+  const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+  if (file.type === "image/jpeg") {
+    return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  }
+  if (file.type === "image/png") {
+    return bytes.length >= 8 &&
+      bytes[0] === 0x89 && bytes[1] === 0x50 &&
+      bytes[2] === 0x4e && bytes[3] === 0x47 &&
+      bytes[4] === 0x0d && bytes[5] === 0x0a &&
+      bytes[6] === 0x1a && bytes[7] === 0x0a;
+  }
+  if (file.type === "image/webp") {
+    return bytes.length >= 12 &&
+      bytes[0] === 0x52 && bytes[1] === 0x49 &&
+      bytes[2] === 0x46 && bytes[3] === 0x46 &&
+      bytes[8] === 0x57 && bytes[9] === 0x45 &&
+      bytes[10] === 0x42 && bytes[11] === 0x50;
+  }
+  return false;
 }
 
 function decodeBase64Url(value) {
@@ -96,6 +123,12 @@ export default {
       return json({ error: "Upload service is not configured." }, 503, cors);
     }
 
+    // Reject obviously oversized multipart uploads before parsing the body.
+    const declaredLength = Number(request.headers.get("Content-Length"));
+    if (Number.isFinite(declaredLength) && declaredLength > MAX_FILE_BYTES + 65536) {
+      return json({ error: "Image must be 5 MB or smaller." }, 413, cors);
+    }
+
     const authorization = request.headers.get("Authorization") || "";
     const match = authorization.match(/^Bearer\s+(.+)$/i);
     if (!match) return json({ error: "Admin sign-in is required." }, 401, cors);
@@ -109,9 +142,19 @@ export default {
       if (!(file instanceof File)) return json({ error: "Choose an image file." }, 400, cors);
       if (!ALLOWED_TYPES.has(file.type)) return json({ error: "Only JPG, PNG, and WebP images are allowed." }, 415, cors);
       if (file.size < 1 || file.size > MAX_FILE_BYTES) return json({ error: "Image must be 5 MB or smaller." }, 413, cors);
+      if (!(await hasValidImageSignature(file))) {
+        return json({ error: "The file content does not match a supported image format." }, 415, cors);
+      }
 
-      const rawName = String(form.get("fileName") || file.name || "certificate-image");
-      const safeName = rawName.replace(/[^a-zA-Z0-9._-]/g, "-").slice(0, 100) || "certificate-image";
+      const rawName = String(form.get("fileName") || file.name || "certificate-image").slice(0, 256);
+      const extensionByType = {
+        "image/jpeg": ".jpg",
+        "image/png": ".png",
+        "image/webp": ".webp"
+      };
+      const baseName = rawName.split(/[\\/]/).pop().replace(/\.[^.]*$/, "");
+      const safeBaseName = baseName.replace(/[^a-zA-Z0-9_-]/g, "-").slice(0, 80) || "certificate-image";
+      const safeName = safeBaseName + extensionByType[file.type];
       const uploadForm = new FormData();
       uploadForm.append("file", file, safeName);
       uploadForm.append("fileName", safeName);
@@ -129,6 +172,9 @@ export default {
       const result = await imageKitResponse.json().catch(() => ({}));
       if (!imageKitResponse.ok) {
         return json({ error: "ImageKit upload failed.", details: result.message || "Please try again." }, 502, cors);
+      }
+      if (typeof result.url !== "string" || !/^https:\/\//i.test(result.url)) {
+        return json({ error: "ImageKit returned an invalid image URL." }, 502, cors);
       }
 
       return json({ url: result.url, fileId: result.fileId, name: result.name }, 200, cors);
