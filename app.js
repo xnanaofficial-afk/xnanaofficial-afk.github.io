@@ -63,7 +63,11 @@ const checkMaintenanceMode = async () => {
     return;
   }
   try {
-    const snapshot = await getDoc(doc(db, "siteSettings", "maintenance"));
+    const readSetting = getDoc(doc(db, "siteSettings", "maintenance"));
+    const snapshot = await Promise.race([
+      readSetting,
+      new Promise((_, reject) => window.setTimeout(() => reject(new Error("Maintenance check timed out")), 7000))
+    ]);
     const settings = snapshot.exists() ? snapshot.data() : null;
     const endAt = settings?.endAt?.toDate?.();
     if (settings?.enabled === true && endAt instanceof Date && Number.isFinite(endAt.getTime()) && endAt.getTime() > Date.now()) {
