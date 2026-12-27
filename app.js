@@ -19,9 +19,8 @@ if (app && firebaseAppCheckSiteKey) {
 }
 const db = app ? getFirestore(app) : null;
 
-// Maintenance display gate: keep the branded gate visible until Firestore confirms
-// that maintenance is OFF. Re-check active maintenance so an Admin "Turn Off" takes effect
-// for visitors without requiring them to reload the page.
+// Maintenance gate: show the screen only after Firestore explicitly confirms
+// that maintenance is ON. A slow or unavailable check must never show a false outage.
 let maintenanceRetryTimer = null;
 let maintenanceStatusTimer = null;
 let maintenanceCountdownTimer = null;
@@ -136,10 +135,11 @@ const checkMaintenanceMode = async () => {
     activeMaintenanceEndAtMs = 0;
     document.documentElement.classList.remove("maintenance-checking", "maintenance-active");
   } catch (error) {
-    console.warn("Maintenance status check failed; keeping the public site gated and retrying:", error);
-    maintenanceCheckMessage(document.documentElement.lang === "bn"
-      ? "সার্ভারের সঙ্গে সংযোগে সমস্যা হচ্ছে। নিরাপত্তার জন্য ওয়েবসাইট যাচাই না হওয়া পর্যন্ত বন্ধ রাখা হয়েছে। আবার চেষ্টা করা হচ্ছে…"
-      : "The maintenance service is temporarily unavailable. The website will stay gated until its status is verified. Retrying…");
+    console.warn("Maintenance status check failed; leaving the public website available and retrying:", error);
+    // Unknown status is not proof that maintenance is enabled. Keep the normal site visible.
+    if (!document.documentElement.classList.contains("maintenance-active")) {
+      document.documentElement.classList.remove("maintenance-checking");
+    }
     scheduleMaintenanceRetry();
   } finally {
     maintenanceCheckInFlight = false;
