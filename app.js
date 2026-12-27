@@ -1,4 +1,4 @@
-import { firebaseConfig, firebaseReady, firebaseAppCheckSiteKey } from "./firebase-config.js";
+import { firebaseConfig, firebaseReady, firebaseAppCheckSiteKey } from "./firebase-config.js?v=app-check-20261227";
 import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getFirestore, collection, addDoc, doc, runTransaction, serverTimestamp, query, orderBy, limit, getDocs, where, setDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
