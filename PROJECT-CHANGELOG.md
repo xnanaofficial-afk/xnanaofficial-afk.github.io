@@ -299,3 +299,13 @@ This file records website work so the owner can review changes later. “Impleme
 - Added a clear verification/retry message for temporary service errors and kept the animated maintenance screen active until Firestore confirms maintenance is OFF or the scheduled end time has passed.
 - Updated public and Admin asset cache-busters.
 - Status: Code committed; live maintenance activation, countdown, date/time selection, and automatic reopening require owner testing.
+
+
+## Maintenance Screen — centered cinematic redesign
+- Reorganized the maintenance composition into a centered, line-by-line layout with the XNANA reactor logo centered beneath the headline.
+- Added staggered headline entrance, flowing cyan/violet text gradient, logo glow and float, animated countdown digits, subtle panel glow, and coordinated entrance effects.
+- Improved countdown, support panel, and footer alignment across desktop and mobile layouts.
+- Added a clear copyright notice: © 2026 XNANA.SEC · ALL RIGHTS RESERVED, with Bangla localization.
+- Preserved the reduced-motion accessibility override.
+- Updated the public stylesheet cache-buster.
+- Status: source committed and static checks pending; owner visual confirmation required.
