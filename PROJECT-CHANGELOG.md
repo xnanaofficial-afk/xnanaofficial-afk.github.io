@@ -403,4 +403,5 @@ This file records website work so the owner can review changes later. “Impleme
 - The `orders` create rule now requires the resulting counter document to point back to that exact order and serial.
 - This prevents visitors from incrementing the public serial counter without actually submitting a corresponding order.
 - Updated the public app.js cache-buster and preserved the existing Order document fields and Admin Inbox display.
+- Updated the setup guide to explain the atomic order/counter pairing and first-order initialization.
 - Status: Source committed and static policy structure checked; publish the updated Firestore Rules in Firebase Console before testing public order submissions.
