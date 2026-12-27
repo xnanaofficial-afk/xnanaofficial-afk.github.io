@@ -73,7 +73,7 @@ const messages = {
 };
 const reqMessages = {
   en: { sending: "Preparing your request...", sent: "Request #%d confirmed. Opening WhatsApp — tap Send there.", failed: "Could not reserve an order number, but WhatsApp is opening anyway.", cooldown: "Please wait a moment before sending another request." },
-  bn: { sending: "রিকোয়েস্ট তৈরি হচ্ছে...", sent: "রিকোয়েস্ট #%d কনফার্ম হয়েছে। WhatsApp খুলছে — সেখানে Send চাপুন।", failed: "অর্ডার নম্বর সেভ করা যায়নি, তবে WhatsApp খুলছে।", cooldown: "আরেকটা রিকোয়েস্ট পাঠানোর আগে একটু অপেক্ষা করুন।" }
+  bn: { sending: "অনুরোধ তৈরি হচ্ছে...", sent: "অনুরোধ #%d নিশ্চিত হয়েছে। WhatsApp খুলছে — সেখানে পাঠান চাপুন।", failed: "অর্ডার নম্বর সংরক্ষণ করা যায়নি, তবে WhatsApp খুলছে।", cooldown: "আরেকটি অনুরোধ পাঠানোর আগে একটু অপেক্ষা করুন।" }
 };
 // Basic abuse deterrence: block rapid repeat submissions from the same browser tab
 // (on top of the honeypot field). Not a substitute for server-side rate limiting,
@@ -287,7 +287,15 @@ if (requestForm) {
       });
     } catch (error) {
       console.error("Could not load reactions:", error);
-      bar.textContent = language === "bn" ? "প্রতিক্রিয়া লোড করা যায়নি" : "Reactions unavailable";
+      const showUnavailable = () => {
+        bar.innerHTML = "";
+        const note = document.createElement("span");
+        note.className = "reaction-note";
+        note.textContent = language === "bn" ? "প্রতিক্রিয়া লোড করা যায়নি" : "Reactions unavailable";
+        bar.appendChild(note);
+      };
+      showUnavailable();
+      document.addEventListener("site-language-change", showUnavailable);
       container.appendChild(bar);
       return;
     }
