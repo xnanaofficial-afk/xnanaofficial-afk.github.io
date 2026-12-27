@@ -1,7 +1,7 @@
 import { firebaseConfig, firebaseReady, firebaseAppCheckSiteKey } from "./firebase-config.js?v=app-check-20261227";
 import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getFirestore, collection, addDoc, doc, runTransaction, serverTimestamp, query, orderBy, limit, getDocs, where, setDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, collection, addDoc, doc, getDoc, runTransaction, serverTimestamp, query, orderBy, limit, getDocs, where, setDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 const $ = (s) => document.querySelector(s);
@@ -18,6 +18,64 @@ if (app && firebaseAppCheckSiteKey) {
   });
 }
 const db = app ? getFirestore(app) : null;
+
+// Maintenance display gate: GitHub Pages is static, so this controls the visitor UI,
+// not direct access to static asset URLs. Firestore read failures fail open.
+const activateMaintenanceScreen = endAt => {
+  const screen = document.getElementById("maintenanceScreen");
+  if (!screen) return;
+  document.documentElement.classList.remove("maintenance-checking");
+  document.documentElement.classList.add("maintenance-active");
+  const lang = document.documentElement.lang === "bn" ? "bn" : "en";
+  const dateOptions = { dateStyle: "full", timeStyle: "short", timeZone: "Asia/Dhaka" };
+  const returnDate = document.getElementById("maintenanceReturnDate");
+  if (returnDate) returnDate.textContent = new Intl.DateTimeFormat(lang === "bn" ? "bn-BD" : "en-GB", dateOptions).format(endAt);
+  const fields = {
+    days: document.getElementById("maintenanceDays"),
+    hours: document.getElementById("maintenanceHours"),
+    minutes: document.getElementById("maintenanceMinutes"),
+    seconds: document.getElementById("maintenanceSeconds")
+  };
+  const digits = value => lang === "bn" ? String(value).replace(/[0-9]/g, d => "০১২৩৪৫৬৭৮৯"[Number(d)]) : String(value);
+  const tick = () => {
+    const remaining = Math.max(0, endAt.getTime() - Date.now());
+    const total = Math.floor(remaining / 1000);
+    const values = {
+      days: Math.floor(total / 86400),
+      hours: Math.floor((total % 86400) / 3600),
+      minutes: Math.floor((total % 3600) / 60),
+      seconds: total % 60
+    };
+    Object.entries(fields).forEach(([key, node]) => { if (node) node.textContent = digits(String(values[key]).padStart(2, "0")); });
+    if (remaining <= 0) {
+      clearInterval(timer);
+      document.documentElement.classList.remove("maintenance-active");
+      window.location.reload();
+    }
+  };
+  tick();
+  const timer = window.setInterval(tick, 1000);
+};
+
+const checkMaintenanceMode = async () => {
+  if (!db) {
+    document.documentElement.classList.remove("maintenance-checking");
+    return;
+  }
+  try {
+    const snapshot = await getDoc(doc(db, "siteSettings", "maintenance"));
+    const settings = snapshot.exists() ? snapshot.data() : null;
+    const endAt = settings?.endAt?.toDate?.();
+    if (settings?.enabled === true && endAt instanceof Date && Number.isFinite(endAt.getTime()) && endAt.getTime() > Date.now()) {
+      activateMaintenanceScreen(endAt);
+      return;
+    }
+  } catch (error) {
+    console.warn("Maintenance status could not be checked; showing the website:", error);
+  }
+  document.documentElement.classList.remove("maintenance-checking");
+};
+checkMaintenanceMode();
 const auth = app ? getAuth(app) : null;
 const anonymousAuthReady = auth ? (auth.currentUser ? Promise.resolve(auth.currentUser) : signInAnonymously(auth).catch((error) => { console.error("Anonymous sign-in unavailable:", error); return null; })) : Promise.resolve(null);
 
