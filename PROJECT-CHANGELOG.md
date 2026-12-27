@@ -440,3 +440,12 @@ This file records website work so the owner can review changes later. “Impleme
 - Removed the “XNANA / CORE / 01” label from the center reactor while preserving the animated gear/core artwork.
 - Refreshed the public app and stylesheet cache-busters.
 - Status: source committed; verify on the live site with maintenance OFF and ON, including a slow connection.
+
+## Order Guide — replace animated walkthrough with uploaded MP4 video
+- Replaced the old four-step animated order tutorial in the Request a Service section with a responsive native MP4 video player.
+- Added bilingual English/Bangla video title and description on the public page.
+- Added Admin MP4 upload (up to 50 MB) through the authenticated Cloudflare Worker → ImageKit pipeline; video files are signature-checked and stored in the dedicated `/xnana/videos` folder.
+- Added an Admin toggle to designate a published video as the main Order Guide. The public page displays the newest published item marked as the order guide; other work videos remain in My Work.
+- Added title style controls for Bold, Underline, and Italic. The chosen style is stored with the video record and applied to its public title.
+- Updated public and Admin cache-busters and the setup guide.
+- Status: website/Admin/Worker source committed. The Cloudflare Worker update must be deployed before MP4 upload; then upload the supplied 71.6-second MP4 in Admin and publish it as the main Order Guide. Live playback remains to be verified by the owner.
