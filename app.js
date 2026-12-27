@@ -332,7 +332,11 @@ if (requestForm) {
       noImageMatches: "আপনার সার্চ বা ফিল্টারের সঙ্গে মেলে এমন কোনো ছবি পাওয়া যায়নি।",
       emptyVideos: "এখনো কোনো প্রকাশিত ভিডিও নেই। নতুন ভিডিও প্রকাশ করলে এখানে দেখা যাবে।",
       errorVideos: "ভিডিওগুলো লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে পেজটি রিফ্রেশ করুন।",
-      noVideoMatches: "আপনার সার্চ বা ফিল্টারের সঙ্গে মেলে এমন কোনো ভিডিও পাওয়া যায়নি।"
+      noVideoMatches: "আপনার সার্চ বা ফিল্টারের সঙ্গে মেলে এমন কোনো ভিডিও পাওয়া যায়নি।",
+      brokenImage: "এই ছবিটি এখন দেখানো যাচ্ছে না। পরে আবার চেষ্টা করুন।",
+      videoPreviewFallback: "Preview কাজ না করলে মূল ভিডিওটি খুলে দেখুন:",
+      videoPreviewError: "ভিডিও Preview লোড হয়নি। মূল ভিডিওটি খুলে দেখুন:",
+      openOriginalVideo: "মূল ভিডিও খুলুন ↗"
     } : {
       emptyImages: "No published photos yet. New photos will appear here after they are published.",
       errorImages: "Photos could not be loaded. Check your connection and refresh the page.",
@@ -340,7 +344,11 @@ if (requestForm) {
       noImageMatches: "No photos match your search or filter.",
       emptyVideos: "No published videos yet. New videos will appear here after they are published.",
       errorVideos: "Videos could not be loaded. Check your connection and refresh the page.",
-      noVideoMatches: "No videos match your search or filter."
+      noVideoMatches: "No videos match your search or filter.",
+      brokenImage: "This photo is unavailable right now. Please try again later.",
+      videoPreviewFallback: "If the preview does not work, open the original video:",
+      videoPreviewError: "The video preview could not load. Open the original video:",
+      openOriginalVideo: "Open original video ↗"
     };
   };
   const makeGalleryState = (kind, message) => {
@@ -419,6 +427,25 @@ if (requestForm) {
           (row.data.description ? '<p>' + esc(row.data.description) + '</p>' : "") +
           '<span class="public-gallery-open-label">SELECT TO VIEW FULL PHOTO ↗</span>' +
         '</div>';
+      const photoButton = item.querySelector(".public-gallery-zoom");
+      const photo = photoButton?.querySelector("img");
+      photo?.addEventListener("error", () => {
+        if (!photoButton || photoButton.dataset.failed === "true") return;
+        photoButton.dataset.failed = "true";
+        photoButton.disabled = true;
+        photoButton.classList.add("is-broken");
+        const fallback = document.createElement("span");
+        fallback.className = "public-gallery-image-fallback";
+        const icon = document.createElement("span");
+        icon.className = "public-gallery-image-fallback-icon";
+        icon.setAttribute("aria-hidden", "true");
+        icon.textContent = "▧";
+        const message = document.createElement("span");
+        message.textContent = galleryMessages().brokenImage;
+        fallback.append(icon, message);
+        photoButton.replaceChildren(fallback);
+        photoButton.setAttribute("aria-label", galleryMessages().brokenImage);
+      });
       imageList.appendChild(item);
     });
   };
@@ -477,7 +504,7 @@ if (requestForm) {
   };
 
   let videoPreviewDialog = null;
-  const openVideoPreview = (embedUrl, title) => {
+  const openVideoPreview = (embedUrl, title, originalUrl) => {
     if (!videoPreviewDialog) {
       videoPreviewDialog = document.createElement("dialog");
       videoPreviewDialog.className = "public-video-dialog";
@@ -494,22 +521,43 @@ if (requestForm) {
       frame.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
       frame.allowFullscreen = true;
       frame.referrerPolicy = "strict-origin-when-cross-origin";
+
+      const fallback = document.createElement("div");
+      fallback.className = "public-video-fallback";
+      const fallbackMessage = document.createElement("span");
+      const fallbackLink = document.createElement("a");
+      fallbackLink.target = "_blank";
+      fallbackLink.rel = "noopener noreferrer";
+      fallback.append(fallbackMessage, fallbackLink);
+
       head.append(heading, close);
-      videoPreviewDialog.append(head, frame);
+      videoPreviewDialog.append(head, frame, fallback);
       document.body.appendChild(videoPreviewDialog);
       close.addEventListener("click", () => videoPreviewDialog.close());
       videoPreviewDialog.addEventListener("click", event => {
         if (event.target === videoPreviewDialog) videoPreviewDialog.close();
       });
+      frame.addEventListener("error", () => {
+        fallback.classList.add("is-error");
+        fallbackMessage.textContent = galleryMessages().videoPreviewError;
+      });
       videoPreviewDialog.addEventListener("close", () => {
         frame.src = "about:blank";
         heading.textContent = "";
+        fallback.classList.remove("is-error");
       });
       videoPreviewDialog._heading = heading;
       videoPreviewDialog._frame = frame;
+      videoPreviewDialog._fallback = fallback;
+      videoPreviewDialog._fallbackMessage = fallbackMessage;
+      videoPreviewDialog._fallbackLink = fallbackLink;
     }
     videoPreviewDialog._heading.textContent = title;
     videoPreviewDialog._frame.title = title;
+    videoPreviewDialog._fallback.classList.remove("is-error");
+    videoPreviewDialog._fallbackMessage.textContent = galleryMessages().videoPreviewFallback;
+    videoPreviewDialog._fallbackLink.href = originalUrl;
+    videoPreviewDialog._fallbackLink.textContent = galleryMessages().openOriginalVideo;
     videoPreviewDialog._frame.src = embedUrl;
     videoPreviewDialog.showModal();
   };
@@ -569,7 +617,7 @@ if (requestForm) {
         preview.type = "button";
         preview.textContent = "▶ Preview";
         preview.setAttribute("aria-label", "Preview video: " + title);
-        preview.addEventListener("click", () => openVideoPreview(embedUrl, title));
+        preview.addEventListener("click", () => openVideoPreview(embedUrl, title, row.data.url));
         actions.appendChild(preview);
       }
       actions.appendChild(link);
