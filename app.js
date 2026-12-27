@@ -333,6 +333,10 @@ if (requestForm) {
       emptyVideos: "এখনো কোনো প্রকাশিত ভিডিও নেই। নতুন ভিডিও প্রকাশ করলে এখানে দেখা যাবে।",
       errorVideos: "ভিডিওগুলো লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে পেজটি রিফ্রেশ করুন।",
       noVideoMatches: "আপনার সার্চ বা ফিল্টারের সঙ্গে মেলে এমন কোনো ভিডিও পাওয়া যায়নি।",
+      viewPhoto: "বড় করে দেখুন: ",
+      closePhotoPreview: "ছবির Preview বন্ধ করুন",
+      previewVideo: "ভিডিও Preview দেখুন: ",
+      closeVideoPreview: "ভিডিও Preview বন্ধ করুন",
       brokenImage: "এই ছবিটি এখন দেখানো যাচ্ছে না। পরে আবার চেষ্টা করুন।",
       videoPreviewFallback: "Preview কাজ না করলে মূল ভিডিওটি খুলে দেখুন:",
       videoPreviewError: "ভিডিও Preview লোড হয়নি। মূল ভিডিওটি খুলে দেখুন:",
@@ -345,6 +349,10 @@ if (requestForm) {
       emptyVideos: "No published videos yet. New videos will appear here after they are published.",
       errorVideos: "Videos could not be loaded. Check your connection and refresh the page.",
       noVideoMatches: "No videos match your search or filter.",
+      viewPhoto: "View full-size photo: ",
+      closePhotoPreview: "Close photo preview",
+      previewVideo: "Preview video: ",
+      closeVideoPreview: "Close video preview",
       brokenImage: "This photo is unavailable right now. Please try again later.",
       videoPreviewFallback: "If the preview does not work, open the original video:",
       videoPreviewError: "The video preview could not load. Open the original video:",
@@ -366,13 +374,16 @@ if (requestForm) {
 
   imageList.addEventListener("click", (event) => {
     const trigger = event.target.closest(".public-gallery-zoom");
-    if (!trigger) return;
+    if (!trigger || trigger.disabled) return;
     const image = trigger.querySelector("img");
     if (!image || !galleryLightbox || !galleryLightboxImage) return;
+    galleryLightbox._opener = trigger;
     galleryLightboxImage.src = image.currentSrc || image.src;
     galleryLightboxImage.alt = image.alt;
     galleryLightboxTitle.textContent = image.alt || "Gallery photo";
+    closeGalleryLightbox.setAttribute("aria-label", galleryMessages().closePhotoPreview);
     galleryLightbox.showModal();
+    closeGalleryLightbox.focus();
   });
 
   closeGalleryLightbox?.addEventListener("click", () => galleryLightbox.close());
@@ -381,6 +392,8 @@ if (requestForm) {
   });
   galleryLightbox?.addEventListener("close", () => {
     galleryLightboxImage.removeAttribute("src");
+    if (galleryLightbox._opener?.isConnected) galleryLightbox._opener.focus();
+    galleryLightbox._opener = null;
   });
 
   const renderPublicGalleryImages = () => {
@@ -413,7 +426,7 @@ if (requestForm) {
       const label = ({certificates:"Certificate",updates:"Daily News",posts:"Blog",projects:"Project"})[row.type] || "Photo";
       item.innerHTML =
         '<div class="public-gallery-image-wrap">' +
-          '<button class="public-gallery-zoom" type="button" aria-label="View full photo: ' + esc(row.data.title || "Uploaded photo") + '">' +
+          '<button class="public-gallery-zoom" type="button" aria-haspopup="dialog" aria-controls="publicGalleryLightbox" aria-label="' + esc(galleryMessages().viewPhoto + (row.data.title || "Uploaded photo")) + '">' +
             '<img src="' + esc(row.data.imageUrl) + '" alt="' + esc(row.data.title || "Uploaded photo") + '" loading="lazy">' +
             '<span class="public-gallery-zoom-hint" aria-hidden="true">VIEW FULL PHOTO ↗</span>' +
           '</button>' +
@@ -508,13 +521,15 @@ if (requestForm) {
     if (!videoPreviewDialog) {
       videoPreviewDialog = document.createElement("dialog");
       videoPreviewDialog.className = "public-video-dialog";
+      videoPreviewDialog.id = "publicVideoPreviewDialog";
+      videoPreviewDialog.setAttribute("aria-modal", "true");
       const head = document.createElement("div");
       head.className = "public-video-dialog-head";
       const heading = document.createElement("h3");
       const close = document.createElement("button");
       close.className = "public-video-dialog-close";
       close.type = "button";
-      close.setAttribute("aria-label", "Close video preview");
+      close.setAttribute("aria-label", galleryMessages().closeVideoPreview);
       close.textContent = "×";
       const frame = document.createElement("iframe");
       frame.className = "public-video-frame";
@@ -529,7 +544,10 @@ if (requestForm) {
       fallbackLink.target = "_blank";
       fallbackLink.rel = "noopener noreferrer";
       fallback.append(fallbackMessage, fallbackLink);
+      fallback.setAttribute("aria-live", "polite");
 
+      heading.id = "publicVideoPreviewTitle";
+      videoPreviewDialog.setAttribute("aria-labelledby", heading.id);
       head.append(heading, close);
       videoPreviewDialog.append(head, frame, fallback);
       document.body.appendChild(videoPreviewDialog);
@@ -545,6 +563,8 @@ if (requestForm) {
         frame.src = "about:blank";
         heading.textContent = "";
         fallback.classList.remove("is-error");
+        if (videoPreviewDialog._opener?.isConnected) videoPreviewDialog._opener.focus();
+        videoPreviewDialog._opener = null;
       });
       videoPreviewDialog._heading = heading;
       videoPreviewDialog._frame = frame;
@@ -552,6 +572,7 @@ if (requestForm) {
       videoPreviewDialog._fallbackMessage = fallbackMessage;
       videoPreviewDialog._fallbackLink = fallbackLink;
     }
+    videoPreviewDialog._opener = document.activeElement;
     videoPreviewDialog._heading.textContent = title;
     videoPreviewDialog._frame.title = title;
     videoPreviewDialog._fallback.classList.remove("is-error");
@@ -559,7 +580,10 @@ if (requestForm) {
     videoPreviewDialog._fallbackLink.href = originalUrl;
     videoPreviewDialog._fallbackLink.textContent = galleryMessages().openOriginalVideo;
     videoPreviewDialog._frame.src = embedUrl;
+    videoPreviewDialog._frame.setAttribute("title", galleryMessages().previewVideo + title);
+    videoPreviewDialog.querySelector(".public-video-dialog-close").setAttribute("aria-label", galleryMessages().closeVideoPreview);
     videoPreviewDialog.showModal();
+    videoPreviewDialog.querySelector(".public-video-dialog-close").focus();
   };
 
   const videoSearch = $("#publicVideoSearch");
@@ -616,7 +640,9 @@ if (requestForm) {
         preview.className = "btn ghost";
         preview.type = "button";
         preview.textContent = "▶ Preview";
-        preview.setAttribute("aria-label", "Preview video: " + title);
+        preview.setAttribute("aria-label", galleryMessages().previewVideo + title);
+        preview.setAttribute("aria-haspopup", "dialog");
+        preview.setAttribute("aria-controls", "publicVideoPreviewDialog");
         preview.addEventListener("click", () => openVideoPreview(embedUrl, title, row.data.url));
         actions.appendChild(preview);
       }
