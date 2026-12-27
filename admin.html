@@ -89,10 +89,10 @@
           <option value="posts">Blog article</option>
         </select>
       </label>
-      <label>Title (English)<input name="title" maxlength="120" autocomplete="off"></label><label>Title (Bangla)<input name="titleBn" maxlength="120" autocomplete="off" lang="bn" placeholder="বাংলা শিরোনাম লিখুন"></label>
+      <div class="title-format-controls" aria-label="Title formatting"><span class="muted">Title style:</span><label><input type="checkbox" name="titleBold" checked> <b>B</b></label><label><input type="checkbox" name="titleUnderline"> <u>U</u></label><label><input type="checkbox" name="titleItalic"> <i>I</i></label></div><label>Title (English)<input name="title" maxlength="120" autocomplete="off"></label><label>Title (Bangla)<input name="titleBn" maxlength="120" autocomplete="off" lang="bn" placeholder="বাংলা শিরোনাম লিখুন"></label>
       <label id="descriptionField">Description (English)<textarea name="description" rows="3" maxlength="1200"></textarea></label><label id="descriptionBnField">Description (Bangla)<textarea name="descriptionBn" rows="3" maxlength="1200" lang="bn" placeholder="বাংলা বর্ণনা লিখুন"></textarea></label>
       <label id="urlField" hidden>Video link (YouTube / Vimeo / Google Drive / direct MP4, WebM, MOV URL)<input name="url" type="url" placeholder="https://..."></label><label id="videoThumbnailField" hidden>Video thumbnail / banner URL (optional)<input name="thumbnailUrl" type="url" placeholder="https://..."></label>
-      <label id="photoField" hidden>Image (JPG / PNG / WebP, max 5 MB; required for certificates)<input name="photo" type="file" accept="image/png,image/jpeg,image/webp"></label>
+      <label id="photoField" hidden>Image (JPG / PNG / WebP, max 5 MB; required for certificates)<input name="photo" type="file" accept="image/png,image/jpeg,image/webp"></label><label id="videoFileField" hidden>Upload MP4 video (max 50 MB)<input name="videoFile" type="file" accept="video/mp4,.mp4"></label><label id="orderGuideField" hidden><span><input type="checkbox" name="orderGuide" checked> Use this as the main How to Order video</span></label>
       <label for="publishState">Publishing status<select id="publishState" name="publishState"><option value="published">Published — visible on website</option><option value="draft">Draft — private</option></select></label>
       <div class="content-form-actions"><button id="previewContentBtn" class="btn ghost" type="button">Preview</button><button class="btn primary" type="submit">Save Content</button></div>
       <button id="cancelEditBtn" class="btn ghost" type="button" hidden>Cancel Edit</button>
@@ -182,4 +182,4 @@
   </div>
 </section>
 </main>
-<script type="module" src="admin.js?v=translation-locale-fallback-final-20261228"></script></body></html>
+<script type="module" src="admin.js?v=order-video-upload-bilingual-title-20261228"></script></body></html>
