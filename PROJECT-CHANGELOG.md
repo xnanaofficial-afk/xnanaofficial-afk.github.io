@@ -6,6 +6,12 @@ This file records website work so the owner can review changes later. “Impleme
 
 ## Latest work
 
+### Admin Dashboard — translation overview
+- Added dashboard-wide translation totals for published and draft content collections: both languages complete, English only, Bangla only, partial translation, and missing title.
+- Reuses the dashboard's existing Firestore collection reads; no extra database requests or data migrations.
+- Added responsive summary cards for desktop and mobile.
+- Status: Code committed; live dashboard counts and layout still need owner testing.
+
 ### Admin — bilingual translation status
 - Added a per-item translation status to Manage Existing Content: English + Bangla complete, English only, Bangla only, or partial translation.
 - Added a translation-status filter and live counts that follow the current title/description search and content-type filter.
