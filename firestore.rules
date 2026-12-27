@@ -24,17 +24,31 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
-    // Shared counter that hands out the next order serial number (starts at 15).
-    // Visitors may only read it, or move it forward by exactly 1 when they place an order.
+    // The public order counter can only move forward together with the
+    // matching order document in the same atomic transaction.
+    function orderCreatedInSameCommit(orderId, serial) {
+      return orderId is string &&
+        orderId.size() > 0 &&
+        getAfter(/databases/$(database)/documents/orders/$(orderId)).data.serial == serial &&
+        getAfter(/databases/$(database)/documents/orders/$(orderId)).data.status == 'new';
+    }
+
     match /meta/orderCounter {
       allow read: if true;
       allow create: if
-        request.resource.data.keys().hasOnly(['next']) &&
-        request.resource.data.next == 16;
+        request.resource.data.keys().hasOnly(['next','lastSerial','lastOrderId']) &&
+        request.resource.data.keys().hasAll(['next','lastSerial','lastOrderId']) &&
+        request.resource.data.next == 16 &&
+        request.resource.data.lastSerial == 15 &&
+        orderCreatedInSameCommit(request.resource.data.lastOrderId, 15);
       allow update: if
-        request.resource.data.keys().hasOnly(['next']) &&
+        request.resource.data.keys().hasOnly(['next','lastSerial','lastOrderId']) &&
+        request.resource.data.keys().hasAll(['next','lastSerial','lastOrderId']) &&
         resource.data.next is int &&
-        request.resource.data.next == resource.data.next + 1;
+        request.resource.data.next is int &&
+        request.resource.data.next == resource.data.next + 1 &&
+        request.resource.data.lastSerial == resource.data.next &&
+        orderCreatedInSameCommit(request.resource.data.lastOrderId, resource.data.next);
       allow delete: if false;
     }
 
@@ -51,7 +65,10 @@ service cloud.firestore {
         request.resource.data.contact is string &&
         request.resource.data.contact.size() > 0 && request.resource.data.contact.size() <= 150 &&
         request.resource.data.status == 'new' &&
-        request.resource.data.createdAt == request.time;
+        request.resource.data.createdAt == request.time &&
+        getAfter(/databases/$(database)/documents/meta/orderCounter).data.lastOrderId == orderId &&
+        getAfter(/databases/$(database)/documents/meta/orderCounter).data.lastSerial == request.resource.data.serial &&
+        getAfter(/databases/$(database)/documents/meta/orderCounter).data.next == request.resource.data.serial + 1;
       allow read, update, delete: if isAdmin();
     }
 
