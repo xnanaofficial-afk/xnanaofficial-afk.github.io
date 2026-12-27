@@ -333,3 +333,12 @@ This file records website work so the owner can review changes later. “Impleme
 - Fixed schedule validation for Bangladesh local times between 12:00 AM and 5:59 AM. These times correctly convert to the previous UTC calendar date, so validation now round-trips through the Asia/Dhaka timezone instead of incorrectly comparing UTC calendar dates.
 - Added a valid day-of-month check before creating the scheduled timestamp.
 - Status: source-level checks completed; authenticated live activation still requires a signed-in Admin browser session.
+
+
+## Maintenance Page — green gear technology redesign
+- Redesigned the public maintenance experience around the supplied computer-technology landing-page reference: black canvas, vivid green accents, left-side maintenance copy and a large right-side technology panel.
+- Added an original CSS gear cluster with multiple rotating gears, green circuit-board grid, scanning/data-flow accents, floating binary details, glowing XNANA core, and entrance/text animations.
+- Re-styled the countdown, support panel, status indicators, and footer to match the green/black technology direction.
+- Kept the existing Firestore maintenance status, countdown data bindings, schedule, visitor refresh, and automatic reopening logic unchanged.
+- Added responsive stacked layout for tablets and phones, plus reduced-motion handling.
+- Status: Source committed; visual appearance and animation still require owner live-browser confirmation.
