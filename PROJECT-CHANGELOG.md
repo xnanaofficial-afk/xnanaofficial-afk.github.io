@@ -6,6 +6,14 @@ This file records website work so the owner can review changes later. “Impleme
 
 ## Latest work
 
+### Admin & Public Website — bilingual content management
+- Added separate English and Bangla title and description fields to the Admin Content Manager.
+- Existing single-language posts remain compatible: their original `title` and `description` values are preserved and used as a fallback until a translation is entered.
+- Saves both language variants while retaining the legacy fields used by older site data.
+- Public Certificates, Daily News, Blog posts, work-video titles, and Gallery items now select the matching language; switching language updates visible content without reloading.
+- Gallery search and Admin content/media search check both English and Bangla titles and descriptions.
+- Status: Code committed and source-verified; owner should test new bilingual posts and existing legacy posts on the live website.
+
 ### Website — circular real-logo loading animation refinement
 - Replaced the plain X text with the repository's actual `logo-mark.png` image, centered and contained inside a circular neon frame without cropping.
 - Rebuilt the loader around concentric circular orbits, orbiting light points, a soft center pulse, and a smoother loading beam.
@@ -172,6 +180,9 @@ This file records website work so the owner can review changes later. “Impleme
 - [ ] Test Media Library preview and search.
 - [ ] Test certificate, Daily News, and Blog image uploads.
 - [ ] Test a reaction on a Daily News or Blog post.
+- [ ] Create a Daily News item with both English and Bangla title/description, then switch languages on the public site.
+- [ ] Repeat the bilingual test for a Blog post and a work video title.
+- [ ] Edit an older single-language post, add its second-language translation, and confirm its image and publish status remain unchanged.
 - [ ] Test contact form submission and confirm the message appears in Admin Inbox.
 - [ ] Check dashboard totals and inbox read/new controls.
 
