@@ -40,7 +40,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <script>document.documentElement.classList.add("js");try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
-  <link rel="stylesheet" href="styles.css?v=public-gallery-filter-20261227">
+  <link rel="stylesheet" href="styles.css?v=public-video-filter-20261227">
 </head>
 <body>
   <div class="scanlines" aria-hidden="true"></div>
@@ -251,6 +251,18 @@
       </div>
       <div class="public-gallery-group">
         <div class="public-gallery-subheading"><h3 data-en="All Videos" data-bn="সব ভিডিও">All Videos</h3><span id="publicVideoCount" class="media-count">0 videos</span></div>
+        <div class="public-gallery-filters public-video-filters" aria-label="Filter gallery videos">
+          <label class="public-gallery-search-label" for="publicVideoSearch" data-en="Search videos" data-bn="ভিডিও খুঁজুন">Search videos</label>
+          <input id="publicVideoSearch" class="public-gallery-search" type="search" placeholder="Search by title or description…" data-en-placeholder="Search by title or description…" data-bn-placeholder="শিরোনাম বা বিবরণ দিয়ে খুঁজুন…" autocomplete="off">
+          <label class="public-gallery-filter-label" for="publicVideoSource" data-en="Video source" data-bn="ভিডিওর উৎস">Video source</label>
+          <select id="publicVideoSource" class="public-gallery-type">
+            <option value="all" data-en="All sources" data-bn="সব উৎস">All sources</option>
+            <option value="youtube">YouTube</option>
+            <option value="vimeo">Vimeo</option>
+            <option value="drive">Google Drive</option>
+            <option value="other" data-en="Other sources" data-bn="অন্যান্য উৎস">Other sources</option>
+          </select>
+        </div>
         <div id="publicVideoGallery" class="public-gallery-list" aria-live="polite"><p class="muted">Loading videos…</p></div>
       </div>
     </section>
@@ -293,6 +305,6 @@
   </main>
 
   <footer><a class="brand" href="#home"><img class="brand-logo" src="logo-mark.png" alt="" width="36" height="36" loading="lazy"><span>XNANA<span class="green">.SEC</span></span></a><p>© <span id="year"></span> MD Arman Islam Shanto. <span data-en="Built with care." data-bn="যত্ন নিয়ে তৈরি।">Built with care.</span></p><span></span></footer>
-  <script type="module" src="app.js?v=public-gallery-filter-20261227"></script>
+  <script type="module" src="app.js?v=public-video-filter-20261227"></script>
 </body>
 </html>
