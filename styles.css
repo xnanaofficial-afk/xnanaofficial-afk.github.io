@@ -494,3 +494,36 @@
   .public-gallery-zoom.is-broken{min-height:180px}
   .public-video-fallback{align-items:flex-start;flex-direction:column}
 }
+
+
+/* Public Gallery keyboard focus and accessible controls */
+.public-gallery-zoom:focus-visible,
+.public-gallery-video-actions .btn:focus-visible,
+.public-gallery-lightbox-close:focus-visible,
+.public-video-dialog-close:focus-visible,
+.public-video-fallback a:focus-visible{
+  outline:3px solid var(--green);
+  outline-offset:4px;
+  box-shadow:0 0 0 2px var(--bg),0 0 0 6px #45f58a44;
+}
+.public-gallery-lightbox-close,
+.public-video-dialog-close{
+  min-width:44px;
+  min-height:44px;
+}
+.public-gallery-video-actions .btn{
+  min-height:44px;
+}
+.public-gallery-image-fallback{
+  cursor:not-allowed;
+}
+@media(forced-colors:active){
+  .public-gallery-zoom:focus-visible,
+  .public-gallery-video-actions .btn:focus-visible,
+  .public-gallery-lightbox-close:focus-visible,
+  .public-video-dialog-close:focus-visible,
+  .public-video-fallback a:focus-visible{
+    outline:3px solid Highlight;
+    box-shadow:none;
+  }
+}
