@@ -290,3 +290,12 @@ This file records website work so the owner can review changes later. “Impleme
 - Made the countdown interval safe when the scheduled reopening time is reached between the initial Firestore check and the first timer tick.
 - The countdown now clears an initialized timer safely and avoids creating a new interval when the end time has already passed.
 - Status: source committed; browser end-to-end testing still requires Firebase Rules publication and owner testing.
+
+
+## Maintenance Mode — date/time picker and persistent status verification
+- Replaced the single browser-dependent datetime field with separate date, hour, minute, and AM/PM selectors.
+- All selected and displayed schedule values are converted explicitly using Bangladesh time (Asia/Dhaka, UTC+06:00), independent of the device timezone.
+- Changed the public maintenance gate to remain visible when the Firestore status request fails or times out; it retries automatically instead of briefly exposing the main website.
+- Added a clear verification/retry message for temporary service errors and kept the animated maintenance screen active until Firestore confirms maintenance is OFF or the scheduled end time has passed.
+- Updated public and Admin asset cache-busters.
+- Status: Code committed; live maintenance activation, countdown, date/time selection, and automatic reopening require owner testing.
