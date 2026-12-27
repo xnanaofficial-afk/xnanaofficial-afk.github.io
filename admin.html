@@ -51,7 +51,7 @@
     <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
       <h3>01 / Content Manager</h3>
     </div>
-    <p class="muted">Add a certificate photo, a work-sample video link, a project, a blog article, or a daily update. Items appear on the public site right away.</p>
+    <p class="muted">Add content in English and Bangla. The public website displays the matching language and keeps older posts working.</p>
 
     <form id="contentForm" class="contact-form">
       <label>Content type
@@ -63,8 +63,8 @@
           <option value="posts">Blog article</option>
         </select>
       </label>
-      <label>Title<input name="title" required maxlength="120"></label>
-      <label id="descriptionField">Short description<textarea name="description" rows="3" maxlength="1200"></textarea></label>
+      <label>Title (English)<input name="title" maxlength="120" autocomplete="off"></label><label>Title (Bangla)<input name="titleBn" maxlength="120" autocomplete="off" lang="bn" placeholder="বাংলা শিরোনাম লিখুন"></label>
+      <label id="descriptionField">Description (English)<textarea name="description" rows="3" maxlength="1200"></textarea></label><label id="descriptionBnField">Description (Bangla)<textarea name="descriptionBn" rows="3" maxlength="1200" lang="bn" placeholder="বাংলা বর্ণনা লিখুন"></textarea></label>
       <label id="urlField" hidden>Video link (YouTube / Google Drive / any URL)<input name="url" type="url" placeholder="https://..."></label>
       <label id="photoField" hidden>Image (JPG / PNG / WebP, max 5 MB; required for certificates)<input name="photo" type="file" accept="image/png,image/jpeg,image/webp"></label>
       <label for="publishState">Publishing status<select id="publishState" name="publishState"><option value="published">Published — visible on website</option><option value="draft">Draft — private</option></select></label>
@@ -140,4 +140,4 @@
   </div>
 </section>
 </main>
-<script type="module" src="admin.js?v=admin-notifications-20261227"></script></body></html>
+<script type="module" src="admin.js?v=bilingual-content-20261227"></script></body></html>
