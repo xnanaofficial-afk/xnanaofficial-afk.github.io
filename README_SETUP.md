@@ -98,7 +98,9 @@ The **Request a Service** section lets a visitor pick a service, enter their nam
 - To get real, increasing order numbers:
   1. In Cloud Firestore, create a document at path `meta/orderCounter` with one field: `next` (type: number) = `15`.
   2. Make sure the `firestore.rules` from this ZIP are published (they already include the rules for `orders` and `meta/orderCounter`).
-  3. Every confirmed request is also saved to the `orders` collection (serial, service, name, contact, status) — you can read these from the Firebase Console, or build a small admin view later to list them.
+  3. Every confirmed request is also saved to the `orders` collection (serial, service, name, contact, status) — the website writes the order and increments `meta/orderCounter` together in one Firestore transaction.
+  4. The published `firestore.rules` require the matching order document and counter increment to appear in the same atomic transaction. This prevents a visitor from increasing the serial counter without creating an order.
+  5. The first public order uses serial `#15`; the counter document stores the next available serial. If the counter document is absent, the first successful order creates it automatically.
 - **Important about WhatsApp:** a free "click-to-chat" link (`wa.me`) can only *open* WhatsApp with the message already typed — the visitor still has to tap **Send** themselves. There is no free way to make it send automatically; that needs the paid WhatsApp Business API with a verified business account.
 - To change the WhatsApp number, edit the `WHATSAPP_NUMBER` constant near the top of the "Request-a-service form" section in `app.js`.
 - To add, remove or edit the listed services, edit the `.service-option` blocks inside the `id="request"` section of `index.html`.
