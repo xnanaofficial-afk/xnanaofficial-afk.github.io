@@ -928,3 +928,73 @@
 #orderTutorialVoice{min-height:42px}
 #orderTutorialVoice:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:620px){.order-tutorial-buttons{flex-wrap:wrap}.order-tutorial-buttons button{flex:1 1 auto}}
+
+
+/* XNANA / custom maintenance command center */
+html.maintenance-checking body > :not(#maintenanceScreen),
+html.maintenance-active body > :not(#maintenanceScreen){display:none!important}
+#maintenanceScreen{display:none}
+html.maintenance-checking #maintenanceScreen,
+html.maintenance-active #maintenanceScreen{display:grid}
+.maintenance-screen{position:fixed;inset:0;z-index:20000;min-height:100vh;min-height:100svh;overflow:auto;box-sizing:border-box;grid-template-rows:auto 1fr auto auto;gap:clamp(22px,4vh,44px);padding:clamp(20px,4vw,54px) clamp(20px,7vw,100px);background:#070912;color:#eef6ff;font-family:'Space Grotesk',sans-serif;isolation:isolate}
+.maintenance-screen:before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse at 78% 48%,#18234b99 0,transparent 38%),radial-gradient(ellipse at 18% 82%,#073e4780 0,transparent 38%),linear-gradient(135deg,#070912,#090e1b 55%,#080b15)}
+.maintenance-noise{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.12;background-image:linear-gradient(#5ce9ff0c 1px,transparent 1px),linear-gradient(90deg,#5ce9ff0c 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(90deg,black,transparent 85%)}
+.maintenance-topline,.maintenance-footer{display:flex;justify-content:space-between;align-items:center;gap:16px;color:#8191ac;font:10px 'DM Mono',monospace;letter-spacing:1.7px}
+.maintenance-topline>span:first-child{display:flex;align-items:center;gap:10px;color:#d9e9ff}
+.maintenance-live-dot,.maintenance-footer i{width:7px;height:7px;border-radius:50%;background:#49e6cb;box-shadow:0 0 14px #49e6cb;display:inline-block}
+.maintenance-layout{width:min(100%,1280px);margin:auto;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(28px,6vw,100px)}
+.maintenance-copy{max-width:620px;position:relative;z-index:2}
+.maintenance-index{font:11px 'DM Mono',monospace;letter-spacing:2.4px;color:#5ce9ff;margin:0 0 22px}
+.maintenance-copy h1{font-size:clamp(42px,6.2vw,86px);line-height:.94;letter-spacing:-.065em;margin:0;font-weight:700}
+.maintenance-copy h1 em{font-style:normal;color:#65e9db;text-shadow:0 0 34px #37d7d755}
+.maintenance-description{max-width:520px;color:#9aa9c2;font-size:clamp(14px,1.25vw,17px);line-height:1.8;margin:26px 0 30px}
+.maintenance-return{display:flex;align-items:center;gap:12px;color:#5ce9ff;font:10px 'DM Mono',monospace;letter-spacing:1.8px}
+.maintenance-return-line{width:42px;height:1px;background:#5ce9ff;box-shadow:0 0 12px #5ce9ff}
+.maintenance-date{display:grid;gap:7px;margin-top:22px;padding-left:14px;border-left:1px solid #31516a}
+.maintenance-date span{font:9px 'DM Mono',monospace;color:#7387a3;letter-spacing:1.7px}
+.maintenance-date strong{font:500 14px 'DM Mono',monospace;color:#d8e8fa}
+.maintenance-instrument{position:relative;justify-self:center;display:grid;place-items:center;width:min(42vw,490px);aspect-ratio:1;border-radius:50%;isolation:isolate}
+.maintenance-instrument:before{content:"";position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle,#163c5b88,#10233c22 56%,transparent 72%);filter:blur(8px)}
+.maintenance-orbit{position:absolute;border:1px solid #5ce9ff35;border-radius:50%;inset:5%;animation:maintenance-spin 34s linear infinite}
+.maintenance-orbit-a{border-style:dashed;border-color:#5ce9ff50;inset:4%}
+.maintenance-orbit-b{inset:15%;border-color:#a78bfa55;animation-direction:reverse;animation-duration:26s}
+.maintenance-orbit-c{inset:26%;border-color:#5ce9ff30;animation-duration:18s}
+.maintenance-orbit-a:before,.maintenance-orbit-b:after{content:"";position:absolute;width:8px;height:8px;border-radius:50%;background:#5ce9ff;box-shadow:0 0 18px #5ce9ff;top:12%;left:13%}
+.maintenance-orbit-b:after{background:#b49cff;box-shadow:0 0 18px #b49cff;top:auto;left:auto;bottom:12%;right:13%;width:6px;height:6px}
+.maintenance-crosshair{position:absolute;background:#5ce9ff1a}
+.maintenance-crosshair-h{width:100%;height:1px}.maintenance-crosshair-v{height:100%;width:1px}
+.maintenance-reactor{position:relative;display:grid;place-items:center;width:38%;aspect-ratio:1;border:1px solid #5ce9ff75;border-radius:50%;background:radial-gradient(circle,#132e43 0,#091321 67%);box-shadow:0 0 0 12px #5ce9ff08,0 0 0 28px #5ce9ff05,0 0 65px #38cce633,inset 0 0 35px #5ce9ff22;animation:maintenance-breathe 4s ease-in-out infinite}
+.maintenance-reactor:before,.maintenance-reactor:after{content:"";position:absolute;inset:-12px;border:1px solid #5ce9ff35;border-radius:50%;border-left-color:transparent;border-right-color:transparent;animation:maintenance-spin 12s linear infinite}
+.maintenance-reactor:after{inset:-23px;border-color:#a78bfa30;border-top-color:transparent;animation-direction:reverse;animation-duration:18s}
+.maintenance-reactor-inner{display:grid;justify-items:center;gap:4px}
+.maintenance-reactor-inner img{width:clamp(48px,6vw,82px);height:auto;object-fit:contain;filter:drop-shadow(0 0 15px #5ce9ff99)}
+.maintenance-reactor-inner span{font:600 11px 'DM Mono',monospace;letter-spacing:3px;color:#e7f5ff}
+.maintenance-reactor-inner small{font:8px 'DM Mono',monospace;letter-spacing:2px;color:#5ce9ff}
+.maintenance-orbit-label,.maintenance-coordinate{position:absolute;font:9px 'DM Mono',monospace;letter-spacing:1.5px;color:#819ab8}
+.maintenance-orbit-label b{color:#5ce9ff;font-weight:500;margin-left:7px}
+.label-top{top:8%;left:50%;transform:translateX(-50%);white-space:nowrap}.label-bottom{bottom:7%;left:50%;transform:translateX(-50%);white-space:nowrap}
+.coordinate-one{left:0;top:50%}.coordinate-two{right:0;top:50%}
+.maintenance-countdown-wrap{width:min(100%,900px);margin:0 auto;padding:clamp(18px,3vw,30px) clamp(18px,4vw,42px);border:1px solid #31445e;background:linear-gradient(110deg,#0c1524eF,#101b2ceF);box-shadow:0 20px 80px #0005;position:relative}
+.maintenance-countdown-wrap:before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:linear-gradient(transparent,#5ce9ff,#a78bfa,transparent);box-shadow:0 0 16px #5ce9ff}
+.maintenance-countdown-heading{display:flex;justify-content:space-between;color:#7f93b1;font:9px 'DM Mono',monospace;letter-spacing:2px;margin-bottom:18px}
+.maintenance-countdown{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;align-items:center;gap:clamp(8px,2vw,24px);text-align:center}
+.maintenance-countdown>div{display:grid;gap:5px}.maintenance-countdown strong{font:500 clamp(30px,5vw,58px) 'DM Mono',monospace;letter-spacing:-3px;color:#e8f7ff;text-shadow:0 0 25px #5ce9ff30;font-variant-numeric:tabular-nums}
+.maintenance-countdown>div span{font:8px 'DM Mono',monospace;letter-spacing:2px;color:#5ce9ff}
+.maintenance-countdown>i{font:26px 'DM Mono',monospace;color:#526782;font-style:normal;transform:translateY(-7px)}
+.maintenance-message{text-align:center;color:#899bb5;font-size:12px;margin:18px 0 0}
+.maintenance-footer{padding-top:18px;border-top:1px solid #26364b;font-size:8px;letter-spacing:1.3px}
+.maintenance-footer>span:nth-child(2){display:flex;align-items:center;gap:9px;color:#9fb2ca}
+@keyframes maintenance-spin{to{transform:rotate(360deg)}}
+@keyframes maintenance-breathe{50%{box-shadow:0 0 0 18px #5ce9ff08,0 0 0 36px #5ce9ff04,0 0 85px #38cce655,inset 0 0 45px #5ce9ff30}}
+@media(max-width:760px){.maintenance-screen{gap:24px;padding:20px 20px 16px}.maintenance-layout{grid-template-columns:1fr;gap:4px;text-align:center}.maintenance-copy{margin:auto}.maintenance-index{font-size:9px;margin-bottom:14px}.maintenance-copy h1{font-size:clamp(38px,11vw,62px)}.maintenance-description{font-size:13px;line-height:1.65;margin:17px auto 18px}.maintenance-return{justify-content:center}.maintenance-date{justify-items:center;border-left:0;border-top:1px solid #31516a;padding:12px 0 0;margin:14px 0 0}.maintenance-instrument{width:min(72vw,310px);margin:0 auto}.maintenance-countdown-wrap{padding:17px 12px}.maintenance-countdown{gap:5px}.maintenance-countdown strong{font-size:clamp(25px,8vw,38px);letter-spacing:-2px}.maintenance-countdown>div span{font-size:7px;letter-spacing:1px}.maintenance-countdown>i{font-size:17px}.maintenance-countdown-heading{font-size:8px}.maintenance-footer{flex-wrap:wrap;justify-content:center;text-align:center}.maintenance-footer>span{width:100%;justify-content:center}.maintenance-orbit-label{font-size:8px}}
+@media(prefers-reduced-motion:reduce){.maintenance-orbit,.maintenance-reactor,.maintenance-reactor:before,.maintenance-reactor:after{animation:none}}
+.maintenance-admin-panel{margin:0 0 22px;padding:clamp(20px,3vw,30px);border:1px solid #267e88;background:radial-gradient(circle at 100% 0,#123342 0,transparent 38%),linear-gradient(135deg,#0a1421,#0b101b);color:#eaf6ff;box-shadow:0 15px 55px #0002}
+.maintenance-admin-heading{display:flex;justify-content:space-between;align-items:center;gap:20px}.maintenance-admin-heading h3{margin:5px 0 8px}.maintenance-admin-heading .muted{max-width:620px;margin:0;color:#91a4ba}
+.maintenance-admin-orb{width:64px;height:64px;display:grid;place-items:center;border:1px solid #48d9d1;border-radius:50%;box-shadow:0 0 30px #31c8d433;flex:none}.maintenance-admin-orb img{object-fit:contain;filter:drop-shadow(0 0 8px #4fe7e0)}
+.maintenance-admin-grid{display:grid;grid-template-columns:minmax(180px,.7fr) minmax(260px,1.3fr);gap:16px;margin:24px 0}
+.maintenance-admin-status,.maintenance-admin-date{display:grid;align-content:center;gap:8px;padding:16px;border:1px solid #28445b;background:#0b1a29;color:#cfe4f6;font:10px 'DM Mono',monospace;letter-spacing:1px}
+.maintenance-admin-status strong{font-size:14px;color:#67e8f9}.maintenance-admin-status strong.is-active{color:#fbbf24}.maintenance-admin-status small{font:11px 'Space Grotesk',sans-serif;color:#91a4ba;letter-spacing:0}
+.maintenance-admin-date input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #34516a;background:#07111e;color:#eaf6ff;font:14px 'DM Mono',monospace}
+.maintenance-admin-actions{display:flex;gap:10px;flex-wrap:wrap}.maintenance-admin-actions button:disabled{opacity:.55;cursor:wait}
+.maintenance-admin-note{font-size:11px;line-height:1.6;color:#8fa2b9;margin:16px 0 0}
+@media(max-width:620px){.maintenance-admin-grid{grid-template-columns:1fr}.maintenance-admin-heading{align-items:flex-start}.maintenance-admin-orb{width:48px;height:48px}.maintenance-admin-actions>*{width:100%;text-align:center}}
