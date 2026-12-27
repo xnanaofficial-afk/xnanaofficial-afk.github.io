@@ -413,3 +413,13 @@ This file records website work so the owner can review changes later. “Impleme
 - Starting a new request clears the previous fallback URL so an old order link is never reused.
 - Updated the public app.js cache-buster.
 - Status: Source committed and syntax/structure checked; browser language-toggle test remains pending.
+
+
+## ImageKit Upload Worker — file-content validation
+- Added file-signature checks for JPEG, PNG, and WebP, so a renamed or spoofed MIME type is not enough to pass the upload allow-list.
+- Added an early Content-Length check to reject obviously oversized multipart requests before parsing the upload body.
+- Normalized stored filenames to a safe base name and a file extension that matches the verified image MIME type.
+- Added no-store and nosniff response headers and require ImageKit to return a valid HTTPS image URL before reporting upload success.
+- Documented Worker environment variables, secret handling, and the manual Cloudflare Dashboard deployment step in README_SETUP.md.
+- Did not change any existing Cloudflare secrets, Worker environment settings, or paid services.
+- Status: Source committed and syntax/logic checks pending; Cloudflare Worker must be updated and deployed from the new repository source before these protections are active.
