@@ -261,3 +261,17 @@
 
 /* Public gallery video search and source filters */
 .public-video-filters{margin-top:0}
+
+/* Refined public video cards */
+.public-gallery-video{position:relative;grid-template-columns:minmax(0,1fr) auto;gap:20px;padding:20px 22px;border-left:3px solid var(--green);border-radius:2px;background:linear-gradient(115deg,var(--panel),color-mix(in srgb,var(--panel) 88%,var(--green) 12%));box-shadow:0 8px 26px #0002;transition:border-color .2s,transform .2s,box-shadow .2s}
+.public-gallery-video:hover{transform:translateY(-2px);border-left-color:var(--green);box-shadow:0 12px 30px #0004}
+.public-video-card-meta{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.public-gallery-video .manage-type{display:inline-flex;align-items:center;min-height:24px;padding:4px 8px;border:1px solid var(--line);font-size:10px;letter-spacing:.08em}
+.public-video-source-tag{display:inline-flex;align-items:center;min-height:24px;padding:4px 9px;border:1px solid color-mix(in srgb,var(--green) 45%,var(--line));color:var(--green);font:10px 'DM Mono',monospace;letter-spacing:.05em;text-transform:uppercase}
+.public-gallery-video .public-gallery-copy h3{font-size:clamp(17px,2vw,21px);line-height:1.35}
+.public-gallery-video .public-gallery-copy p{max-width:72ch;line-height:1.65}
+.public-gallery-video-actions{justify-content:flex-end;min-width:190px}
+.public-gallery-video-actions .btn{min-height:42px;padding:10px 14px}
+.public-gallery-video-actions .btn.primary{box-shadow:0 5px 16px #0003}
+@media(max-width:680px){.public-gallery-video{gap:14px;padding:15px}.public-gallery-video-actions{min-width:0;width:100%;justify-content:flex-start}.public-gallery-video-actions .btn{flex:1;justify-content:center}.public-gallery-video .public-gallery-copy h3{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.public-gallery-video{transition:none}.public-gallery-video:hover{transform:none}}
