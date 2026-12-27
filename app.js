@@ -62,6 +62,7 @@ const applyLanguage = () => {
   document.documentElement.lang = language;
   $("#langToggle").textContent = language === "en" ? "বাংলা" : "English";
   document.querySelectorAll("[data-en][data-bn]").forEach(el => { el.textContent = el.dataset[language]; });
+  document.querySelectorAll("[data-en-placeholder][data-bn-placeholder]").forEach(el => { el.placeholder = el.dataset[language + "Placeholder"]; });
   setStatus(lastStatus);
   setReqStatus(lastReqStatus, lastReqNumber);
 };
