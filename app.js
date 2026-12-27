@@ -319,14 +319,25 @@ if (requestForm) {
     try {
       if (db) {
         const counterRef = doc(db, "meta", "orderCounter");
+        // Pre-create the order reference, then commit the serial and order together.
+        // A failed order write can no longer consume a number from the shared counter.
+        const orderRef = doc(collection(db, "orders"));
         serial = await runTransaction(db, async (tx) => {
           const snap = await tx.get(counterRef);
-          const current = snap.exists() && typeof snap.data().next === "number" ? snap.data().next : 15;
+          const current = snap.exists() ? snap.data().next : 15;
+          if (!Number.isSafeInteger(current) || current < 15 || current >= Number.MAX_SAFE_INTEGER) {
+            throw new Error("The order counter is not a valid safe integer.");
+          }
           tx.set(counterRef, { next: current + 1 }, { merge: true });
+          tx.set(orderRef, {
+            serial: current,
+            service,
+            name,
+            contact,
+            createdAt: serverTimestamp(),
+            status: "new"
+          });
           return current;
-        });
-        await addDoc(collection(db, "orders"), {
-          serial, service, name, contact, createdAt: serverTimestamp(), status: "new"
         });
       }
     } catch (error) {
