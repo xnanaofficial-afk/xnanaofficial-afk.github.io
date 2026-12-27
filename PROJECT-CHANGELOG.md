@@ -284,3 +284,9 @@ This file records website work so the owner can review changes later. “Impleme
 - Preserved the existing animation and reduced-motion behavior.
 - Updated the stylesheet cache-buster.
 - Status: source committed; responsive visual testing remains pending.
+
+
+## Maintenance Countdown Edge-Case Fix
+- Made the countdown interval safe when the scheduled reopening time is reached between the initial Firestore check and the first timer tick.
+- The countdown now clears an initialized timer safely and avoids creating a new interval when the end time has already passed.
+- Status: source committed; browser end-to-end testing still requires Firebase Rules publication and owner testing.
