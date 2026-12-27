@@ -431,3 +431,12 @@ This file records website work so the owner can review changes later. “Impleme
 - Clarified that Firebase Storage and the legacy storage.rules file are not required for the current image upload path.
 - Documented JPG/PNG/WebP format limits and the 5 MB upload cap in the photo/video explanation.
 - Status: README content updated; Worker security source is committed separately but still needs manual deployment in Cloudflare.
+
+## Maintenance Screen — remove false outage flash and reactor label
+- Removed the startup maintenance-checking class so the maintenance page is not shown while Firestore is still checking its setting.
+- The maintenance screen now appears only after Firestore explicitly confirms maintenance is enabled with a valid future end time.
+- If the maintenance status request fails while the site is not already in maintenance mode, the normal website remains visible and the check retries in the background.
+- If maintenance is already active, a failed refresh does not prematurely dismiss the active maintenance screen.
+- Removed the “XNANA / CORE / 01” label from the center reactor while preserving the animated gear/core artwork.
+- Refreshed the public app and stylesheet cache-busters.
+- Status: source committed; verify on the live site with maintenance OFF and ON, including a slow connection.
