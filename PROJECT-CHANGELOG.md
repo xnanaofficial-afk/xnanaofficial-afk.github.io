@@ -6,6 +6,15 @@ This file records website work so the owner can review changes later. “Impleme
 
 ## Latest work
 
+### Public Gallery — keyboard and screen-reader accessibility
+- Added explicit dialog relationships and descriptive accessible names to photo zoom and video Preview buttons.
+- Opening a photo or video preview now moves keyboard focus to its Close button; closing the dialog returns focus to the button that opened it.
+- Kept native dialog Escape-key behavior and added explicit modal semantics and a live announcement area for video preview fallback messages.
+- Strengthened visible keyboard focus indicators and made dialog/action controls easier to target.
+- Added high-contrast-mode focus styling and kept reduced-motion preferences respected.
+- Status: Implemented and committed; manual keyboard and screen-reader review still needs owner testing.
+
+
 ### Public Gallery — broken media fallbacks
 - Added an in-card fallback when a published photo URL fails to load; the failed image control is disabled so it cannot open an empty lightbox.
 - Added a visible “open original video” option inside the in-page video preview, so visitors still have a direct route to YouTube, Vimeo, or Google Drive if an embedded preview does not work.
