@@ -1490,3 +1490,75 @@ html.maintenance-active #maintenanceScreen{display:grid}
   .maintenance-binary,.maintenance-live-dot,.maintenance-footer i,.maintenance-help-button,
   .maintenance-countdown strong{animation:none!important;transition:none!important}
 }
+
+
+/* Maintenance overlap fix — intrinsic rows, clean heading and compact desktop composition */
+.maintenance-screen{
+  height:100vh;
+  height:100svh;
+  min-height:100svh;
+  grid-template-rows:auto auto auto auto auto;
+  align-content:start;
+  gap:clamp(8px,1.35vh,13px);
+  overflow-x:hidden;
+  overflow-y:auto;
+  padding:clamp(12px,2vh,20px) clamp(18px,4.5vw,64px);
+}
+.maintenance-topline{min-height:14px}
+.maintenance-layout{
+  min-height:max-content;
+  align-items:center;
+  gap:clamp(22px,3vw,44px);
+}
+.maintenance-copy h1{
+  font-size:clamp(40px,3.9vw,56px);
+  line-height:.98;
+}
+.maintenance-description{
+  font-size:13px;
+  line-height:1.55;
+  margin:13px 0 15px;
+}
+.maintenance-date{
+  margin-top:12px;
+  padding:8px 12px;
+}
+.maintenance-instrument{
+  width:min(43vw,500px);
+  aspect-ratio:1.62;
+}
+.maintenance-countdown-wrap{
+  padding:12px clamp(16px,2.5vw,28px);
+}
+.maintenance-countdown-heading{margin-bottom:8px}
+.maintenance-countdown strong{
+  font-size:clamp(32px,4vw,50px);
+}
+.maintenance-message{margin-top:8px}
+.maintenance-help{padding-block:11px}
+.maintenance-footer{padding-top:8px}
+@media(max-height:760px) and (min-width:901px){
+  .maintenance-screen{
+    gap:8px;
+    padding-block:10px;
+  }
+  .maintenance-layout{gap:24px}
+  .maintenance-copy h1{font-size:clamp(38px,3.8vw,52px)}
+  .maintenance-description{font-size:12px;line-height:1.45;margin:9px 0 11px}
+  .maintenance-date{margin-top:9px;padding:7px 10px}
+  .maintenance-instrument{width:min(40vw,470px);aspect-ratio:1.68}
+  .maintenance-countdown-wrap{padding:9px 20px}
+  .maintenance-countdown strong{font-size:clamp(30px,3.5vw,44px)}
+  .maintenance-help{padding-block:8px}
+  .maintenance-footer{padding-top:6px}
+}
+@media(max-width:900px){
+  .maintenance-screen{height:100vh;height:100svh;grid-template-rows:auto auto auto auto auto;overflow-y:auto;align-content:start}
+  .maintenance-layout{min-height:max-content}
+}
+@media(max-width:760px){
+  .maintenance-screen{gap:12px;padding:14px 14px max(14px,env(safe-area-inset-bottom))}
+  .maintenance-layout{gap:9px}
+  .maintenance-copy h1{font-size:clamp(34px,8.5vw,48px)}
+  .maintenance-instrument{aspect-ratio:1.55}
+}
