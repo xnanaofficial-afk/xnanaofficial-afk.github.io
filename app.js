@@ -37,6 +37,7 @@ const activateMaintenanceScreen = endAt => {
     seconds: document.getElementById("maintenanceSeconds")
   };
   const digits = value => lang === "bn" ? String(value).replace(/[0-9]/g, d => "০১২৩৪৫৬৭৮৯"[Number(d)]) : String(value);
+  let timer = null;
   const tick = () => {
     const remaining = Math.max(0, endAt.getTime() - Date.now());
     const total = Math.floor(remaining / 1000);
@@ -48,13 +49,13 @@ const activateMaintenanceScreen = endAt => {
     };
     Object.entries(fields).forEach(([key, node]) => { if (node) node.textContent = digits(String(values[key]).padStart(2, "0")); });
     if (remaining <= 0) {
-      clearInterval(timer);
+      if (timer !== null) clearInterval(timer);
       document.documentElement.classList.remove("maintenance-active");
       window.location.reload();
     }
   };
   tick();
-  const timer = window.setInterval(tick, 1000);
+  if (endAt.getTime() > Date.now()) timer = window.setInterval(tick, 1000);
 };
 
 const checkMaintenanceMode = async () => {
