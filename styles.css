@@ -922,3 +922,9 @@
 .public-video-source-tag{white-space:nowrap}
 @media(max-width:680px){.public-video-thumbnail{min-height:0;aspect-ratio:16/9}.public-gallery-video{gap:0}}
 @media(prefers-reduced-motion:reduce){.public-video-thumbnail img,.public-video-play{transition:none}}
+
+
+/* Order tutorial narration control */
+#orderTutorialVoice{min-height:42px}
+#orderTutorialVoice:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:620px){.order-tutorial-buttons{flex-wrap:wrap}.order-tutorial-buttons button{flex:1 1 auto}}
