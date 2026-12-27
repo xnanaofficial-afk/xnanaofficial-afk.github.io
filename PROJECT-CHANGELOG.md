@@ -6,6 +6,14 @@ This file records website work so the owner can review changes later. “Impleme
 
 ## Latest work
 
+### Order tutorial — bilingual spoken narration
+- Added a voice on/off control using the browser built-in speech synthesis; no paid API or external audio files.
+- Narration follows the selected site language (Bengali or English), reads the active step title and explanation, and updates when the visitor changes steps or language.
+- Voice stays off until the visitor enables it, respecting browser audio/autoplay restrictions; the control is disabled if speech synthesis is unavailable.
+- Voice quality and Bengali voice availability depend on each visitor browser, operating system, and installed voices. This is synthesized speech, not a professionally recorded voice-over.
+- Status: Source implementation; owner must test Bengali and English playback on desktop and mobile.
+
+
 ### Public video gallery — thumbnail reliability and Admin preview
 - Kept a branded XNANA fallback behind every thumbnail, so broken, private, or unavailable remote thumbnail images no longer leave a blank preview.
 - Standardized video preview banners to a 16:9 frame with improved mobile sizing and keyboard focus visibility.
