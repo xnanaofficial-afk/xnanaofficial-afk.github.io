@@ -92,7 +92,17 @@
           <option value="videos">Work Video</option>
         </select>
       </label>
+      <label for="manageTranslationFilter">Filter by translation status
+        <select id="manageTranslationFilter">
+          <option value="all">All translation statuses</option>
+          <option value="both">English + Bangla complete</option>
+          <option value="english">English only</option>
+          <option value="bangla">Bangla only</option>
+          <option value="partial">Partial translation</option>
+        </select>
+      </label>
     </div>
+    <p id="manageTranslationSummary" class="form-status" aria-live="polite">Checking translation status…</p>
     <p id="manageMigrationStatus" class="form-status" aria-live="polite">Checking older uploads…</p>
     <div id="manageList" class="manage-list"><p class="muted">Loading…</p></div>
   </div>
