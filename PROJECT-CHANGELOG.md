@@ -6,6 +6,13 @@ This file records website work so the owner can review changes later. “Impleme
 
 ## Latest work
 
+### Public Gallery — photo search and category filters
+- Added visitor-side search by photo title and description.
+- Added category filters for All, Certificates, Daily News, Blog, and Projects.
+- Filters update the visible photo list immediately and show matching/total image counts.
+- Existing chronological order, full-size photo preview, and separate video gallery remain intact.
+- Status: Implemented and committed; live filtering still needs owner testing.
+
 ### Public Gallery — video preview player
 - Added an in-page Preview button for supported YouTube, Vimeo, and Google Drive video links.
 - Video playback opens only after the visitor clicks Preview; the player is unloaded when the dialog closes.
