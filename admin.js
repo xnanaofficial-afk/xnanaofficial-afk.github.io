@@ -324,8 +324,12 @@ syncFields();
 const previewContentButton = $("#previewContentBtn");
 previewContentButton.addEventListener("click", () => {
   const form = $("#contentForm");
-  const title = form.elements.title.value.trim() || "Untitled content";
-  const description = form.elements.description.value.trim();
+  const titleEn = form.elements.title.value.trim();
+  const titleBn = form.elements.titleBn.value.trim();
+  const descriptionEn = form.elements.description.value.trim();
+  const descriptionBn = form.elements.descriptionBn.value.trim();
+  const title = titleEn || titleBn || "Untitled content";
+  const description = descriptionEn || descriptionBn;
   const type = typeField.value;
   const imageFile = form.elements.photo.files?.[0];
   const existing = editingItem?.imageUrl || "";
@@ -351,6 +355,12 @@ previewContentButton.addEventListener("click", () => {
   typeLabel.className = "muted";
   typeLabel.textContent = TYPE_LABELS[type] || type;
   body.append(badge, typeLabel, heading);
+  if (titleEn && titleBn && titleEn !== titleBn) {
+    const translatedTitle = document.createElement("p");
+    translatedTitle.className = "muted";
+    translatedTitle.textContent = titleEn + " / " + titleBn;
+    body.appendChild(translatedTitle);
+  }
   if (imageFile || existing) {
     const image = document.createElement("img");
     image.className = "content-preview-image";
@@ -366,6 +376,12 @@ previewContentButton.addEventListener("click", () => {
   const copy = document.createElement("p");
   copy.textContent = description;
   body.appendChild(copy);
+  if (descriptionEn && descriptionBn && descriptionEn !== descriptionBn) {
+    const translatedCopy = document.createElement("p");
+    translatedCopy.className = "muted";
+    translatedCopy.textContent = descriptionEn + " / " + descriptionBn;
+    body.appendChild(translatedCopy);
+  }
   dialog.showModal();
 });
 
@@ -418,8 +434,12 @@ $("#contentForm").addEventListener("submit", async e => {
 
   const type = editingItem ? editingItem.type : f.get("type");
 
-  const title = String(f.get("title") || "").trim();
-  const description = String(f.get("description") || "").trim();
+  const titleEn = String(f.get("title") || "").trim();
+  const titleBn = String(f.get("titleBn") || "").trim();
+  const descriptionEn = String(f.get("description") || "").trim();
+  const descriptionBn = String(f.get("descriptionBn") || "").trim();
+  const title = titleEn || titleBn;
+  const description = descriptionEn || descriptionBn;
   const url = String(f.get("url") || "").trim();
   const imageFile = f.get("photo");
   const selectedImage = imageFile instanceof File && imageFile.size > 0 ? imageFile : null;
@@ -432,8 +452,8 @@ $("#contentForm").addEventListener("submit", async e => {
   status.textContent = "";
   progress.textContent = "";
 
-  if (!title) {
-    status.textContent = "A title is required.";
+  if (!titleEn && !titleBn) {
+    status.textContent = "Add a title in English or Bangla.";
     return;
   }
 
@@ -461,6 +481,11 @@ $("#contentForm").addEventListener("submit", async e => {
   try {
     const payload = {
       title,
+      titleEn,
+      titleBn,
+      description,
+      descriptionEn,
+      descriptionBn,
       updatedAt: serverTimestamp(),
       published: f.get("publishState") !== "draft"
     };
@@ -752,7 +777,7 @@ function renderManageList() {
   const searchTerm = manageSearch.value.trim().toLocaleLowerCase();
   const selectedType = manageTypeFilter.value;
   const visibleRows = manageRows.filter(row => {
-    const title = String(row.title || "").toLocaleLowerCase();
+    const title = [row.titleEn, row.titleBn, row.title].filter(Boolean).join(" ").toLocaleLowerCase();
     const matchesTitle = !searchTerm || title.includes(searchTerm);
     const matchesType = selectedType === "all" || row.type === selectedType;
     return matchesTitle && matchesType;
@@ -777,7 +802,8 @@ function renderManageList() {
       ${thumb}
       <div class="manage-info">
         <span class="manage-type">${TYPE_LABELS[row.type]}</span>
-        <strong>${escapeHtml(row.title || "(untitled)")}</strong>
+        <strong>${escapeHtml(row.titleEn || row.title || row.titleBn || "(untitled)")}</strong>
+        ${row.titleBn && row.titleBn !== (row.titleEn || row.title) ? `<small class="muted">${escapeHtml(row.titleBn)}</small>` : ""}
       </div>
       <div class="manage-actions">
         <span class="manage-status ${row.published === false ? "is-draft" : "is-published"}">${row.published === false ? "DRAFT" : "PUBLISHED"}</span>
@@ -889,8 +915,10 @@ function startEdit(row) {
   syncFields();
 
   const form = $("#contentForm");
-  form.elements.title.value = row.title || "";
-  form.elements.description.value = row.description || "";
+  form.elements.title.value = row.titleEn || row.title || "";
+  form.elements.titleBn.value = row.titleBn || "";
+  form.elements.description.value = row.descriptionEn || row.description || "";
+  form.elements.descriptionBn.value = row.descriptionBn || "";
   form.elements.url.value = row.url || "";
   form.elements.photo.value = "";
   $("#publishState").value = row.published === false ? "draft" : "published";
