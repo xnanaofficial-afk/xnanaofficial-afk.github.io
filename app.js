@@ -486,6 +486,7 @@ if (requestForm) {
     filtered.forEach((row, index) => {
       const item = document.createElement("article");
       item.className = "public-gallery-video";
+      item.dataset.source = getVideoSource(row.data.url);
       const actions = document.createElement("div");
       actions.className = "public-gallery-video-actions";
       const link = document.createElement("a");
@@ -509,7 +510,7 @@ if (requestForm) {
       const copy = document.createElement("div");
       copy.className = "public-gallery-copy";
       const sourceLabel = ({youtube:"YouTube",vimeo:"Vimeo",drive:"Google Drive",other:"Other source"})[getVideoSource(row.data.url)];
-      copy.innerHTML = `<span class="manage-type">VIDEO · ${String(index + 1).padStart(2, "0")} · ${sourceLabel}</span><h3>${esc(title)}</h3>${row.data.description ? `<p>${esc(row.data.description)}</p>` : ""}`;
+      copy.innerHTML = `<div class="public-video-card-meta"><span class="manage-type">VIDEO · ${String(index + 1).padStart(2, "0")}</span><span class="public-video-source-tag">${sourceLabel}</span></div><h3>${esc(title)}</h3>${row.data.description ? `<p>${esc(row.data.description)}</p>` : ""}`;
       item.append(copy, actions);
       videoList.appendChild(item);
     });
