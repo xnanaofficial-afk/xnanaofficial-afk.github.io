@@ -40,9 +40,21 @@
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <script>document.documentElement.classList.add("js");try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
-  <link rel="stylesheet" href="styles.css?v=gallery-accessibility-20261227">
+  <link rel="stylesheet" href="styles.css?v=site-loading-animation-20261227">
 </head>
 <body>
+  <div class="site-loader" id="siteLoader" role="status" aria-live="polite" aria-atomic="true">
+    <div class="site-loader-panel">
+      <div class="loader-orbit loader-orbit-outer" aria-hidden="true"></div>
+      <div class="loader-orbit loader-orbit-inner" aria-hidden="true"></div>
+      <div class="loader-core" aria-hidden="true"><span>X</span></div>
+      <p class="loader-brand">XNANA<span>.SEC</span></p>
+      <p class="loader-kicker" data-en="SYSTEM INITIALIZING" data-bn="সিস্টেম প্রস্তুত হচ্ছে">SYSTEM INITIALIZING</p>
+      <div class="loader-progress" aria-hidden="true"><span></span></div>
+      <p class="loader-status" data-en="Loading your experience…" data-bn="ওয়েবসাইট লোড হচ্ছে…">Loading your experience…</p>
+      <span class="loader-accessible" data-en="Please wait while the website loads." data-bn="ওয়েবসাইট লোড হওয়া পর্যন্ত অপেক্ষা করুন।">Please wait while the website loads.</span>
+    </div>
+  </div>
   <div class="scanlines" aria-hidden="true"></div>
   <header class="site-header">
     <a class="brand" href="#home" aria-label="Arman Shanto home"><img class="brand-logo" src="logo-mark.png" alt="" width="36" height="36"><span>XNANA<span class="green">.SEC</span></span></a>
@@ -305,6 +317,6 @@
   </main>
 
   <footer><a class="brand" href="#home"><img class="brand-logo" src="logo-mark.png" alt="" width="36" height="36" loading="lazy"><span>XNANA<span class="green">.SEC</span></span></a><p>© <span id="year"></span> MD Arman Islam Shanto. <span data-en="Built with care." data-bn="যত্ন নিয়ে তৈরি।">Built with care.</span></p><span></span></footer>
-  <script type="module" src="app.js?v=gallery-accessibility-20261227"></script>
+  <script type="module" src="app.js?v=site-loading-animation-20261227"></script>
 </body>
 </html>
