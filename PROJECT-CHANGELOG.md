@@ -405,3 +405,11 @@ This file records website work so the owner can review changes later. “Impleme
 - Updated the public app.js cache-buster and preserved the existing Order document fields and Admin Inbox display.
 - Updated the setup guide to explain the atomic order/counter pairing and first-order initialization.
 - Status: Source committed and static policy structure checked; publish the updated Firestore Rules in Firebase Console before testing public order submissions.
+
+
+## Service Order — keep WhatsApp fallback after language switch
+- Kept the popup-blocker “Open WhatsApp” fallback URL in the request status state.
+- Switching between English and Bangla now rebuilds the confirmation text and preserves the fallback link instead of removing it.
+- Starting a new request clears the previous fallback URL so an old order link is never reused.
+- Updated the public app.js cache-buster.
+- Status: Source committed and syntax/structure checked; browser language-toggle test remains pending.
