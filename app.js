@@ -457,44 +457,72 @@ if (requestForm) {
     videoPreviewDialog.showModal();
   };
 
+  const videoSearch = $("#publicVideoSearch");
+  const videoSourceFilter = $("#publicVideoSource");
+  let allGalleryVideos = [];
+  const getVideoSource = rawUrl => {
+    try {
+      const host = new URL(rawUrl).hostname.toLowerCase().replace(/^www\./, "");
+      if (["youtube.com", "m.youtube.com", "youtube-nocookie.com", "youtu.be"].includes(host)) return "youtube";
+      if (["vimeo.com", "player.vimeo.com"].includes(host)) return "vimeo";
+      if (host === "drive.google.com") return "drive";
+    } catch {}
+    return "other";
+  };
+  const renderPublicGalleryVideos = () => {
+    const term = (videoSearch?.value || "").trim().toLocaleLowerCase();
+    const source = videoSourceFilter?.value || "all";
+    const filtered = allGalleryVideos.filter(row => {
+      if (source !== "all" && getVideoSource(row.data.url) !== source) return false;
+      const searchable = [row.data.title || "", row.data.description || ""].join(" ").toLocaleLowerCase();
+      return !term || searchable.includes(term);
+    });
+    videoCount.textContent = filtered.length + " / " + allGalleryVideos.length + (allGalleryVideos.length === 1 ? " video" : " videos");
+    videoList.innerHTML = "";
+    if (!filtered.length) {
+      videoList.innerHTML = '<p class="muted">No videos match your search or filter.</p>';
+      return;
+    }
+    filtered.forEach((row, index) => {
+      const item = document.createElement("article");
+      item.className = "public-gallery-video";
+      const actions = document.createElement("div");
+      actions.className = "public-gallery-video-actions";
+      const link = document.createElement("a");
+      link.className = "btn primary";
+      link.href = row.data.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "Watch Video ↗";
+      const title = row.data.title || "Untitled video";
+      const embedUrl = getVideoEmbedUrl(row.data.url);
+      if (embedUrl) {
+        const preview = document.createElement("button");
+        preview.className = "btn ghost";
+        preview.type = "button";
+        preview.textContent = "▶ Preview";
+        preview.setAttribute("aria-label", "Preview video: " + title);
+        preview.addEventListener("click", () => openVideoPreview(embedUrl, title));
+        actions.appendChild(preview);
+      }
+      actions.appendChild(link);
+      const copy = document.createElement("div");
+      copy.className = "public-gallery-copy";
+      const sourceLabel = ({youtube:"YouTube",vimeo:"Vimeo",drive:"Google Drive",other:"Other source"})[getVideoSource(row.data.url)];
+      copy.innerHTML = `<span class="manage-type">VIDEO · ${String(index + 1).padStart(2, "0")} · ${sourceLabel}</span><h3>${esc(title)}</h3>${row.data.description ? `<p>${esc(row.data.description)}</p>` : ""}`;
+      item.append(copy, actions);
+      videoList.appendChild(item);
+    });
+  };
+  videoSearch?.addEventListener("input", renderPublicGalleryVideos);
+  videoSourceFilter?.addEventListener("change", renderPublicGalleryVideos);
+
   try {
     const snap = await getDocs(query(collection(db, "videos"), where("published", "==", true)));
-    const videos = snap.docs.map(d => ({ id: d.id, data: d.data() })).filter(row => typeof row.data.url === "string" && /^https:\/\//i.test(row.data.url)).sort(sortNewest);
-    videoCount.textContent = videos.length + (videos.length === 1 ? " video" : " videos");
-    videoList.innerHTML = "";
-    if (!videos.length) {
-      videoList.innerHTML = '<p class="muted">No published videos found yet.</p>';
-    } else {
-      videos.forEach((row, index) => {
-        const item = document.createElement("article");
-        item.className = "public-gallery-video";
-        const actions = document.createElement("div");
-        actions.className = "public-gallery-video-actions";
-        const link = document.createElement("a");
-        link.className = "btn primary";
-        link.href = row.data.url;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.textContent = "Watch Video ↗";
-        const title = row.data.title || "Untitled video";
-        const embedUrl = getVideoEmbedUrl(row.data.url);
-        if (embedUrl) {
-          const preview = document.createElement("button");
-          preview.className = "btn ghost";
-          preview.type = "button";
-          preview.textContent = "▶ Preview";
-          preview.setAttribute("aria-label", "Preview video: " + title);
-          preview.addEventListener("click", () => openVideoPreview(embedUrl, title));
-          actions.appendChild(preview);
-        }
-        actions.appendChild(link);
-        const copy = document.createElement("div");
-        copy.className = "public-gallery-copy";
-        copy.innerHTML = `<span class="manage-type">VIDEO · ${String(index + 1).padStart(2, "0")}</span><h3>${esc(title)}</h3>${row.data.description ? `<p>${esc(row.data.description)}</p>` : ""}`;
-        item.append(copy, actions);
-        videoList.appendChild(item);
-      });
-    }
+    allGalleryVideos = snap.docs.map(d => ({ id: d.id, data: d.data() }))
+      .filter(row => typeof row.data.url === "string" && /^https:\/\//i.test(row.data.url))
+      .sort(sortNewest);
+    renderPublicGalleryVideos();
   } catch (error) {
     console.error("Public video gallery failed:", error);
     videoList.innerHTML = '<p class="muted">Videos could not be loaded. Please refresh later.</p>';
