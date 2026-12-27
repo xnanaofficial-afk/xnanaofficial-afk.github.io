@@ -392,5 +392,6 @@ This file records website work so the owner can review changes later. “Impleme
 - The Edit action now places Bangla-only legacy text in the Bangla fields instead of accidentally copying it into English fields.
 - Public dynamic content now avoids copying a Bangla-only field into English mode or an English-only field into Bangla mode. Legacy single-field content is mapped to its detected script.
 - Existing bilingual values, publish status, images, URLs, and other saved fields remain unchanged.
-- Updated public and Admin JavaScript cache-busters.
-- Status: Source changes committed and unit cases checked; owner should verify English/Bangla content on the live website.
+- Corrected an over-escaped Unicode range in the Bangla-script detector so Bengali characters are recognized reliably.
+- Refreshed both public and Admin JavaScript cache-busters after the detector correction.
+- Status: Source changes committed and six language-mapping unit cases checked; owner should verify English/Bangla content on the live website.
