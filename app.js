@@ -360,9 +360,13 @@ if (requestForm) {
           '</button>' +
         '</div>' +
         '<div class="public-gallery-copy">' +
-          '<span class="manage-type">' + label + ' · ' + String(index + 1).padStart(2, "0") + '</span>' +
+          '<div class="public-gallery-photo-meta">' +
+            '<span class="public-gallery-photo-type">' + label + '</span>' +
+            '<span class="public-gallery-photo-number">PHOTO ' + String(index + 1).padStart(2, "0") + '</span>' +
+          '</div>' +
           '<h3>' + esc(row.data.title || "Untitled photo") + '</h3>' +
           (row.data.description ? '<p>' + esc(row.data.description) + '</p>' : "") +
+          '<span class="public-gallery-open-label">SELECT TO VIEW FULL PHOTO ↗</span>' +
         '</div>';
       imageList.appendChild(item);
     });
