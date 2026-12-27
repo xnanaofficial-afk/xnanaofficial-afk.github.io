@@ -310,8 +310,7 @@ const loadMaintenanceSettings = async () => {
   }
 };
 maintenanceEnableButton.addEventListener("click", async () => {
-  const raw = maintenanceDateInput.value;
-  const endAt = raw ? new Date(raw) : null;
+  const endAt = readMaintenancePicker();
   if (!endAt || !Number.isFinite(endAt.getTime()) || endAt.getTime() <= Date.now()) {
     maintenanceMessage.textContent = "Choose a future date and time before activating maintenance.";
     return;
