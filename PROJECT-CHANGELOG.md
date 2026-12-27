@@ -6,6 +6,14 @@ This file records website work so the owner can review changes later. “Impleme
 
 ## Latest work
 
+### Public Gallery — video preview player
+- Added an in-page Preview button for supported YouTube, Vimeo, and Google Drive video links.
+- Video playback opens only after the visitor clicks Preview; the player is unloaded when the dialog closes.
+- Kept the original Watch Video external link for every video, including links from unsupported providers.
+- Added responsive 16:9 player styling, close button, backdrop close, and native Escape handling.
+- Only known HTTPS video hosts are converted to embed URLs; other links are left as ordinary external links.
+- Status: Implemented and committed; live playback still needs owner testing.
+
 ### Admin Notification System
 - Added an unread alert button to the Admin toolbar for incoming Contact Messages and Service Orders.
 - Shows the combined unread count and changes its appearance when new items exist.
