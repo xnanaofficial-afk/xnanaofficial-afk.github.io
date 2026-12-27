@@ -180,6 +180,19 @@ Before collecting real visitor data at scale, also consider:
 
 **About "Photo" and "Video" uploads:** certificate photos are uploaded directly (stored in Firebase Storage, under 5MB, images only). Videos are **not** uploaded as files — you paste a link (YouTube, Google Drive, or anywhere else) instead. This is deliberate: Firebase's free tier has limited storage/bandwidth, and video files are usually too large to host that way for free; linking out is faster and has no quota risk.
 
+## Image upload Worker security and deployment
+
+The Admin image uploader uses the Cloudflare Worker source at `cloudflare/imagekit-upload-worker.js`.
+
+The Worker expects these Cloudflare Worker variables/secrets:
+- `IMAGEKIT_PRIVATE_KEY` — Secret containing the ImageKit private API key.
+- `FIREBASE_PROJECT_ID` — Text variable set to `xnana-cyber-security`.
+- `ALLOWED_ORIGIN` — Text variable set to `https://xnanaofficial-afk.github.io`.
+
+To apply future Worker source updates, open Cloudflare Dashboard → Workers & Pages → `xnana-imagekit-upload` → Edit code. Replace the Worker code with the current repository file above and Deploy. Do not paste the ImageKit private key into the code editor or GitHub; keep it in the Worker Secret named `IMAGEKIT_PRIVATE_KEY`.
+
+The Worker verifies the signed Firebase Admin ID token, checks the allowed website origin, accepts only JPG/PNG/WebP up to 5 MB, and validates file signatures before sending the image to ImageKit. A source change in GitHub does not automatically deploy to the Cloudflare Worker unless a deployment pipeline has separately been configured.
+
 ## 6. Current contact details
 - Email: xnanaofficial@gmail.com
 - Facebook: https://www.facebook.com/ARMANISLAMSHANTO2
