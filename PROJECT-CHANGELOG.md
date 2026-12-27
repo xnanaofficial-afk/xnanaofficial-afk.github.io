@@ -13,6 +13,8 @@ This file records website work so the owner can review changes later. “Impleme
 - Daily Updates and Blog dates now use Bangla or English date formatting and update immediately when the language changes.
 - Kept visitor/admin-submitted titles and descriptions as originally written; the language switch translates the website interface, not personal content entered by the owner.
 - Status: Implemented and committed; owner should review every section in both language modes.
+- Added an early language bootstrap before the main JavaScript module to prevent the default English copy briefly appearing after refresh when Bangla was previously selected.
+- Also localized the browser metadata and improved the request/reaction messages so Bengali mode does not leave English interface words behind.
 
 
 ### Website — animated initial loading screen
