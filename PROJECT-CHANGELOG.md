@@ -6,6 +6,15 @@ This file records website work so the owner can review changes later. “Impleme
 
 ## Latest work
 
+### Public Website — complete English/Bangla language switching
+- Added Bangla and English text pairs for remaining hard-coded hero, skills, project cards, marquee labels, gallery counters, and accessibility labels.
+- Updated the browser tab title and search/social description when the visitor switches language.
+- Localized dynamically generated video controls, gallery category labels, photo/video numbering, reaction labels and error messages.
+- Daily Updates and Blog dates now use Bangla or English date formatting and update immediately when the language changes.
+- Kept visitor/admin-submitted titles and descriptions as originally written; the language switch translates the website interface, not personal content entered by the owner.
+- Status: Implemented and committed; owner should review every section in both language modes.
+
+
 ### Website — animated initial loading screen
 - Added a full-screen XNANA-themed loader with rotating orbit rings, a glowing animated X mark, and a moving progress beam.
 - Added English and Bangla loading labels that follow the existing language setting.
