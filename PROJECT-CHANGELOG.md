@@ -1,5 +1,14 @@
 # XNANA Website — Project Changelog & Test Checklist
 
+## Website Maintenance Command Center
+- Added an Admin-only Maintenance Control panel with ON/OFF actions and a Bangladesh-local reopening date/time.
+- Stores the schedule in Firestore at `siteSettings/maintenance`; only administrators can change it, while the public site can read this single setting.
+- Added a custom XNANA cyberpunk command-center maintenance screen with animated reactor/orbit graphics, responsive layout, bilingual copy, and a live days/hours/minutes/seconds countdown.
+- The public page checks the schedule on load and returns automatically when the configured end time is reached; expired schedules no longer block visitors.
+- Important hosting limitation: GitHub Pages is static. This is a full-screen client-side maintenance gate, not server-level access control; direct static asset URLs remain public. A true site-wide lock would require a proxy/custom-domain hosting change.
+- Status: Code committed and static source checks pending owner testing. Firestore rules must be published before the Admin controls can save/read the setting.
+
+
 Last updated: 2026-12-27
 
 This file records website work so the owner can review changes later. “Implemented” means code was committed; it does not mean the live website was independently tested. User-confirmed tests are marked separately.
