@@ -100,7 +100,7 @@ const applyLanguage = () => {
   document.querySelectorAll(".skill-card > span").forEach((el, index) => {
     el.textContent = localizedDigits(String(index + 1).padStart(2, "0"));
   });
-  $("#langToggle").textContent = language === "en" ? "বাংলা" : "English";
+  $("#langToggle").textContent = language === "bn" ? "বাংলা" : "English";
   document.querySelectorAll("[data-en][data-bn]").forEach(el => { el.textContent = el.dataset[language]; });
   document.querySelectorAll("[data-en-placeholder][data-bn-placeholder]").forEach(el => { el.placeholder = el.dataset[language + "Placeholder"]; });
   document.querySelectorAll("[data-en-aria-label][data-bn-aria-label]").forEach(el => { el.setAttribute("aria-label", el.dataset[language + "AriaLabel"]); });
