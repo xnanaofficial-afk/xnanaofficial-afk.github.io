@@ -267,3 +267,11 @@ This file records website work so the owner can review changes later. “Impleme
 - The WhatsApp support link opens a chat with the existing XNANA support number and a prefilled maintenance-help message.
 - Added responsive neon-green styling and keyboard-accessible link behavior.
 - Status: committed; owner visual and WhatsApp click test pending.
+
+
+## Maintenance Screen Motion Upgrade
+- Added cinematic entrance transitions for the maintenance header, headline, reactor, countdown, Help Center, and footer.
+- Added animated scanlines and subtle vertical digital-data flow in the background, plus pulsing system indicators, logo float, countdown glow, and WhatsApp Help Center breathing glow.
+- Preserved mobile layout and added a comprehensive reduced-motion override.
+- Updated the stylesheet cache-buster.
+- Status: source committed and statically verified; visual behavior still requires owner browser testing.
