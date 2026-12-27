@@ -350,3 +350,9 @@ This file records website work so the owner can review changes later. “Impleme
 - Added compact desktop and short-viewport spacing so the hero fits better on common laptop screens.
 - Enabled vertical scrolling inside the maintenance overlay only when the available viewport is too short; no maintenance logic or countdown element IDs were changed.
 - Status: Source committed and static structure checks pending owner visual confirmation.
+
+
+## Maintenance Page — center logo removed
+- Removed the XNANA logo image from the center gear/reactor core as requested.
+- Kept the animated core ring, XNANA text label, gear animations, countdown, and maintenance behavior unchanged.
+- Status: Source committed; owner visual confirmation pending.
