@@ -6,6 +6,14 @@ This file records website work so the owner can review changes later. “Impleme
 
 ## Latest work
 
+### Admin Notification System
+- Added an unread alert button to the Admin toolbar for incoming Contact Messages and Service Orders.
+- Shows the combined unread count and changes its appearance when new items exist.
+- Clicking the alert button opens the Inbox with the New / Unread filter selected.
+- Admin Inbox refreshes automatically every 60 seconds while an authorized admin session is active; no browser notification permission is requested.
+- Kept notifications inside the existing Firebase Admin Inbox; no new collection or paid service is required.
+- Status: Implemented and committed; live behavior still needs owner testing.
+
 ### Public Gallery — full-size photo preview
 - Added a click-to-enlarge preview for each photo in the public Gallery.
 - Added a close button and click-outside-to-close behavior.
