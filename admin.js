@@ -799,10 +799,12 @@ async function loadOverview() {
         const row = entry.data();
         const stamp = row.createdAt && row.createdAt.toMillis ? row.createdAt.toMillis() : 0;
         if (["projects", "posts", "certificates", "videos", "updates"].includes(result.name)) {
-          const enTitle = String(row.titleEn || row.title || "").trim();
-          const bnTitle = String(row.titleBn || "").trim();
-          const enDescription = String(row.descriptionEn || row.description || "").trim();
-          const bnDescription = String(row.descriptionBn || "").trim();
+          const titleValues = getStoredLanguageValues(row, "title");
+          const descriptionValues = getStoredLanguageValues(row, "description");
+          const enTitle = titleValues.en;
+          const bnTitle = titleValues.bn;
+          const enDescription = descriptionValues.en;
+          const bnDescription = descriptionValues.bn;
           const hasDescription = Boolean(enDescription || bnDescription);
           const enComplete = Boolean(enTitle && (!hasDescription || enDescription));
           const bnComplete = Boolean(bnTitle && (!hasDescription || bnDescription));
@@ -936,11 +938,36 @@ manageSearch.addEventListener("input", renderManageList);
 manageTypeFilter.addEventListener("change", renderManageList);
 manageTranslationFilter.addEventListener("change", renderManageList);
 
+function getStoredLanguageValues(row, field) {
+  const source = row || {};
+  const enKey = field + "En";
+  const bnKey = field + "Bn";
+  const hasEnglishField = Object.prototype.hasOwnProperty.call(source, enKey);
+  const hasBanglaField = Object.prototype.hasOwnProperty.call(source, bnKey);
+  const legacy = String(source[field] ?? "").trim();
+  let en = hasEnglishField ? String(source[enKey] || "").trim() : "";
+  let bn = hasBanglaField ? String(source[bnKey] || "").trim() : "";
+
+  if (!hasEnglishField && !hasBanglaField && legacy) {
+    if (/[\\u0980-\\u09FF]/.test(legacy)) bn = legacy;
+    else en = legacy;
+  } else if (!hasEnglishField && legacy && legacy !== bn) {
+    if (/[\\u0980-\\u09FF]/.test(legacy)) { if (!bn) bn = legacy; }
+    else en = legacy;
+  } else if (!hasBanglaField && legacy && legacy !== en) {
+    if (/[\\u0980-\\u09FF]/.test(legacy)) bn = legacy;
+    else if (!en) en = legacy;
+  }
+  return { en, bn };
+}
+
 function getTranslationStatus(row) {
-  const englishTitle = String(row.titleEn || row.title || "").trim();
-  const banglaTitle = String(row.titleBn || "").trim();
-  const englishDescription = String(row.descriptionEn || row.description || "").trim();
-  const banglaDescription = String(row.descriptionBn || "").trim();
+  const titleValues = getStoredLanguageValues(row, "title");
+  const descriptionValues = getStoredLanguageValues(row, "description");
+  const englishTitle = titleValues.en;
+  const banglaTitle = titleValues.bn;
+  const englishDescription = descriptionValues.en;
+  const banglaDescription = descriptionValues.bn;
   const hasDescription = Boolean(englishDescription || banglaDescription);
   const englishComplete = Boolean(englishTitle && (!hasDescription || englishDescription));
   const banglaComplete = Boolean(banglaTitle && (!hasDescription || banglaDescription));
@@ -1191,10 +1218,12 @@ function startEdit(row) {
   syncFields();
 
   const form = $("#contentForm");
-  form.elements.title.value = row.titleEn || row.title || "";
-  form.elements.titleBn.value = row.titleBn || "";
-  form.elements.description.value = row.descriptionEn || row.description || "";
-  form.elements.descriptionBn.value = row.descriptionBn || "";
+  const titleValues = getStoredLanguageValues(row, "title");
+  const descriptionValues = getStoredLanguageValues(row, "description");
+  form.elements.title.value = titleValues.en;
+  form.elements.titleBn.value = titleValues.bn;
+  form.elements.description.value = descriptionValues.en;
+  form.elements.descriptionBn.value = descriptionValues.bn;
   form.elements.url.value = row.url || "";
   form.elements.thumbnailUrl.value = row.thumbnailUrl || "";
   form.elements.photo.value = "";
