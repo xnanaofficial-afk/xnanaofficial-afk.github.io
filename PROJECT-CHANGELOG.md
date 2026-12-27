@@ -6,6 +6,13 @@ This file records website work so the owner can review changes later. “Impleme
 
 ## Latest work
 
+### Admin Content Manager — exact missing translation details
+- Each incomplete content item now lists the exact missing fields: English title, Bangla title, English description, and/or Bangla description.
+- The detail list follows the same legacy-field fallback and optional-description rules as the existing translation status calculation.
+- Added compact responsive-friendly styling; no content is edited and no Firestore writes are made by this display feature.
+- Status: Code committed and source-verified; owner should test several English-only, Bangla-only, and partially translated items.
+
+
 ### Admin Dashboard — missing translation quick action
 - Added a dashboard button showing the number of content items that still need translation.
 - Clicking it jumps to Manage Existing Content, clears previous search/type filters, and shows every item that is not complete in both languages.
