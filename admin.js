@@ -949,13 +949,13 @@ function getStoredLanguageValues(row, field) {
   let bn = hasBanglaField ? String(source[bnKey] || "").trim() : "";
 
   if (!hasEnglishField && !hasBanglaField && legacy) {
-    if (/[\\u0980-\\u09FF]/.test(legacy)) bn = legacy;
+    if (/[\u0980-\u09FF]/.test(legacy)) bn = legacy;
     else en = legacy;
   } else if (!hasEnglishField && legacy && legacy !== bn) {
-    if (/[\\u0980-\\u09FF]/.test(legacy)) { if (!bn) bn = legacy; }
+    if (/[\u0980-\u09FF]/.test(legacy)) { if (!bn) bn = legacy; }
     else en = legacy;
   } else if (!hasBanglaField && legacy && legacy !== en) {
-    if (/[\\u0980-\\u09FF]/.test(legacy)) bn = legacy;
+    if (/[\u0980-\u09FF]/.test(legacy)) bn = legacy;
     else if (!en) en = legacy;
   }
   return { en, bn };
