@@ -6,6 +6,15 @@ This file records website work so the owner can review changes later. “Impleme
 
 ## Latest work
 
+### Website — animated order guide and video thumbnail/player upgrade
+- Added an auto-playing, pauseable four-step bilingual order walkthrough showing service selection, contact details, WhatsApp confirmation, and the final Send action.
+- Added an Admin-only optional thumbnail/banner URL field for Work Videos; edits preserve an existing thumbnail when the field is left blank.
+- Video gallery cards now show YouTube and Google Drive thumbnails where available, custom thumbnails when supplied, and a branded fallback for other sources.
+- Added in-page playback for direct MP4, WebM, OGG, MOV, and M4V links alongside existing YouTube, Vimeo, and Google Drive embeds.
+- Generic websites and unsupported hosts cannot be guaranteed to embed; the original-link action remains available.
+- Status: Code committed and static source checks pending owner visual testing. The walkthrough is an animated on-page guide, not a generated MP4 file; no paid video-generation service was used.
+
+
 ### Security — Firebase App Check client integration
 - Added optional reCAPTCHA v3 App Check initialization to both the public website and Admin Panel, before Firestore/Auth service use.
 - Added a dedicated public site-key setting in `firebase-config.js`; it remains empty until the owner registers the matching reCAPTCHA v3 key.
