@@ -260,3 +260,10 @@ This file records website work so the owner can review changes later. “Impleme
 - Never place Firebase credentials, ImageKit private keys, Cloudflare secrets, or access tokens in this repository.
 - Firebase Storage is not used; media uploads go through the Cloudflare Worker to ImageKit.
 - Keep the project on free tiers unless the owner explicitly approves a paid service.
+
+
+## Maintenance Help Center
+- Added a bilingual Help Center panel to the public maintenance screen.
+- The WhatsApp support link opens a chat with the existing XNANA support number and a prefilled maintenance-help message.
+- Added responsive neon-green styling and keyboard-accessible link behavior.
+- Status: committed; owner visual and WhatsApp click test pending.
