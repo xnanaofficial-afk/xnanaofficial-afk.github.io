@@ -275,3 +275,12 @@ This file records website work so the owner can review changes later. “Impleme
 - Preserved mobile layout and added a comprehensive reduced-motion override.
 - Updated the stylesheet cache-buster.
 - Status: source committed and statically verified; visual behavior still requires owner browser testing.
+
+
+## Maintenance Layout & Help Button Refinement
+- Refined the maintenance screen grid to reduce unnecessary vertical overflow and improve content balance.
+- Added dedicated tablet, narrow-phone, and short-desktop viewport adjustments for the reactor, headline, countdown, and Help Center.
+- Replaced the generic Help Center symbol with a WhatsApp-style vector icon and added a visible keyboard-focus outline.
+- Preserved the existing animation and reduced-motion behavior.
+- Updated the stylesheet cache-buster.
+- Status: source committed; responsive visual testing remains pending.
