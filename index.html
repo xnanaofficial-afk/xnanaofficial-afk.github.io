@@ -40,7 +40,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <script>document.documentElement.classList.add("js");try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
-  <link rel="stylesheet" href="styles.css?v=full-bilingual-site-20261227">
+  <link rel="stylesheet" href="styles.css?v=full-bilingual-site-20261228">
 </head>
 <body>
   <div class="site-loader" id="siteLoader" role="status" aria-live="polite" aria-atomic="true">
@@ -82,7 +82,7 @@
       <div class="hero-grid"></div>
       <div class="hero-copy">
         <p class="eyebrow"><span class="pulse"></span><span data-en="SECURITY · RESEARCH · TECHNOLOGY" data-bn="নিরাপত্তা · গবেষণা · প্রযুক্তি">SECURITY · RESEARCH · TECHNOLOGY</span></p>
-        <h1><span data-en="SECURITY IS" data-bn="নিরাপত্তা হলো">SECURITY IS</span><br><span class="green" data-en="NOT OPTIONAL." data-bn="কোনো ঐচ্ছিক বিষয় নয়।">NOT OPTIONAL.</span></h1>
+        <h1><span data-en="SECURITY IS" data-bn="নিরাপত্তা">SECURITY IS</span><br><span class="green" data-en="NOT OPTIONAL." data-bn="কোনো ঐচ্ছিক বিষয় নয়।">NOT OPTIONAL.</span></h1>
         <h2>MD ARMAN ISLAM SHANTO</h2>
         <p class="role" data-en="Cyber Security Enthusiast" data-bn="সাইবার নিরাপত্তা অনুরাগী">Cyber Security Enthusiast</p>
         <p class="tagline" data-en="Understanding threats. Building knowledge. Promoting digital security." data-bn="হুমকি বোঝা। জ্ঞান তৈরি। ডিজিটাল নিরাপত্তার প্রসার।">Understanding threats. Building knowledge. Promoting digital security.</p>
@@ -317,6 +317,32 @@
   </main>
 
   <footer><a class="brand" href="#home"><img class="brand-logo" src="logo-mark.png" alt="" width="36" height="36" loading="lazy"><span>XNANA<span class="green">.SEC</span></span></a><p>© <span id="year"></span> MD Arman Islam Shanto. <span data-en="Built with care." data-bn="যত্ন নিয়ে তৈরি।">Built with care.</span></p><span></span></footer>
-  <script type="module" src="app.js?v=full-bilingual-site-20261227"></script>
+  <script>
+    // Apply the saved language before the module app starts to avoid a flash of English text.
+    (() => {
+      try {
+        const language = localStorage.getItem("lang") === "bn" ? "bn" : "en";
+        document.documentElement.lang = language;
+        document.querySelectorAll("[data-en][data-bn]").forEach(el => { el.textContent = el.dataset[language]; });
+        document.querySelectorAll("[data-en-placeholder][data-bn-placeholder]").forEach(el => { el.placeholder = el.dataset[language + "Placeholder"]; });
+        document.querySelectorAll("[data-en-aria-label][data-bn-aria-label]").forEach(el => { el.setAttribute("aria-label", el.dataset[language + "AriaLabel"]); });
+        document.querySelectorAll("[data-en-title][data-bn-title]").forEach(el => { el.title = el.dataset[language + "Title"]; });
+        document.title = language === "bn"
+          ? "MD Arman Islam Shanto | সাইবার নিরাপত্তা অনুরাগী"
+          : "MD Arman Islam Shanto | Cyber Security Enthusiast";
+        document.querySelector('meta[name="description"]')?.setAttribute("content", language === "bn"
+          ? "MD Arman Islam Shanto-এর ব্যক্তিগত পোর্টফোলিও — সাইবার নিরাপত্তা, গবেষণা ও প্রযুক্তি নিয়ে শেখা এবং কাজের পরিচিতি।"
+          : "The personal portfolio of MD Arman Islam Shanto — Cyber Security Enthusiast exploring security, research and technology.");
+        document.querySelector('meta[property="og:title"]')?.setAttribute("content", document.title);
+        document.querySelector('meta[property="og:description"]')?.setAttribute("content", language === "bn"
+          ? "হুমকি বোঝা। জ্ঞান তৈরি। ডিজিটাল নিরাপত্তার প্রসার।"
+          : "Understanding threats. Building knowledge. Promoting digital security.");
+        document.querySelector("#langToggle")?.setAttribute("aria-label", language === "bn" ? "ইংরেজিতে পরিবর্তন করুন" : "Switch to Bangla");
+        document.querySelector("#themeToggle")?.setAttribute("aria-label", language === "bn" ? "থিম পরিবর্তন করুন" : "Switch theme");
+        document.querySelector("#menuToggle")?.setAttribute("aria-label", language === "bn" ? "মেনু খুলুন" : "Open navigation");
+      } catch (error) { /* The main app applies the selected language again after startup. */ }
+    })();
+  </script>
+  <script type="module" src="app.js?v=full-bilingual-site-20261228"></script>
 </body>
 </html>
