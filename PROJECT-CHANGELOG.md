@@ -626,3 +626,12 @@ This file records website work so the owner can review changes later. “Impleme
 - Sanitizes pasted/saved markup to a small formatting allowlist before storage and again before public rendering.
 - Keeps existing description fields and Firestore collection structure; existing plain-text content remains compatible.
 - Preview and public Offers & Updates render supported formatting.
+
+
+## 2026-12-28 — Admin inline formatting and editor runtime repair
+- Fixed malformed literal newline characters in the Admin and public JavaScript sources that prevented the modules from parsing and stopped the editor, mobile keyboard flow, and other page scripts from running.
+- Removed the separate Title style checkbox row and placed B / U / I controls directly above each English and Bangla Title and Description editing area.
+- Made all four text areas directly editable, visible while typing, and keyboard-focusable on mobile.
+- Preserved existing Firestore field names and saved title/description fields; formatting is stored as sanitized inline HTML and rendered through the existing safe formatting allow-list.
+- Improved selection retention when tapping B / U / I, and kept formatted paste support.
+- Status: source committed; owner must verify mobile keyboard, typing, selection formatting, edit/reopen, preview, and public rendering.
