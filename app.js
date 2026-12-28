@@ -652,6 +652,9 @@ if (requestForm) {
         if (orderGuide) {
           const guide = orderGuide.data();
           const titleNode = makeLocalizedContentNode("h3", guide, "title");
+          titleNode.dataset.localizedContentEn = "How to Order";
+          titleNode.dataset.localizedContentBn = "অর্ডার করবেন যেভাবে";
+          titleNode.textContent = language === "bn" ? "অর্ডার করবেন যেভাবে" : "How to Order";
           titleNode.className = "order-guide-video-title";
           const format = guide.titleFormat || {};
           titleNode.style.fontWeight = format.bold === false ? "500" : "700";
