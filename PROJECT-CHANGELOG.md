@@ -604,3 +604,12 @@ This file records website work so the owner can review changes later. “Impleme
 - Expanded inbox search to include saved order progress and private admin notes, without changing Firestore collections or document fields.
 - Kept all filters client-side against the already-loaded inbox list to avoid extra Firestore reads while typing or changing filters.
 - Status: GitHub source committed and static checks passed; verify the filter combinations and counts with real inbox records in the Admin Panel.
+
+
+### Admin Offers — scheduled discount validity
+- Added News-only offer controls in Admin Content Manager: mark a News item as an offer, set a whole-number discount percentage, and choose start/end dates.
+- Validates that the discount is 1–100% and that both dates are present with the end date not earlier than the start date.
+- Saves `isOffer`, `discountPercent`, `startDate`, and `endDate` on the existing `updates` document; editing an existing News item restores these values.
+- Public Offers & Updates now displays only scheduled offers within the current Bangladesh calendar date, shows the discount label and validity date, and continues showing ordinary News normally.
+- No collection names or existing fields were renamed or removed. Existing offer records are not retroactively changed; edit the existing News item in Admin and enter the confirmed 45% / 12-12-2026 / 31-12-2026 values to activate its schedule.
+- Status: source committed; owner should update the existing offer record in Admin and test before/within/outside its date range.
