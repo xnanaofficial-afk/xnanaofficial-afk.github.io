@@ -1669,3 +1669,11 @@ html.maintenance-active #maintenanceScreen{display:grid}
 #videos .public-gallery-video.is-playing{border-left-color:var(--green);box-shadow:0 0 0 1px color-mix(in srgb,var(--green) 35%,transparent),0 12px 32px #0004}
 @media(max-width:680px){#videos .public-gallery-list{gap:14px}#videos .public-video-feed-player{max-height:60vh}#videos .public-gallery-video{padding:0}}
 @media(prefers-reduced-motion:reduce){#videos .public-gallery-video{scroll-behavior:auto}}
+
+
+/* Certificates are a clean image-only collection; preserve accessible title text in alt attributes. */
+.certificates-grid .certificate-card{display:block;padding:0;background:transparent;border:1px solid var(--line);overflow:hidden;transition:border-color .22s ease,transform .22s ease,box-shadow .22s ease}
+.certificates-grid .certificate-card:hover{border-color:var(--green);transform:translateY(-3px);box-shadow:0 12px 28px #0003}
+.certificates-grid .certificate-card img{display:block;width:100%;height:auto;max-height:440px;aspect-ratio:4/3;object-fit:contain;background:var(--panel);border:0}
+@media(max-width:560px){.certificates-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.certificates-grid .certificate-card img{max-height:260px}}
+@media(prefers-reduced-motion:reduce){.certificates-grid .certificate-card{transition:none}.certificates-grid .certificate-card:hover{transform:none}}
