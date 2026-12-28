@@ -449,3 +449,12 @@ This file records website work so the owner can review changes later. “Impleme
 - Added title style controls for Bold, Underline, and Italic. The chosen style is stored with the video record and applied to its public title.
 - Updated public and Admin cache-busters and the setup guide.
 - Status: website/Admin/Worker source committed. The Cloudflare Worker update must be deployed before MP4 upload; then upload the supplied 71.6-second MP4 in Admin and publish it as the main Order Guide. Live playback remains to be verified by the owner.
+
+
+## Separate Gallery Photos and Certificates
+- Added a dedicated **Gallery photo** content type in Admin; photo uploads are saved to the new Firestore `gallery` collection.
+- Kept Certificates in their existing `certificates` collection and public Certificates section; Gallery now reads only published documents from `gallery`, so certificate images, news images, blog images, and project images no longer appear in Photos.
+- Simplified the public Gallery to a responsive photo-only grid with click-to-enlarge preview and removed extra explanatory copy and visible photo filters.
+- Added Gallery Photos to Admin content management, search/type filtering, Media Library, and dashboard totals.
+- Extended Firestore rules so only published Gallery photos are publicly readable and only admins can create/update/delete them.
+- Status: source committed; publish the updated Firestore Rules in Firebase Console before Gallery uploads can be publicly read. Existing certificate documents and images are unchanged.
