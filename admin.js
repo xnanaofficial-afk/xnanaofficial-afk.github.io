@@ -928,6 +928,8 @@ async function loadOverview() {
     const activity = [];
     const translationTotals = { both: 0, english: 0, bangla: 0, partial: 0, missing: 0 };
     let unreadCount = 0;
+    let unreadOrders = 0;
+    let unreadMessages = 0;
     let failed = false;
 
     for (const result of results) {
@@ -956,7 +958,11 @@ async function loadOverview() {
           else if (bnTitle) translationTotals.bangla++;
           else translationTotals.missing++;
         }
-        if (["messages", "orders"].includes(result.name) && (row.status || "new") !== "read") unreadCount++;
+        if (["messages", "orders"].includes(result.name) && (row.status || "new") !== "read") {
+          unreadCount++;
+          if (result.name === "orders") unreadOrders++;
+          if (result.name === "messages") unreadMessages++;
+        }
         activity.push({
           label: result.label,
           title: row.title || row.name || (result.name === "orders" ? "Service order #" + (row.serial ?? "—") : result.label.slice(0, -1)),
@@ -967,9 +973,10 @@ async function loadOverview() {
 
     const cards = [
       ["Projects", totals.projects], ["Blog Posts", totals.posts],
-      ["Certificates", totals.certificates], ["Work Videos", totals.videos],
-      ["Daily Updates", totals.updates], ["Messages", totals.messages],
-      ["Orders", totals.orders], ["Unread Inbox", unreadCount]
+      ["Certificates", totals.certificates], ["Photos", totals.gallery],
+      ["Videos", totals.videos], ["News", totals.updates],
+      ["Messages", totals.messages], ["Orders", totals.orders],
+      ["Unread Inbox", unreadCount]
     ];
 
     overviewStats.innerHTML = cards.map(([label, value]) =>
@@ -977,6 +984,16 @@ async function loadOverview() {
       escapeHtml(label) + '</span><h3 style="margin:8px 0 0;font-size:1.8rem">' +
       (value === null ? "—" : String(value)) + '</h3></div>'
     ).join("");
+
+    const inboxOverview = $("#inboxOverview");
+    if (inboxOverview) {
+      const inboxCards = [
+        ["Total Orders", totals.orders], ["New Orders", unreadOrders],
+        ["Total Messages", totals.messages], ["New Messages", unreadMessages]
+      ];
+      inboxOverview.innerHTML = '<div class="translation-overview-head"><div><h4>Inbox Snapshot</h4><p class="muted">Separate order and contact-message counts. “New” includes items not marked as read.</p></div><span class="manage-type">' + unreadCount + ' unread</span></div><div class="translation-overview-grid">' +
+        inboxCards.map(([label, value]) => '<div class="about-card translation-overview-card"><span class="muted">' + escapeHtml(label) + '</span><strong>' + (value === null ? "—" : String(value)) + '</strong></div>').join("") + '</div>';
+    }
 
     const translationTotal = Object.values(translationTotals).reduce((sum, count) => sum + count, 0);
     const translationPanel = $("#overviewTranslations");
@@ -1017,7 +1034,7 @@ async function loadOverview() {
       '<div class="manage-item"><div class="manage-info"><span class="manage-type">' +
       escapeHtml(item.label) + '</span><strong>' + escapeHtml(item.title) +
       '</strong><small class="muted">' +
-      (item.stamp ? escapeHtml(new Date(item.stamp).toLocaleString()) : "Date unavailable") +
+      (item.stamp ? escapeHtml(new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(item.stamp))) : "Date unavailable") +
       '</small></div></div>'
     ).join("") : '<p class="muted">No recent activity yet.</p>';
 
