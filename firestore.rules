@@ -101,13 +101,13 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
-    // Public read for published portfolio content; only admins can change it.
+    // Public read for published portfolio content; only admins can change it.\n    // 'gallery' stores standalone photos and is kept separate from certificates.
     // 'videos'  -> work-sample video links shown in "My Work"
     // 'updates' -> short "Daily Update" news posts shown in "Latest Updates"
     match /{collectionName}/{documentId} {
       // Draft documents are private; only admins can read them.
-      allow read: if isAdmin() || (collectionName in ['projects','posts','certificates','videos','updates'] && resource.data.published == true);
-      allow create, update, delete: if isAdmin() && collectionName in ['projects','posts','certificates','videos','updates'];
+      allow read: if isAdmin() || (collectionName in ['projects','posts','certificates','gallery','videos','updates'] && resource.data.published == true);
+      allow create, update, delete: if isAdmin() && collectionName in ['projects','posts','certificates','gallery','videos','updates'];
     }
   }
 }
