@@ -1829,3 +1829,8 @@ html.maintenance-active #maintenanceScreen{display:grid}
 .order-admin-fields :disabled{opacity:.7;cursor:not-allowed}
 .order-completion-reply{grid-column:1/-1;justify-self:start;text-decoration:none}
 .order-admin-fields>small{grid-column:1/-1;font-size:10px}
+
+
+/* Admin inbox: order progress filter and live status totals. */
+.inbox-order-summary{margin:4px 0 12px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--muted);font:11px 'DM Mono',monospace;line-height:1.6}
+#inboxOrderStatusFilter{width:100%;min-width:0}
