@@ -1591,3 +1591,16 @@ html.maintenance-active #maintenanceScreen{display:grid}
 .title-format-controls input{accent-color:#55ef83}
 @media(max-width:600px){.order-guide-player{padding:13px;margin:18px 0 24px;border-radius:13px}.order-guide-video{max-height:55vh}}
 
+
+
+/* Gallery is a clean photo-only grid; Certificates remain in their own section. */
+.public-photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.public-photo-grid .public-gallery-item{display:block;min-width:0;padding:8px;border:1px solid var(--line);background:var(--panel);border-radius:3px}
+.public-photo-grid .public-gallery-image-wrap{max-width:none;padding:0;border:0;background:transparent}
+.public-photo-grid .public-gallery-zoom{display:block;width:100%;padding:0;border:0;background:#050806;cursor:zoom-in;overflow:hidden}
+.public-photo-grid .public-gallery-zoom img{display:block;width:100%;height:clamp(150px,20vw,260px);object-fit:cover;transition:transform .3s ease}
+.public-photo-grid .public-gallery-zoom:hover img{transform:scale(1.035)}
+.public-photo-grid .public-gallery-copy{display:none}
+@media(max-width:760px){.public-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.public-photo-grid .public-gallery-item{padding:5px}.public-photo-grid .public-gallery-zoom img{height:clamp(130px,34vw,220px)}}
+@media(max-width:420px){.public-photo-grid{gap:7px}.public-photo-grid .public-gallery-zoom img{height:clamp(115px,36vw,170px)}}
+@media(prefers-reduced-motion:reduce){.public-photo-grid .public-gallery-zoom img{transition:none}}
