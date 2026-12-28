@@ -468,3 +468,10 @@ This file records website work so the owner can review changes later. “Impleme
 - Improved Admin section spacing, headings, form controls, and touch target sizes.
 - Reworked mobile filters and content rows into clearer layouts, with a full-width mobile menu and responsive action buttons.
 - Kept the desktop dashboard layout while improving narrow-screen usability.
+
+## 2026-12-28 — Separate Video library and feed playback
+- Added a dedicated Videos navigation item and moved the published video list into its own Videos section, separate from the Photo Gallery and Certificates sections.
+- Reworked the Videos section into a vertical, mobile-friendly feed with larger native players for direct MP4/WebM/MOV files while keeping YouTube, Vimeo, and Drive previews supported.
+- When a direct video reaches the end, the next direct video in the visible feed is brought into view and playback is attempted automatically; browser autoplay restrictions may still require a tap.
+- Increased the synthesized interface tap sound moderately and kept the existing reduced-motion behavior.
+- Refreshed public app and stylesheet cache-busters. Status: source committed; visual and playback behavior still needs owner browser testing.
