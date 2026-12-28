@@ -618,3 +618,11 @@ This file records website work so the owner can review changes later. “Impleme
 ### Admin Edit navigation fix
 - Fixed Manage → Edit so it switches to the Add Content / Content Manager workspace before scrolling to the populated editor form. Previously the form was populated while its workspace tab remained hidden, making Edit appear not to open.
 - No Firestore data or collection changes.
+
+
+## 2026-12-28 — Bilingual rich-text descriptions
+- Replaced plain description inputs with separate English and Bangla rich-text editors.
+- Added working Bold, Underline, and Italic controls for selected text, plus formatted paste support.
+- Sanitizes pasted/saved markup to a small formatting allowlist before storage and again before public rendering.
+- Keeps existing description fields and Firestore collection structure; existing plain-text content remains compatible.
+- Preview and public Offers & Updates render supported formatting.
