@@ -618,7 +618,12 @@ if (requestForm) {
     const snap = await getDocs(query(collection(db, "updates"), where("published", "==", true)));
     if (!snap.empty) {
       empty?.remove();
-      const updateDocs = snap.docs.sort((a, b) => (b.data().createdAt?.toMillis?.() || 0) - (a.data().createdAt?.toMillis?.() || 0)).slice(0, 10);
+      const bangladeshDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+      const updateDocs = snap.docs.filter(d => {
+        const item = d.data();
+        if (item.isOffer !== true) return true;
+        return Boolean(item.startDate && item.endDate && item.startDate <= bangladeshDate && item.endDate >= bangladeshDate);
+      }).sort((a, b) => (b.data().createdAt?.toMillis?.() || 0) - (a.data().createdAt?.toMillis?.() || 0)).slice(0, 10);
       for (const d of updateDocs) {
         const u = d.data();
         const updateDate = u.createdAt && u.createdAt.toDate ? u.createdAt.toDate() : null;
@@ -626,6 +631,16 @@ if (requestForm) {
         const item = document.createElement("article");
         item.className = "update-item";
         item.innerHTML = `${when ? `<time data-localized-date="${updateDate.getTime()}">${esc(when)}</time>` : ""}${u.imageUrl ? `<img class="feed-image" src="${esc(u.imageUrl)}" alt="${esc((language === "bn" ? "সংবাদের ছবি" : "News image") + (localizedContentText(u, "title") ? ": " + localizedContentText(u, "title") : ""))}" loading="lazy">` : ""}`;
+        if (u.isOffer === true && Number.isInteger(u.discountPercent)) {
+          const offerBadge = document.createElement("strong");
+          offerBadge.className = "public-offer-badge";
+          offerBadge.textContent = `${u.discountPercent}% OFF`;
+          item.appendChild(offerBadge);
+          const validity = document.createElement("small");
+          validity.className = "public-offer-validity";
+          validity.textContent = language === "bn" ? `অফার শেষ: ${u.endDate}` : `Offer valid through: ${u.endDate}`;
+          item.appendChild(validity);
+        }
         item.appendChild(makeLocalizedContentNode("h3", u, "title"));
         appendExpandableDescription(item, u);
         list.appendChild(item);
