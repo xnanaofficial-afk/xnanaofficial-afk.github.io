@@ -1660,3 +1660,12 @@ html.maintenance-active #maintenanceScreen{display:grid}
  #dashboard .content-form-actions{grid-template-columns:1fr}
  #dashboard .manage-actions .btn{font-size:10px;padding:8px}
 }
+
+/* Public video library: vertical feed with native MP4 players and smooth next-video handoff. */
+#videos .public-gallery-list{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;max-width:980px;margin-inline:auto}
+#videos .public-gallery-video{grid-template-columns:minmax(0,1fr);gap:0;overflow:hidden;scroll-margin-top:90px}
+#videos .public-video-feed-player{display:block;width:100%;max-height:72vh;aspect-ratio:16/9;object-fit:contain;background:#000}
+#videos .public-video-card-content{padding:clamp(14px,2.2vw,24px)}
+#videos .public-gallery-video.is-playing{border-left-color:var(--green);box-shadow:0 0 0 1px color-mix(in srgb,var(--green) 35%,transparent),0 12px 32px #0004}
+@media(max-width:680px){#videos .public-gallery-list{gap:14px}#videos .public-video-feed-player{max-height:60vh}#videos .public-gallery-video{padding:0}}
+@media(prefers-reduced-motion:reduce){#videos .public-gallery-video{scroll-behavior:auto}}
