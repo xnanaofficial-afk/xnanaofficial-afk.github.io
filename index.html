@@ -41,7 +41,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preload" as="image" href="logo-mark.png" fetchpriority="high">
   <script>document.documentElement.classList.add("js");try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
-  <link rel="stylesheet" href="styles.css?v=split-gallery-certificates-20261228">
+  <link rel="stylesheet" href="styles.css?v=public-media-feed-20261228">
 </head>
 <body>
   <section id="maintenanceScreen" class="maintenance-screen" aria-live="polite" aria-label="Website maintenance">
@@ -151,6 +151,7 @@
       <a href="#skills" data-en="Skills" data-bn="দক্ষতা">Skills</a>
       <a href="#projects" data-en="Projects" data-bn="প্রজেক্ট">Projects</a>
       <a href="#work" data-en="My Work" data-bn="আমার কাজ">My Work</a>
+      <a href="#videos" data-en="Videos" data-bn="ভিডিও">Videos</a>
       <a href="#request" data-en="Request Service" data-bn="সার্ভিস রিকোয়েস্ট">Request Service</a>
       <a href="#updates" data-en="Updates" data-bn="আপডেট">Updates</a>
       <a href="#certificates" data-en="Certificates" data-bn="সার্টিফিকেট">Certificates</a>
@@ -333,7 +334,7 @@
     <section class="section media-gallery-section" id="gallery">
       <div class="section-heading">
         <p class="eyebrow" data-en="10 / MEDIA GALLERY" data-bn="১০ / মিডিয়া গ্যালারি">10 / MEDIA GALLERY</p>
-        <h2 data-en="Photo & Video Gallery" data-bn="ছবি ও ভিডিও গ্যালারি">Photo & Video Gallery</h2>
+        <h2 data-en="Photo & Video Gallery" data-bn="ছবি গ্যালারি">Photo & Video Gallery</h2>
         
       </div>
       <div class="public-gallery-group">
@@ -352,6 +353,10 @@
         </div>
         <div id="publicImageGallery" class="public-gallery-list public-photo-grid" aria-live="polite"><p class="gallery-state is-loading" role="status" data-en="Loading photos…" data-bn="ছবি লোড হচ্ছে…">Loading photos…</p></div>
       </div>
+    </section>
+
+    <section class="section media-gallery-section" id="videos">
+      <div class="section-heading"><p class="eyebrow" data-en="11 / VIDEO LIBRARY" data-bn="১১ / ভিডিও লাইব্রেরি">11 / VIDEO LIBRARY</p><h2 data-en="Videos" data-bn="ভিডিও">Videos</h2></div>
       <div class="public-gallery-group">
         <div class="public-gallery-subheading"><h3 data-en="All Videos" data-bn="সব ভিডিও">All Videos</h3><span id="publicVideoCount" class="media-count" data-en="0 videos" data-bn="০টি ভিডিও">0 videos</span></div>
         <div class="public-gallery-filters public-video-filters" aria-label="Filter gallery videos" data-en-aria-label="Filter gallery videos" data-bn-aria-label="ভিডিও ফিল্টার করুন">
@@ -368,7 +373,7 @@
         </div>
         <div id="publicVideoGallery" class="public-gallery-list" aria-live="polite"><p class="gallery-state is-loading" role="status" data-en="Loading videos…" data-bn="ভিডিও লোড হচ্ছে…">Loading videos…</p></div>
       </div>
-    </section>
+
 
     <dialog class="public-gallery-lightbox" id="publicGalleryLightbox" aria-modal="true" aria-labelledby="publicGalleryLightboxTitle">
       <div class="public-gallery-lightbox-head">
@@ -438,6 +443,6 @@
       } catch (error) { /* The main app applies the selected language again after startup. */ }
     })();
   </script>
-  <script type="module" src="app.js?v=split-gallery-certificates-20261228"></script>
+  <script type="module" src="app.js?v=public-media-feed-20261228"></script>
 </body>
 </html>
