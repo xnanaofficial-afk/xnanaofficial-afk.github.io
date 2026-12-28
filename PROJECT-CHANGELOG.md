@@ -1,3 +1,14 @@
+## Phase A — Public copy, empty states and request validation
+- Removed the developer-facing note under Projects & Labs.
+- Removed the unsupported 95% claim and changed the Drive folder label to “Account Recovery Assistance” / “নিজের অ্যাকাউন্ট পুনরুদ্ধারে সহায়তা”; no account-deletion service is advertised.
+- Hid the Blog section when it has no published posts and filtered exact test-title entries from Blog and Certificates.
+- Hid the Certificates section when there are no published certificate images.
+- Added bilingual order-form validation for names and Bangladesh mobile numbers, email addresses, and Facebook links.
+- Added a required account-ownership confirmation and the bilingual notice “We never ask for your password or OTP.”
+- Existing Firestore collections and document fields remain unchanged.
+- Offer details confirmed by owner: 45%, 12 Dec 2026 through 31 Dec 2026. The offer record is stored in Firestore and cannot be edited by a GitHub source change; it must be updated through Admin Content Manager or a connected Firestore action.
+- Status: Code committed; owner live testing pending.
+
 # XNANA Website — Project Changelog & Test Checklist
 
 ## Website Maintenance Command Center
