@@ -459,3 +459,7 @@ This file records website work so the owner can review changes later. “Impleme
 - Extended Firestore rules so only published Gallery photos are publicly readable and only admins can create/update/delete them.
 - Status: source committed; publish the updated Firestore Rules in Firebase Console before Gallery uploads can be publicly read. Existing certificate documents and images are unchanged.
 - Certificate cards are image-only on the public site; uploaded certificate names remain available in Admin for management and accessibility metadata.
+
+## 2026-12-28 — Admin content naming
+- Standardized the Admin Content Manager options to Certificate, Photo, Video, News, Project, and Blog.
+- Matched content type labels and dashboard totals to the same simple names; replaced the older “Daily Updates” and “Work Videos” labels with “News” and “Videos”.
