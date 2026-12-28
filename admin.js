@@ -1202,8 +1202,11 @@ function renderMediaLibrary() {
   const count = $("#mediaCount");
   if (!grid || !count) return;
 
-  const mediaRows = manageRows.filter(row => typeof row.imageUrl === "string" && /^https:\/\//i.test(row.imageUrl));
-  count.textContent = mediaRows.length + (mediaRows.length === 1 ? " image" : " images");
+  const mediaRows = manageRows.filter(row =>
+    (typeof row.imageUrl === "string" && /^https:\/\//i.test(row.imageUrl)) ||
+    (row.type === "videos" && typeof row.url === "string" && /^https:\/\//i.test(row.url))
+  );
+  count.textContent = mediaRows.length + (mediaRows.length === 1 ? " media item" : " media items");
 
   const term = mediaSearch.value.trim().toLocaleLowerCase();
   const selectedType = mediaTypeFilter.value;
@@ -1215,7 +1218,7 @@ function renderMediaLibrary() {
   });
 
   if (!visible.length) {
-    grid.innerHTML = '<p class="muted media-empty">No images match your search or filter.</p>';
+    grid.innerHTML = '<p class="muted media-empty">No media items match your search or filter.</p>';
     return;
   }
 
@@ -1223,18 +1226,28 @@ function renderMediaLibrary() {
   visible.forEach(row => {
     const card = document.createElement("article");
     card.className = "media-card";
+    const isVideo = row.type === "videos";
+    const previewImage = isVideo ? row.thumbnailUrl : row.imageUrl;
+    const hasPreviewImage = typeof previewImage === "string" && /^https:\/\//i.test(previewImage);
     card.innerHTML = `
-      <button class="media-preview" type="button" aria-label="Preview ${escapeHtml(row.title || "image")}">
-        <img src="${escapeHtml(row.imageUrl)}" alt="${escapeHtml(row.title || "Uploaded image")}" loading="lazy">
-      </button>
+      ${hasPreviewImage
+        ? (isVideo
+          ? '<a class="media-preview media-video-preview" href="' + escapeHtml(row.url) + '" target="_blank" rel="noopener noreferrer" aria-label="Open video ' + escapeHtml(row.title || "video") + '"><img src="' + escapeHtml(previewImage) + '" alt="" loading="lazy"><span class="media-video-play-mark" aria-hidden="true">▶</span></a>'
+          : '<button class="media-preview" type="button" aria-label="Preview ' + escapeHtml(row.title || "image") + '"><img src="' + escapeHtml(previewImage) + '" alt="' + escapeHtml(row.title || "Uploaded image") + '" loading="lazy"></button>')
+        : (isVideo
+          ? '<a class="media-video-link" href="' + escapeHtml(row.url) + '" target="_blank" rel="noopener noreferrer">▶ Open video ↗</a>'
+          : '<div class="media-preview media-preview-empty" aria-hidden="true">IMAGE</div>')}
       <div class="media-card-info">
         <span class="manage-type">${TYPE_LABELS[row.type] || "Content"}</span>
-        <strong>${escapeHtml(row.title || "(untitled)")}</strong>
+        <strong>${escapeHtml(row.titleEn || row.title || row.titleBn || "(untitled)")}</strong>
+        ${isVideo ? '<a class="media-open-link" href="' + escapeHtml(row.url) + '" target="_blank" rel="noopener noreferrer">Open video ↗</a>' : ""}
       </div>
     `;
-    card.querySelector(".media-preview").addEventListener("click", () =>
-      openImagePreview(row.imageUrl, row.title || "Uploaded image")
-    );
+    if (!isVideo && hasPreviewImage) {
+      card.querySelector(".media-preview").addEventListener("click", () =>
+        openImagePreview(row.imageUrl, row.title || "Uploaded image")
+      );
+    }
     grid.appendChild(card);
   });
 }
