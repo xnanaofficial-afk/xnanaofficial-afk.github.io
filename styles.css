@@ -1766,3 +1766,10 @@ html.maintenance-active #maintenanceScreen{display:grid}
   .skill-card{padding:11px}
   .skill-card h3{font-size:13px}
 }
+
+/* Public update/article summaries: three-line preview with accessible expansion. */
+.feed-description{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;white-space:normal}
+.feed-description.is-expanded{display:block;overflow:visible;-webkit-line-clamp:unset;line-clamp:unset}
+.feed-read-more{justify-self:start;width:auto;padding:5px 0;border:0;background:transparent;color:var(--green);font:500 11px 'DM Mono',monospace;cursor:pointer}
+.feed-read-more:hover{text-decoration:underline}
+.feed-read-more:focus-visible{outline:2px solid var(--green);outline-offset:3px}
