@@ -596,3 +596,11 @@ This file records website work so the owner can review changes later. “Impleme
 - Added a prepared WhatsApp completion message using the order customer's saved contact number and order details. Admin clicks the message link and then presses Send in WhatsApp; no message is claimed to be delivered automatically.
 - Other order states (Processing and Cancelled) retain editable progress and private note controls.
 - Status: GitHub source committed; verify lock persistence and WhatsApp handoff with a real test order.
+
+
+### Admin Inbox — order progress filters and status snapshot
+- Added a dedicated order-progress filter for Processing, Completed, and Cancelled orders, independent of the existing message/order and read/unread filters.
+- Added a live order summary showing total orders and counts by progress status; older orders without an `orderStatus` field are counted as Processing, matching their existing Admin display.
+- Expanded inbox search to include saved order progress and private admin notes, without changing Firestore collections or document fields.
+- Kept all filters client-side against the already-loaded inbox list to avoid extra Firestore reads while typing or changing filters.
+- Status: GitHub source committed and static checks passed; verify the filter combinations and counts with real inbox records in the Admin Panel.
