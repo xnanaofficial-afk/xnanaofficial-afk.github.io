@@ -485,12 +485,14 @@ if (requestForm) {
     const values = localizedContentValues(item, field);
     node.dataset.localizedContentEn = values.en;
     node.dataset.localizedContentBn = values.bn;
-    node.textContent = language === "bn" ? values.bn : values.en;
+    const content = language === "bn" ? values.bn : values.en;\n    node.innerHTML = field === "title" ? safeDescriptionHtml(content) : content;
     return node;
   };
   document.addEventListener("site-language-change", () => {
     document.querySelectorAll("[data-localized-content-en][data-localized-content-bn]").forEach(node => {
-      const content = language === "bn" ? node.dataset.localizedContentBn : node.dataset.localizedContentEn;\n      if (node.classList.contains("feed-description")) node.innerHTML = safeDescriptionHtml(content);\n      else node.textContent = content;
+      const content = language === "bn" ? node.dataset.localizedContentBn : node.dataset.localizedContentEn;
+      if (node.classList.contains("feed-description") || node.classList.contains("feed-title") || node.classList.contains("order-guide-video-title")) node.innerHTML = safeDescriptionHtml(content);
+      else node.textContent = content;
     });
   });
 
