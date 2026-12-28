@@ -779,9 +779,7 @@ if (requestForm) {
     filtered.forEach((row, index) => {
       const item = document.createElement("article");
       item.className = "public-gallery-item";
-      const labelMap = language === "bn"
-        ? {certificates:"সার্টিফিকেট",updates:"দৈনিক সংবাদ",posts:"ব্লগ",projects:"প্রজেক্ট"}
-        : {certificates:"Certificate",updates:"Daily News",posts:"Blog",projects:"Project"};
+      const labelMap = language === "bn" ? {gallery:"গ্যালারি"} : {gallery:"Gallery"};
       const label = labelMap[row.type] || (language === "bn" ? "ছবি" : "Photo");
       const photoTitle = localizedContentText(row.data, "title") || (language === "bn" ? "আপলোড করা ছবি" : "Uploaded photo");
       const photoDescription = localizedContentText(row.data, "description");
@@ -789,17 +787,7 @@ if (requestForm) {
         '<div class="public-gallery-image-wrap">' +
           '<button class="public-gallery-zoom" type="button" aria-haspopup="dialog" aria-controls="publicGalleryLightbox" aria-label="' + esc(galleryMessages().viewPhoto + photoTitle) + '">' +
             '<img src="' + esc(row.data.imageUrl) + '" alt="' + esc(photoTitle) + '" loading="lazy">' +
-            '<span class="public-gallery-zoom-hint" aria-hidden="true">VIEW FULL PHOTO ↗</span>' +
           '</button>' +
-        '</div>' +
-        '<div class="public-gallery-copy">' +
-          '<div class="public-gallery-photo-meta">' +
-            '<span class="public-gallery-photo-type">' + label + '</span>' +
-            '<span class="public-gallery-photo-number">' + (language === "bn" ? "ছবি " : "PHOTO ") + localizedDigits(String(index + 1).padStart(2, "0")) + '</span>' +
-          '</div>' +
-          '<h3>' + esc(photoTitle) + '</h3>' +
-          (photoDescription ? '<p>' + esc(photoDescription) + '</p>' : "") +
-          '<span class="public-gallery-open-label">' + (language === "bn" ? "বড় করে দেখতে নির্বাচন করুন ↗" : "SELECT TO VIEW FULL PHOTO ↗") + '</span>' +
         '</div>';
       const photoButton = item.querySelector(".public-gallery-zoom");
       const photo = photoButton?.querySelector("img");
@@ -827,7 +815,7 @@ if (requestForm) {
   galleryType?.addEventListener("change", renderPublicGalleryImages);
 
   try {
-    const imageCollections = ["certificates", "updates", "posts", "projects"];
+    const imageCollections = ["gallery"];
     const imageResults = await Promise.all(imageCollections.map(async (type) => {
       try {
         const snap = await getDocs(query(collection(db, type), where("published", "==", true)));
