@@ -1464,7 +1464,9 @@ function startEdit(row) {
   $("#publishState").value = row.published === false ? "draft" : "published";
   cancelEditButton.hidden = false;
   $("#contentStatus").textContent = `Editing ${TYPE_LABELS[row.type]}.`;
-  $("#contentForm").scrollIntoView({ behavior: "smooth", block: "start" });
+  // The editor is a separate hidden workspace tab; reveal it before scrolling.
+  setAdminView("contentEditor", { scroll: false });
+  requestAnimationFrame(() => $("#contentForm").scrollIntoView({ behavior: "smooth", block: "start" }));
 }
 
 // =====================================
