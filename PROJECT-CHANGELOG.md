@@ -502,3 +502,10 @@ This file records website work so the owner can review changes later. “Impleme
 - If the next card contains a direct media file, playback is attempted automatically and falls back to focusing the player if the browser blocks autoplay.
 - If the next card uses an external provider, the page scrolls to it and focuses its Play control; provider playback still requires a visitor action because browser and embed autoplay policies cannot be bypassed reliably.
 - Updated the public app.js cache-buster. Status: source committed and static-checked; live mixed-provider playback needs owner browser testing.
+
+### Admin Media Library — include uploaded videos
+- Expanded the Media Library from image-only items to both uploaded images and video records.
+- Video cards show the saved thumbnail when available, otherwise a clear Open Video link; each video also has a direct original-video link.
+- Updated search/filter wording and the media item count to reflect mixed media rather than images only.
+- Preserved image lightbox previews and existing content edit/publish/delete actions.
+- Status: source committed; Admin visual review and real video-link checks remain pending.
