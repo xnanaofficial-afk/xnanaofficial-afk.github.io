@@ -1604,3 +1604,8 @@ html.maintenance-active #maintenanceScreen{display:grid}
 @media(max-width:760px){.public-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.public-photo-grid .public-gallery-item{padding:5px}.public-photo-grid .public-gallery-zoom img{height:clamp(130px,34vw,220px)}}
 @media(max-width:420px){.public-photo-grid{gap:7px}.public-photo-grid .public-gallery-zoom img{height:clamp(115px,36vw,170px)}}
 @media(prefers-reduced-motion:reduce){.public-photo-grid .public-gallery-zoom img{transition:none}}
+
+/* Certificates are displayed as clean certificate images without extra card copy. */
+.certificates-grid .cert-body{display:none}
+.certificates-grid .certificate-card{overflow:hidden}
+.certificates-grid .certificate-card>img{display:block;width:100%;height:auto;max-height:520px;object-fit:contain;background:var(--panel)}
