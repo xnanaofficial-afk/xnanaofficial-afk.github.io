@@ -479,8 +479,9 @@ if (requestForm) {
         const c = d.data();
         const card = document.createElement("article");
         card.className = "certificate-card";
+        const certificateTitle = localizedContentText(c, "title") || (language === "bn" ? "সার্টিফিকেট" : "Certificate");
         card.innerHTML = c.imageUrl
-          ? `<img src="${esc(c.imageUrl)}" alt="${esc(localizedContentText(c, "title"))}" loading="lazy">`
+          ? `<button class="certificate-zoom public-gallery-zoom" type="button" aria-haspopup="dialog" aria-controls="publicGalleryLightbox" aria-label="${esc((language === "bn" ? "সার্টিফিকেট বড় করে দেখুন: " : "View certificate: ") + certificateTitle)}"><img src="${esc(c.imageUrl)}" alt="${esc(certificateTitle)}" loading="lazy"></button>`
           : "";
         grid.appendChild(card);
       });
@@ -729,6 +730,20 @@ if (requestForm) {
     galleryLightboxImage.src = image.currentSrc || image.src;
     galleryLightboxImage.alt = image.alt;
     galleryLightboxTitle.textContent = image.alt || (language === "bn" ? "গ্যালারির ছবি" : "Gallery photo");
+    closeGalleryLightbox.setAttribute("aria-label", galleryMessages().closePhotoPreview);
+    galleryLightbox.showModal();
+    closeGalleryLightbox.focus();
+  });
+
+  $("#certificatesGrid")?.addEventListener("click", (event) => {
+    const trigger = event.target.closest(".certificate-zoom");
+    if (!trigger || trigger.disabled) return;
+    const image = trigger.querySelector("img");
+    if (!image || !galleryLightbox || !galleryLightboxImage) return;
+    galleryLightbox._opener = trigger;
+    galleryLightboxImage.src = image.currentSrc || image.src;
+    galleryLightboxImage.alt = image.alt;
+    galleryLightboxTitle.textContent = image.alt || (language === "bn" ? "সার্টিফিকেট" : "Certificate");
     closeGalleryLightbox.setAttribute("aria-label", galleryMessages().closePhotoPreview);
     galleryLightbox.showModal();
     closeGalleryLightbox.focus();
