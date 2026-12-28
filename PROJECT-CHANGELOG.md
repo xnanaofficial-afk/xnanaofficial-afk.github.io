@@ -517,3 +517,10 @@ This file records website work so the owner can review changes later. “Impleme
 - Changed the main How to Order checkbox to start unchecked for new video entries, reducing accidental assignment; editing an existing item still restores its saved checkbox state.
 - Added compact responsive-friendly visual styling and refreshed Admin asset cache keys.
 - Status: source committed and static-checked; visual behavior still needs owner review in the Admin Panel.
+
+### Admin Content Manager — real video preview
+- Preview now renders a native HTML5 player for a newly selected MP4 file or a direct MP4/WebM/MOV URL.
+- Optional thumbnail URL is used as the player's poster image; external provider links retain a thumbnail/link preview rather than pretending to play inside the Admin dialog.
+- Preview object URLs are revoked and players are stopped when the dialog closes to avoid leaving temporary file URLs and playback active.
+- Added responsive player styling and refreshed the Admin script cache key.
+- Status: source committed and static-checked; actual playback depends on the selected file/browser and still needs owner review.
