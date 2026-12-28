@@ -560,3 +560,14 @@ This file records website work so the owner can review changes later. “Impleme
 - Made the 11 static Skills cards more compact and responsive: four columns on wide screens, three on medium screens, and two on phones.
 - Added three-line previews with bilingual Read more / Read less controls for long Updates and Blog descriptions; short descriptions do not show an unnecessary control.
 - Status: source committed and navigation targets/section boundaries checked; live layout and interaction testing remains pending.
+
+## 2026-12-28 — Admin Panel workspace navigation and content controls (Phase C)
+- Added six focused Admin workspace views: Dashboard, Orders & Messages, Add Content, Manage, Media, and Settings (Website Maintenance).
+- Replaced the old three-dot menu as the primary navigation with a desktop sidebar and a fixed mobile bottom navigation bar.
+- Preserved the existing Dashboard metrics, recent activity, Firestore reads, content manager, media library, inbox, and maintenance data paths; navigation only switches visible panels.
+- Added a show/hide password control to the Admin login and clarified the sign-in helper text.
+- Made Content Type a required explicit choice with no preselected type, reducing accidental saves into the wrong collection.
+- Added English/Bangla tabs in Add Content; switching language changes the visible title and description fields without clearing either language's values.
+- Added All / Orders / Messages category tabs in the Inbox while retaining existing search, unread/read filters, reply links, and Firestore status behavior.
+- Routed the notification bell and legacy menu links into the matching workspace view.
+- Status: GitHub source committed; static source/ID checks are being run. Live sign-in, mobile navigation, Firestore operations, and form flows still require owner testing.
