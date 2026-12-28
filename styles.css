@@ -1834,3 +1834,15 @@ html.maintenance-active #maintenanceScreen{display:grid}
 /* Admin inbox: order progress filter and live status totals. */
 .inbox-order-summary{margin:4px 0 12px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--muted);font:11px 'DM Mono',monospace;line-height:1.6}
 #inboxOrderStatusFilter{width:100%;min-width:0}
+
+
+/* Admin offer schedule and public active-offer label */
+.offer-schedule-fields{border:1px solid var(--line,rgba(255,255,255,.14));border-radius:14px;padding:14px;margin:4px 0 12px;min-width:0}
+.offer-schedule-fields legend{padding:0 8px;color:var(--accent,#7cffb2);font:500 11px/1.4 "DM Mono",monospace;letter-spacing:.12em}
+.offer-toggle{display:flex;align-items:center;gap:9px;margin:4px 0 12px}
+.offer-schedule-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.offer-schedule-grid label{min-width:0}
+.offer-schedule-grid input{width:100%;min-width:0}
+.public-offer-badge{display:inline-flex;width:max-content;max-width:100%;margin:8px 0 4px;padding:6px 10px;border:1px solid rgba(48,220,135,.45);border-radius:999px;color:#72f5ad;background:rgba(48,220,135,.09);font:700 12px/1.2 "DM Mono",monospace;letter-spacing:.04em}
+.public-offer-validity{display:block;color:var(--muted);font-size:12px;margin:0 0 8px}
+@media(max-width:600px){.offer-schedule-grid{grid-template-columns:1fr}}
