@@ -551,3 +551,12 @@ This file records website work so the owner can review changes later. “Impleme
 - Corrected the missing closing section boundary around the video library, keeping the contact section outside Media.
 - Added responsive spacing and a divider between Photos and Videos.
 - Status: GitHub source committed and section-tag counts checked; live visual, navigation, photo, and video testing still requires owner confirmation.
+
+## 2026-12-28 — Public website layout refinement
+- Reordered the About, Skills, and hidden Projects block to follow Offers & Updates, bringing the public page closer to the agreed content flow without changing any Firestore collection or document fields.
+- Removed numeric section prefixes from public headings for a cleaner, less cluttered page.
+- Simplified the header navigation by removing the hidden Projects link and adding How It Works; the Media link points to the combined Photos/Videos section.
+- Added a responsive navigation dropdown at tablet widths, keeping the desktop navigation and mobile menu behavior.
+- Made the 11 static Skills cards more compact and responsive: four columns on wide screens, three on medium screens, and two on phones.
+- Added three-line previews with bilingual Read more / Read less controls for long Updates and Blog descriptions; short descriptions do not show an unnecessary control.
+- Status: source committed and navigation targets/section boundaries checked; live layout and interaction testing remains pending.
