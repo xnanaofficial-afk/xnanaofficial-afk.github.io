@@ -580,3 +580,11 @@ This file records website work so the owner can review changes later. “Impleme
 - Standardized Recent Activity timestamps to a readable `DD Mon YYYY, HH:MM` format.
 - Refreshed the Admin JavaScript cache-buster.
 - Status: GitHub source committed; static source checks passed. Live Firestore counts and visual layout still require owner verification.
+
+
+## 2026-12-28 — Admin Orders: progress status and private notes
+- Added an Admin-only order workflow control with Processing, Completed, and Cancelled progress states, separate from the existing inbox read/new \`status\` field.
+- Added a private admin note field (up to 2,000 characters) to each order card; notes are displayed only in the authenticated Admin inbox UI and are not added to public order confirmations.
+- Saving an order update writes \`orderStatus\`, \`privateNote\`, and \`updatedAt\` to the existing order document. Existing orders remain compatible: an order without the new fields displays Processing until the Admin saves a selection.
+- Preserved the existing \`orders\` collection, order serial transaction, original fields, messages flow, and read/unread behavior. Firestore rules already restrict order reads and updates to admins, so no rule or collection change is required.
+- Status: GitHub source committed and static checks pending; live Firestore save/read behavior requires owner testing.
