@@ -211,6 +211,46 @@ $("#forgotPasswordBtn").addEventListener("click", async () => {
 });
 
 // =====================================
+// ADMIN WORKSPACE NAVIGATION
+// =====================================
+
+const adminViewPanels = [...document.querySelectorAll("[data-admin-view]")];
+const adminTabs = [...document.querySelectorAll("[data-admin-tab]")];
+
+function setAdminView(viewId, options = {}) {
+  const target = adminViewPanels.find(panel => panel.dataset.adminView === viewId);
+  if (!target) return;
+  adminViewPanels.forEach(panel => {
+    panel.hidden = panel !== target;
+  });
+  adminTabs.forEach(tab => {
+    const active = tab.dataset.adminTab === viewId;
+    tab.classList.toggle("is-active", active);
+    if (active) tab.setAttribute("aria-current", "page");
+    else tab.removeAttribute("aria-current");
+  });
+  if (options.scroll !== false) {
+    requestAnimationFrame(() => target.scrollIntoView({ behavior: "smooth", block: "start" }));
+  }
+}
+
+adminTabs.forEach(tab => {
+  tab.addEventListener("click", () => setAdminView(tab.dataset.adminTab));
+});
+
+const passwordToggle = $("#toggleAdminPassword");
+if (passwordToggle) {
+  passwordToggle.addEventListener("click", () => {
+    const field = $("#loginForm").elements.password;
+    const show = field.type === "password";
+    field.type = show ? "text" : "password";
+    passwordToggle.textContent = show ? "Hide" : "Show";
+    passwordToggle.setAttribute("aria-label", show ? "Hide password" : "Show password");
+    passwordToggle.setAttribute("aria-pressed", String(show));
+  });
+}
+
+// =====================================
 // ADMIN MENU
 // =====================================
 
@@ -231,11 +271,9 @@ adminMenu.querySelectorAll('a[href^="#"]').forEach(link => {
   link.addEventListener("click", () => {
     adminMenu.hidden = true;
     adminMenuBtn.setAttribute("aria-expanded", "false");
-    if (link.getAttribute("href") === "#maintenanceAdminPanel") {
-      const panel = $("#maintenanceAdminPanel");
-      panel.hidden = false;
-      requestAnimationFrame(() => panel.scrollIntoView({behavior:"smooth",block:"start"}));
-    }
+    const target = link.getAttribute("href").slice(1);
+    const panel = document.getElementById(target);
+    if (panel?.matches("[data-admin-view]")) setAdminView(target);
   });
 });
 $("#menuSignOutBtn").addEventListener("click", () => {
@@ -1400,7 +1438,7 @@ let inboxRows = [];
 inboxNotificationBtn.addEventListener("click", () => {
   inboxFilter.value = "new";
   loadInbox();
-  $("#adminInbox").scrollIntoView({ behavior: "smooth", block: "start" });
+  setAdminView("adminInbox");
 });
 
 inboxFilter.addEventListener("change", renderInbox);
