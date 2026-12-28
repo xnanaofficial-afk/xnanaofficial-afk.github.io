@@ -571,3 +571,12 @@ This file records website work so the owner can review changes later. “Impleme
 - Added All / Orders / Messages category tabs in the Inbox while retaining existing search, unread/read filters, reply links, and Firestore status behavior.
 - Routed the notification bell and legacy menu links into the matching workspace view.
 - Status: GitHub source committed; static source/ID checks are being run. Live sign-in, mobile navigation, Firestore operations, and form flows still require owner testing.
+
+
+## 2026-12-28 — Admin Dashboard inbox snapshot
+- Expanded Dashboard content totals to include Photos and use the current Videos and News labels.
+- Added an Inbox Snapshot with separate Total Orders, New Orders, Total Messages, and New Messages counts, using the existing `status` field and existing `orders` / `messages` collections only.
+- Preserved the existing unread total, translation overview, five-item Recent Activity list, Firestore collection names, and all saved document fields.
+- Standardized Recent Activity timestamps to a readable `DD Mon YYYY, HH:MM` format.
+- Refreshed the Admin JavaScript cache-buster.
+- Status: GitHub source committed; static source checks passed. Live Firestore counts and visual layout still require owner verification.
