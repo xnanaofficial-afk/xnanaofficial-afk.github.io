@@ -463,3 +463,8 @@ This file records website work so the owner can review changes later. “Impleme
 ## 2026-12-28 — Admin content naming
 - Standardized the Admin Content Manager options to Certificate, Photo, Video, News, Project, and Blog.
 - Matched content type labels and dashboard totals to the same simple names; replaced the older “Daily Updates” and “Work Videos” labels with “News” and “Videos”.
+
+## 2026-12-28 — Responsive Admin workspace
+- Improved Admin section spacing, headings, form controls, and touch target sizes.
+- Reworked mobile filters and content rows into clearer layouts, with a full-width mobile menu and responsive action buttons.
+- Kept the desktop dashboard layout while improving narrow-screen usability.
