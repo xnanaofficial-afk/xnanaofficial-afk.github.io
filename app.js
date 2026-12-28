@@ -485,7 +485,8 @@ if (requestForm) {
     const values = localizedContentValues(item, field);
     node.dataset.localizedContentEn = values.en;
     node.dataset.localizedContentBn = values.bn;
-    const content = language === "bn" ? values.bn : values.en;\n    node.innerHTML = field === "title" ? safeDescriptionHtml(content) : content;
+    const content = language === "bn" ? values.bn : values.en;
+    node.innerHTML = field === "title" ? safeDescriptionHtml(content) : content;
     return node;
   };
   document.addEventListener("site-language-change", () => {
