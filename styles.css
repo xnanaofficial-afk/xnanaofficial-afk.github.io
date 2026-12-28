@@ -1846,3 +1846,14 @@ html.maintenance-active #maintenanceScreen{display:grid}
 .public-offer-badge{display:inline-flex;width:max-content;max-width:100%;margin:8px 0 4px;padding:6px 10px;border:1px solid rgba(48,220,135,.45);border-radius:999px;color:#72f5ad;background:rgba(48,220,135,.09);font:700 12px/1.2 "DM Mono",monospace;letter-spacing:.04em}
 .public-offer-validity{display:block;color:var(--muted);font-size:12px;margin:0 0 8px}
 @media(max-width:600px){.offer-schedule-grid{grid-template-columns:1fr}}
+
+/* Rich text editor for bilingual Admin descriptions */
+.rich-editor-toolbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:8px;border:1px solid var(--line);border-bottom:0;border-radius:9px 9px 0 0;background:var(--panel2)}
+.rich-editor-toolbar button{min-width:38px;min-height:36px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--text);cursor:pointer}
+.rich-editor-toolbar button:hover,.rich-editor-toolbar button:focus-visible{border-color:var(--green);color:var(--green)}
+.rich-editor-toolbar span{flex:1 1 180px;color:var(--muted);font-size:11px;line-height:1.5}
+.rich-editor{width:100%;min-height:145px;max-height:420px;overflow:auto;box-sizing:border-box;padding:12px 14px;border:1px solid var(--line);border-radius:0 0 9px 9px;background:var(--panel);color:var(--text);font:14px/1.65 sans-serif;white-space:normal;overflow-wrap:anywhere}
+.rich-editor:focus{outline:2px solid color-mix(in srgb,var(--green) 55%,transparent);outline-offset:1px}
+.rich-editor:empty:before{content:attr(data-placeholder);color:var(--muted);pointer-events:none}
+.rich-editor p{margin:0 0 8px}.rich-editor ul,.rich-editor ol{padding-left:24px}
+.feed-description b,.feed-description strong{font-weight:800}.feed-description u{text-decoration:underline}.feed-description i,.feed-description em{font-style:italic}
