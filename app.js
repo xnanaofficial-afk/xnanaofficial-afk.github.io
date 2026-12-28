@@ -601,14 +601,16 @@ if (requestForm) {
       const bn = document.documentElement.lang === "bn";
       button.textContent = expanded ? (bn ? "কম দেখুন −" : "Read less −") : (bn ? "আরও পড়ুন +" : "Read more +");
       button.setAttribute("aria-expanded", String(expanded));
+      if (!expanded) button.hidden = description.scrollHeight <= description.clientHeight + 2;
     };
     button.addEventListener("click", () => {
       description.classList.toggle("is-expanded");
       paintLabel();
     });
     document.addEventListener("site-language-change", paintLabel);
-    paintLabel();
     card.appendChild(button);
+    requestAnimationFrame(paintLabel);
+    window.addEventListener("resize", paintLabel, { passive: true });
   };
 
   try {
