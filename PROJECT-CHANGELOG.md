@@ -1,6 +1,7 @@
 ## Phase A — Public copy, empty states and request validation
 - Removed the developer-facing note under Projects & Labs and hid placeholder project cards that had no verified description or project link.
 - Removed the unsupported 95% claim and changed the Drive folder label to “Account Recovery Assistance” / “নিজের অ্যাকাউন্ট পুনরুদ্ধারে সহায়তা”; no account-deletion service is advertised.
+- Set the How to Order video title to “How to Order” / “অর্ডার করবেন যেভাবে” in both languages, regardless of the stored legacy title.
 - Hid the Blog section when it has no published posts and filtered exact test-title entries from Blog and Certificates.
 - Hid the Certificates section when there are no published certificate images.
 - Added bilingual order-form validation for names and Bangladesh mobile numbers, email addresses, and Facebook links.
