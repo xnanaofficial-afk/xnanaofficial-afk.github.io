@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Admin | Xnana.SEC</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap"><link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><script>document.documentElement.classList.add("js");try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script><link rel="stylesheet" href="styles.css?v=admin-video-edit-source-20261228"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Admin | Xnana.SEC</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap"><link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><script>document.documentElement.classList.add("js");try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script><link rel="stylesheet" href="styles.css?v=admin-workspace-tabs-20261228"></head>
 <body><header class="site-header"><a class="brand" href="/"><img class="brand-logo" src="logo-mark.png" alt="" width="36" height="36"><span>XNANA<span class="green">.SEC</span></span></a><a class="btn ghost" href="/">View Website ↗</a></header>
 <main class="section" style="min-height:80vh">
 <div class="section-heading"><p class="eyebrow">PRIVATE AREA / ADMIN</p><h2>Admin Dashboard</h2><p class="muted">Sign in with the Firebase account authorized by the site owner.</p></div>
@@ -7,7 +7,7 @@
 <section id="loginPanel" class="about-card" style="max-width:520px;display:block">
   <form id="loginForm" class="contact-form">
     <label>Email<input name="email" type="email" required autocomplete="username"></label>
-    <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
+    <label>Password<span class="admin-password-field"><input name="password" type="password" required autocomplete="current-password"><button id="toggleAdminPassword" class="admin-password-toggle" type="button" aria-label="Show password" aria-pressed="false">Show</button></span></label>
     <button class="btn primary" type="submit">Sign In</button>
     <button id="forgotPasswordBtn" class="admin-text-btn" type="button">Forgot password?</button>
     <p id="loginStatus" class="form-status">Firebase setup is required before login works.</p>
@@ -35,7 +35,15 @@
       </div>
     </div>
   </div>
-  <section class="maintenance-admin-panel" id="maintenanceAdminPanel" aria-labelledby="maintenanceAdminTitle" hidden>
+  <nav class="admin-workspace-nav" aria-label="Admin sections">
+    <button type="button" class="admin-tab is-active" data-admin-tab="overviewPanel" aria-current="page"><span>▦</span><b>Dashboard</b></button>
+    <button type="button" class="admin-tab" data-admin-tab="adminInbox"><span>✉</span><b>Orders &amp; Messages</b></button>
+    <button type="button" class="admin-tab" data-admin-tab="contentEditor"><span>＋</span><b>Add Content</b></button>
+    <button type="button" class="admin-tab" data-admin-tab="manageContent"><span>☷</span><b>Manage</b></button>
+    <button type="button" class="admin-tab" data-admin-tab="mediaLibrary"><span>▧</span><b>Media</b></button>
+    <button type="button" class="admin-tab" data-admin-tab="maintenanceAdminPanel"><span>⚙</span><b>Settings</b></button>
+  </nav>
+  <section class="maintenance-admin-panel admin-view-panel" data-admin-view="maintenanceAdminPanel" id="maintenanceAdminPanel" aria-labelledby="maintenanceAdminTitle" hidden>
     <div class="maintenance-admin-heading"><div><p class="eyebrow">CONTROL ROOM / 00</p><h3 id="maintenanceAdminTitle">Website Maintenance Control</h3><p class="muted">Schedule a temporary maintenance screen. The public site reopens automatically when the countdown ends.</p></div><span class="maintenance-admin-orb"><img src="logo-mark.png" alt="" width="36" height="36"></span></div>
     <div class="maintenance-admin-grid">
       <div class="maintenance-admin-status"><span class="muted">CURRENT MODE</span><strong id="maintenanceAdminStatus">Checking status…</strong><small id="maintenanceAdminDetail">Loading saved schedule</small></div>
@@ -57,7 +65,7 @@
     <p class="maintenance-admin-note">Note: GitHub Pages is a static host. This mode displays a full-screen maintenance gate on the public website; it does not password-protect direct static-file URLs.</p>
   </section>
 
-  <div class="about-card admin-section" id="overviewPanel" style="display:block;margin-bottom:20px">
+  <div class="about-card admin-section admin-view-panel" data-admin-view="overviewPanel" id="overviewPanel" style="display:block;margin-bottom:20px">
     <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
       <div><h3>Dashboard Overview</h3><p class="muted">Live totals and your latest website activity.</p></div>
       <button id="refreshOverviewBtn" class="btn ghost" type="button">Refresh Overview</button>
@@ -73,7 +81,7 @@
     <p id="overviewStatus" class="form-status" aria-live="polite"></p>
   </div>
 
-  <div class="about-card admin-section" id="contentEditor" style="display:block">
+  <div class="about-card admin-section admin-view-panel" data-admin-view="contentEditor" id="contentEditor" hidden style="display:block">
     <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
       <h3>01 / Content Manager</h3>
     </div>
@@ -81,7 +89,8 @@
 
     <form id="contentForm" class="contact-form">
       <label>Content type
-        <select name="type" id="contentType">
+        <select name="type" id="contentType" required>
+          <option value="" selected disabled>Choose a content type…</option>
           <option value="certificates">CERTIFICATE</option>
           <option value="gallery">PHOTO</option>
           <option value="videos">VIDEO</option>
@@ -102,7 +111,7 @@
     </form>
   </div>
 
-  <div class="about-card admin-section" id="manageContent" style="display:block;margin-top:20px">
+  <div class="about-card admin-section admin-view-panel" data-admin-view="manageContent" id="manageContent" hidden style="display:block;margin-top:20px">
     <h3>02 / MANAGE CONTENT</h3>
     <p class="muted">Loads automatically after sign-in. Click Edit to change an item or Delete to remove it from the live site.</p>
     <div class="manage-filters">
@@ -136,7 +145,7 @@
     <div id="manageList" class="manage-list"><p class="muted">Loading…</p></div>
   </div>
 
-  <div class="about-card admin-section" id="mediaLibrary" style="display:block;margin-top:20px">
+  <div class="about-card admin-section admin-view-panel" data-admin-view="mediaLibrary" id="mediaLibrary" hidden style="display:block;margin-top:20px">
     <div class="media-library-heading">
       <div>
         <h3>03 / MEDIA</h3>
@@ -163,7 +172,7 @@
     <div id="mediaGrid" class="media-grid"><p class="muted">Loading media…</p></div>
   </div>
 
-  <div class="about-card admin-section" id="adminInbox" style="display:block;margin-top:20px">
+  <div class="about-card admin-section admin-view-panel" data-admin-view="adminInbox" id="adminInbox" hidden style="display:block;margin-top:20px">
     <h3>04 / Inbox · Contact Messages &amp; Service Orders</h3>
     <p class="muted">View incoming messages and service requests. Reply by email or WhatsApp, mark items as read/new, or delete them.</p>
     <div class="manage-filters inbox-filters">
@@ -185,4 +194,4 @@
   </div>
 </section>
 </main>
-<script type="module" src="admin.js?v=admin-video-source-guidance-20261228"></script></body></html>
+<script type="module" src="admin.js?v=admin-workspace-tabs-20261228"></script></body></html>
