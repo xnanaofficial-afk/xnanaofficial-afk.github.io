@@ -587,6 +587,30 @@ if (requestForm) {
     container.appendChild(bar);
   };
 
+  const appendExpandableDescription = (card, record) => {
+    const hasDescription = localizedContentText(record, "description", "en") || localizedContentText(record, "description", "bn");
+    if (!hasDescription) return;
+    const description = makeLocalizedContentNode("p", record, "description");
+    description.classList.add("feed-description");
+    card.appendChild(description);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "feed-read-more";
+    const paintLabel = () => {
+      const expanded = description.classList.contains("is-expanded");
+      const bn = document.documentElement.lang === "bn";
+      button.textContent = expanded ? (bn ? "কম দেখুন −" : "Read less −") : (bn ? "আরও পড়ুন +" : "Read more +");
+      button.setAttribute("aria-expanded", String(expanded));
+    };
+    button.addEventListener("click", () => {
+      description.classList.toggle("is-expanded");
+      paintLabel();
+    });
+    document.addEventListener("site-language-change", paintLabel);
+    paintLabel();
+    card.appendChild(button);
+  };
+
   try {
     const list = $("#updatesList"), empty = $("#updatesEmpty");
     const snap = await getDocs(query(collection(db, "updates"), where("published", "==", true)));
@@ -601,9 +625,7 @@ if (requestForm) {
         item.className = "update-item";
         item.innerHTML = `${when ? `<time data-localized-date="${updateDate.getTime()}">${esc(when)}</time>` : ""}${u.imageUrl ? `<img class="feed-image" src="${esc(u.imageUrl)}" alt="${esc((language === "bn" ? "সংবাদের ছবি" : "News image") + (localizedContentText(u, "title") ? ": " + localizedContentText(u, "title") : ""))}" loading="lazy">` : ""}`;
         item.appendChild(makeLocalizedContentNode("h3", u, "title"));
-        if (localizedContentText(u, "description", "en") || localizedContentText(u, "description", "bn")) {
-          item.appendChild(makeLocalizedContentNode("p", u, "description"));
-        }
+        appendExpandableDescription(item, u);
         list.appendChild(item);
         await attachReactions(item, d.id);
       }
@@ -628,9 +650,7 @@ if (requestForm) {
         const postDate = post.createdAt?.toDate ? post.createdAt.toDate() : null;
         card.innerHTML = `<time${postDate ? ` data-localized-date="${postDate.getTime()}"` : ""}>${postDate ? esc(localizedDate(postDate)) : ""}</time>${post.imageUrl ? `<img class="feed-image" src="${esc(post.imageUrl)}" alt="${esc((language === "bn" ? "ব্লগের ছবি" : "Blog image") + (localizedContentText(post, "title") ? ": " + localizedContentText(post, "title") : ""))}" loading="lazy">` : ""}`;
         card.appendChild(makeLocalizedContentNode("h3", post, "title"));
-        if (localizedContentText(post, "description", "en") || localizedContentText(post, "description", "bn")) {
-          card.appendChild(makeLocalizedContentNode("p", post, "description"));
-        }
+        appendExpandableDescription(card, post);
         grid.appendChild(card);
         await attachReactions(card, d.id);
       }
