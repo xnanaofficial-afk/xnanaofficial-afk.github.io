@@ -1773,3 +1773,35 @@ html.maintenance-active #maintenanceScreen{display:grid}
 .feed-read-more{justify-self:start;width:auto;padding:5px 0;border:0;background:transparent;color:var(--green);font:500 11px 'DM Mono',monospace;cursor:pointer}
 .feed-read-more:hover{text-decoration:underline}
 .feed-read-more:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+
+/* Admin workspace navigation: desktop sidebar and mobile bottom tabs. */
+#dashboard{display:grid;grid-template-columns:210px minmax(0,1fr);align-items:start;column-gap:18px;row-gap:16px}
+#dashboard>.admin-toolbar{grid-column:1/-1;grid-row:1;position:sticky;top:8px;z-index:35}
+#dashboard>.admin-workspace-nav{grid-column:1;grid-row:2;position:sticky;top:82px;display:flex;flex-direction:column;gap:7px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:0 8px 26px #0002}
+#dashboard>.admin-view-panel{grid-column:2;grid-row:2;min-width:0;scroll-margin-top:90px}
+#dashboard>.admin-workspace-nav .admin-tab{display:flex;align-items:center;gap:11px;width:100%;min-height:46px;padding:10px 12px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--muted);text-align:left;font:500 12px 'DM Mono',monospace;cursor:pointer;transition:background .18s ease,border-color .18s ease,color .18s ease}
+#dashboard>.admin-workspace-nav .admin-tab span{display:grid;place-items:center;width:22px;font-size:17px;color:var(--green)}
+#dashboard>.admin-workspace-nav .admin-tab b{font-weight:500}
+#dashboard>.admin-workspace-nav .admin-tab:hover{background:var(--panel2);color:var(--text)}
+#dashboard>.admin-workspace-nav .admin-tab.is-active{background:color-mix(in srgb,var(--green) 12%,var(--panel));border-color:color-mix(in srgb,var(--green) 45%,var(--line));color:var(--text)}
+#dashboard .admin-view-panel[hidden]{display:none!important}
+.admin-password-field{display:flex;align-items:stretch;gap:8px}
+.admin-password-field input{flex:1;min-width:0}
+.admin-password-toggle{min-width:64px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--green);font:500 11px 'DM Mono',monospace;cursor:pointer}
+.admin-password-toggle:hover{border-color:var(--green)}
+@media(max-width:760px){
+ #dashboard{display:block;padding-bottom:88px}
+ #dashboard>.admin-toolbar{position:sticky;top:8px}
+ #dashboard>.admin-workspace-nav{position:fixed;z-index:80;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));top:auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:7px 5px;border-radius:14px;background:color-mix(in srgb,var(--panel) 94%,transparent);backdrop-filter:blur(18px);box-shadow:0 8px 34px #0005}
+ #dashboard>.admin-workspace-nav .admin-tab{display:flex;min-width:0;min-height:54px;padding:5px 2px;flex-direction:column;justify-content:center;gap:3px;text-align:center;font-size:9px;line-height:1.15}
+ #dashboard>.admin-workspace-nav .admin-tab span{width:auto;font-size:16px}
+ #dashboard>.admin-workspace-nav .admin-tab b{font-size:8px;white-space:normal;overflow-wrap:anywhere}
+ #dashboard>.admin-view-panel{margin-top:14px;scroll-margin-top:130px}
+}
+@media(max-width:380px){
+ #dashboard>.admin-workspace-nav{left:5px;right:5px;padding-inline:3px}
+ #dashboard>.admin-workspace-nav .admin-tab b{font-size:7px}
+}
+@media(prefers-reduced-motion:reduce){
+ #dashboard>.admin-workspace-nav .admin-tab{transition:none}
+}
