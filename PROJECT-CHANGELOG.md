@@ -542,3 +542,12 @@ This file records website work so the owner can review changes later. “Impleme
 - The note explains the replacement rules: editing the link changes the source; selecting a new MP4 takes priority; leaving the current link unchanged keeps the saved source.
 - The temporary edit note is removed when the editor is reset or cancelled. Added compact responsive styling.
 - Status: source committed and static-checked; owner review in Admin is still required.
+
+## 2026-12-28 — Public website Media section structure
+- Combined the public Photo Gallery and Videos library into one Media section while retaining separate Photos and All Videos groups inside it.
+- Kept the existing photo/video gallery element IDs, search/filter controls, lightbox, and video feed containers unchanged so existing app.js behavior remains connected.
+- Replaced the two separate header navigation links with one bilingual Media link.
+- Renamed the Daily Updates heading to Offers & Updates to make the section purpose clearer without changing its Firestore collection or saved data.
+- Corrected the missing closing section boundary around the video library, keeping the contact section outside Media.
+- Added responsive spacing and a divider between Photos and Videos.
+- Status: GitHub source committed and section-tag counts checked; live visual, navigation, photo, and video testing still requires owner confirmation.
