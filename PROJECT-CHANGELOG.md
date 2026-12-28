@@ -509,3 +509,11 @@ This file records website work so the owner can review changes later. “Impleme
 - Updated search/filter wording and the media item count to reflect mixed media rather than images only.
 - Preserved image lightbox previews and existing content edit/publish/delete actions.
 - Status: source committed; Admin visual review and real video-link checks remain pending.
+
+### Admin Content Manager — clearer video source controls
+- Added a short video-source guide that appears only when VIDEO is selected.
+- Clarified that admins can paste an external/direct video URL or upload an MP4; when both are supplied, the uploaded MP4 takes precedence.
+- Clarified the optional thumbnail URL field and the MP4-only upload limit.
+- Changed the main How to Order checkbox to start unchecked for new video entries, reducing accidental assignment; editing an existing item still restores its saved checkbox state.
+- Added compact responsive-friendly visual styling and refreshed Admin asset cache keys.
+- Status: source committed and static-checked; visual behavior still needs owner review in the Admin Panel.
