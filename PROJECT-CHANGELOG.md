@@ -490,3 +490,9 @@ This file records website work so the owner can review changes later. “Impleme
 - Certificate previews now open in the existing full-size Photo Gallery lightbox, with the certificate title used as its accessible label.
 - Kept the public certificate cards image-only and preserved their responsive, uncropped layout.
 - Refreshed the public app and stylesheet cache-busters. Status: source committed; owner browser visual check pending.
+
+
+### Public section numbering consistency
+- Corrected the Contact section's sequence number to 12 after adding the separate Videos section at number 11.
+- Updated the English and Bangla section labels together so the public page outline stays consistent in both languages.
+- Status: source committed; browser visual review remains pending.
