@@ -1037,32 +1037,45 @@ const videoSearch = $("#publicVideoSearch");
         ? {youtube:"YouTube",vimeo:"Vimeo",drive:"Google Drive",other:"অন্যান্য উৎস"}
         : {youtube:"YouTube",vimeo:"Vimeo",drive:"Google Drive",other:"Other source"})[sourceKey];
       const thumbnail = getVideoThumbnail(row.data.url, row.data.thumbnailUrl || "");
-      const thumbButton = document.createElement("button");
-      thumbButton.className = "public-video-thumbnail";
-      thumbButton.type = "button";
-      thumbButton.setAttribute("aria-label", (bn ? "ভিডিও চালান: " : "Play video: ") + title);
-      const graphic = document.createElement("span");
-      graphic.className = "public-video-thumbnail-fallback";
-      graphic.innerHTML = '<span class="public-video-thumbnail-mark">XNANA<span> / MEDIA</span></span><span class="public-video-thumbnail-source">' + esc(sourceLabel) + '</span>';
-      thumbButton.appendChild(graphic);
-      if (thumbnail) {
-        const image = document.createElement("img");
-        image.src = thumbnail;
-        image.alt = "";
-        image.loading = "lazy";
-        image.referrerPolicy = "no-referrer";
-        image.addEventListener("error", () => image.remove(), { once: true });
-        thumbButton.appendChild(image);
-      }
-      const playMark = document.createElement("span");
-      playMark.className = "public-video-play";
-      playMark.textContent = "▶";
-      thumbButton.appendChild(playMark);
-      if (playableUrl) {
-        thumbButton.addEventListener("click", () => openVideoPreview(playableUrl, title, row.data.url, directMedia));
+      let mediaElement;
+      if (directMedia) {
+        mediaElement = document.createElement("video");
+        mediaElement.className = "public-video-feed-player";
+        mediaElement.src = row.data.url;
+        mediaElement.controls = true;
+        mediaElement.playsInline = true;
+        mediaElement.preload = "metadata";
+        mediaElement.setAttribute("aria-label", title);
+        if (thumbnail) mediaElement.poster = thumbnail;
+        mediaElement.addEventListener("play", () => item.classList.add("is-playing"));
+        mediaElement.addEventListener("pause", () => item.classList.remove("is-playing"));
+        mediaElement.addEventListener("ended", () => {
+          const players = [...videoList.querySelectorAll(".public-video-feed-player")];
+          const next = players[players.indexOf(mediaElement) + 1];
+          if (!next) return;
+          next.closest(".public-gallery-video")?.scrollIntoView({ behavior: "smooth", block: "center" });
+          next.play().catch(() => next.focus({ preventScroll: true }));
+        });
       } else {
-        thumbButton.disabled = true;
-        thumbButton.title = bn ? "এই লিংকটি সরাসরি এম্বেড করা যাচ্ছে না" : "This link cannot be embedded directly";
+        mediaElement = document.createElement("button");
+        mediaElement.className = "public-video-thumbnail";
+        mediaElement.type = "button";
+        mediaElement.setAttribute("aria-label", (bn ? "ভিডিও চালান: " : "Play video: ") + title);
+        const graphic = document.createElement("span");
+        graphic.className = "public-video-thumbnail-fallback";
+        graphic.innerHTML = '<span class="public-video-thumbnail-mark">XNANA<span> / MEDIA</span></span><span class="public-video-thumbnail-source">' + esc(sourceLabel) + '</span>';
+        mediaElement.appendChild(graphic);
+        if (thumbnail) {
+          const image = document.createElement("img");
+          image.src = thumbnail; image.alt = ""; image.loading = "lazy"; image.referrerPolicy = "no-referrer";
+          image.addEventListener("error", () => image.remove(), { once: true });
+          mediaElement.appendChild(image);
+        }
+        const playMark = document.createElement("span");
+        playMark.className = "public-video-play"; playMark.textContent = "▶";
+        mediaElement.appendChild(playMark);
+        if (playableUrl) mediaElement.addEventListener("click", () => openVideoPreview(playableUrl, title, row.data.url, false));
+        else { mediaElement.disabled = true; mediaElement.title = bn ? "এই লিংকটি সরাসরি এম্বেড করা যাচ্ছে না" : "This link cannot be embedded directly"; }
       }
       const copy = document.createElement("div");
       copy.className = "public-gallery-copy";
@@ -1103,7 +1116,7 @@ const videoSearch = $("#publicVideoSearch");
       const content = document.createElement("div");
       content.className = "public-video-card-content";
       content.append(copy, actions);
-      item.append(thumbButton, content);
+      item.append(mediaElement, content);
       videoList.appendChild(item);
     });
   };
@@ -1255,7 +1268,7 @@ const videoSearch = $("#publicVideoSearch");
     osc.frequency.setValueAtTime(freq, now);
     osc.frequency.exponentialRampToValueAtTime(freq * 0.6, now + 0.09);
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.11, now + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.17, now + 0.008);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
     osc.connect(gain); gain.connect(ctx.destination);
     osc.start(now); osc.stop(now + 0.15);
