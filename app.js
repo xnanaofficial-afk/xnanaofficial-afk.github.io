@@ -479,12 +479,9 @@ if (requestForm) {
         const c = d.data();
         const card = document.createElement("article");
         card.className = "certificate-card";
-        card.innerHTML = `${c.imageUrl ? `<img src="${esc(c.imageUrl)}" alt="${esc(localizedContentText(c, "title"))}" loading="lazy">` : ""}<div class="cert-body"></div>`;
-        const copy = card.querySelector(".cert-body");
-        copy.appendChild(makeLocalizedContentNode("h3", c, "title"));
-        if (localizedContentText(c, "description", "en") || localizedContentText(c, "description", "bn")) {
-          copy.appendChild(makeLocalizedContentNode("p", c, "description"));
-        }
+        card.innerHTML = c.imageUrl
+          ? `<img src="${esc(c.imageUrl)}" alt="${esc(localizedContentText(c, "title"))}" loading="lazy">`
+          : "";
         grid.appendChild(card);
       });
     }
