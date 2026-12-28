@@ -1822,3 +1822,10 @@ html.maintenance-active #maintenanceScreen{display:grid}
 .order-admin-fields textarea{resize:vertical;min-height:54px}
 .order-admin-fields .order-save-status{font-size:10px;grid-column:1/-1}
 @media(max-width:600px){.order-admin-fields{grid-template-columns:1fr}.order-admin-fields .order-save-fields{width:100%}}
+
+
+/* Completed orders are visibly locked and offer a prepared customer notification. */
+.order-done-mark{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid #20b879;border-radius:7px;color:#20b879;font-weight:700}
+.order-admin-fields :disabled{opacity:.7;cursor:not-allowed}
+.order-completion-reply{grid-column:1/-1;justify-self:start;text-decoration:none}
+.order-admin-fields>small{grid-column:1/-1;font-size:10px}
