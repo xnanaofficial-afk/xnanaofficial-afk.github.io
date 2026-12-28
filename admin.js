@@ -1471,6 +1471,8 @@ async function deleteItem(row) {
 const inboxList = $("#inboxList");
 const inboxFilter = $("#inboxFilter");
 const inboxSearch = $("#inboxSearch");
+const inboxOrderStatusFilter = $("#inboxOrderStatusFilter");
+const inboxOrderSummary = $("#inboxOrderSummary");
 const inboxStatus = $("#inboxStatus");
 const inboxNotificationBtn = $("#inboxNotificationBtn");
 let inboxRefreshTimer = null;
@@ -1500,6 +1502,7 @@ inboxTypeTabs.forEach(tab => {
 });
 inboxFilter.addEventListener("change", () => { syncInboxTypeTabs(); renderInbox(); });
 inboxSearch.addEventListener("input", renderInbox);
+inboxOrderStatusFilter.addEventListener("change", renderInbox);
 syncInboxTypeTabs();
 
 function formatInboxDate(value) {
@@ -1540,7 +1543,13 @@ async function loadInbox() {
 function renderInbox() {
   if (!inboxList) return;
   const filter = inboxFilter.value;
+  const orderStatus = inboxOrderStatusFilter ? inboxOrderStatusFilter.value : "all";
   const term = inboxSearch.value.trim().toLocaleLowerCase();
+  const orderRows = inboxRows.filter(row => row.type === "orders");
+  const countStatus = status => orderRows.filter(row => (row.orderStatus || "Processing") === status).length;
+  if (inboxOrderSummary) {
+    inboxOrderSummary.textContent = `Orders: ${orderRows.length} total · ${countStatus("Processing")} processing · ${countStatus("Completed")} completed · ${countStatus("Cancelled")} cancelled`;
+  }
   const visible = inboxRows.filter(row => {
     const matchesFilter = filter === "all"
       ? true
@@ -1548,8 +1557,9 @@ function renderInbox() {
         ? row.type === filter
         : (row.status || "new") === filter;
     if (!matchesFilter) return false;
+    if (row.type === "orders" && orderStatus !== "all" && (row.orderStatus || "Processing") !== orderStatus) return false;
     if (!term) return true;
-    const searchable = [row.name, row.email, row.message, row.service, row.contact, row.serial]
+    const searchable = [row.name, row.email, row.message, row.service, row.contact, row.serial, row.orderStatus, row.privateNote]
       .filter(value => value !== null && value !== undefined)
       .map(value => String(value))
       .join(" ")
