@@ -869,7 +869,12 @@ if (requestForm) {
     }));
     imageGalleryLoadIssue = imageResults.some(result => result.failed);
     allGalleryImages = imageResults.flatMap(result => result.rows)
-      .filter(row => typeof row.data.imageUrl === "string" && /^https:\/\//i.test(row.data.imageUrl))
+      .filter(row => {
+        const item = row.data;
+        const title = [item.title, item.titleEn, item.titleBn].filter(Boolean).join(" ").trim().toLowerCase();
+        return title !== "test 1" && title !== "test1" &&
+          typeof item.imageUrl === "string" && /^https:\/\//i.test(item.imageUrl);
+      })
       .sort(sortNewest);
     renderPublicGalleryImages();
   } catch (error) {
