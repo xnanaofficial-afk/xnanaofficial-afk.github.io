@@ -1684,3 +1684,12 @@ html.maintenance-active #maintenanceScreen{display:grid}
 .certificates-grid .certificate-zoom:focus-visible{outline:2px solid var(--green);outline-offset:-3px}
 .certificates-grid .certificate-zoom img{width:100%;height:auto;max-height:440px;aspect-ratio:4/3;object-fit:contain}
 @media(max-width:560px){.certificates-grid .certificate-zoom img{max-height:260px}}
+
+
+/* Admin Media Library — video entries */
+.media-video-preview{position:relative;cursor:pointer}
+.media-video-preview img{display:block}
+.media-video-play-mark{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:30px;text-shadow:0 2px 12px #000;background:linear-gradient(transparent,rgba(0,0,0,.28))}
+.media-video-link{display:grid;place-items:center;min-height:145px;padding:14px;color:var(--green);font:12px 'DM Mono',monospace;text-decoration:none;background:var(--panel);border:1px dashed var(--line)}
+.media-open-link{font-size:11px;color:var(--green);text-decoration:none}
+.media-open-link:hover,.media-video-link:hover{text-decoration:underline}
