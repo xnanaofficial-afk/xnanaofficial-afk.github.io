@@ -515,15 +515,11 @@ const photoField = $("#photoField");
 const videoFileField = $("#videoFileField");
 const orderGuideField = $("#orderGuideField");
 const videoFileInput = videoFileField.querySelector("input");
-const titleFormatInputs = {
-  bold: $("#contentForm").elements.titleBold,
-  underline: $("#contentForm").elements.titleUnderline,
-  italic: $("#contentForm").elements.titleItalic
-};
-
 const richEditors = {
-  en: { editor: $("#descriptionEditorEn"), field: $("#contentForm").elements.description },
-  bn: { editor: $("#descriptionEditorBn"), field: $("#contentForm").elements.descriptionBn }
+  titleEn: { editor: $("#titleEditorEn"), field: $("#contentForm").elements.title },
+  titleBn: { editor: $("#titleEditorBn"), field: $("#contentForm").elements.titleBn },
+  descriptionEn: { editor: $("#descriptionEditorEn"), field: $("#contentForm").elements.description },
+  descriptionBn: { editor: $("#descriptionEditorBn"), field: $("#contentForm").elements.descriptionBn }
 };
 const cleanRichHtml = html => {
   const parsed = new DOMParser().parseFromString(String(html || ""), "text/html");
@@ -543,31 +539,45 @@ const cleanRichHtml = html => {
   walk(parsed.body);
   return parsed.body.innerHTML;
 };
-const syncRichEditor = language => {
-  const item = richEditors[language];
+const syncRichEditor = key => {
+  const item = richEditors[key];
   if (item) item.field.value = cleanRichHtml(item.editor.innerHTML);
 };
-Object.entries(richEditors).forEach(([language, item]) => {
-  item.editor.addEventListener("input", () => syncRichEditor(language));
+Object.entries(richEditors).forEach(([key, item]) => {
+  item.editor.addEventListener("input", () => syncRichEditor(key));
   item.editor.addEventListener("paste", event => {
     event.preventDefault();
     const html = event.clipboardData?.getData("text/html");
     const plain = event.clipboardData?.getData("text/plain") || "";
     const safe = html ? cleanRichHtml(html) : plain.replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch])).replace(/\r?\n/g,"<br>");
+    item.editor.focus();
     document.execCommand("insertHTML", false, safe);
-    syncRichEditor(language);
+    syncRichEditor(key);
   });
 });
 document.querySelectorAll("[data-rich-command]").forEach(button => {
-  button.addEventListener("mousedown", event => event.preventDefault());
+  let savedRange = null;
+  button.addEventListener("pointerdown", () => {
+    const selection = window.getSelection();
+    if (selection && selection.rangeCount) savedRange = selection.getRangeAt(0).cloneRange();
+  });
   button.addEventListener("click", () => {
     const editor = button.closest("label")?.querySelector(".rich-editor");
     if (!editor) return;
     editor.focus();
+    if (savedRange) {
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(savedRange);
+    }
     document.execCommand(button.dataset.richCommand, false, null);
-    const language = editor.id.endsWith("Bn") ? "bn" : "en";
-    syncRichEditor(language);
+    const key = Object.keys(richEditors).find(name => richEditors[name].editor === editor);
+    if (key) syncRichEditor(key);
+    savedRange = null;
   });
+});
+$("#contentForm").addEventListener("reset", () => {
+  Object.values(richEditors).forEach(item => { item.editor.innerHTML = ""; item.field.value = ""; });
 });
 const photoInput = photoField.querySelector("input");
 let editingItem = null;
@@ -767,7 +777,7 @@ $("#contentForm").addEventListener("submit", async e => {
   if (!auth || !auth.currentUser) return;
 
   const form = e.currentTarget;
-  syncRichEditor("en"); syncRichEditor("bn");\n  const f = new FormData(form);
+  Object.keys(richEditors).forEach(syncRichEditor);\n  const f = new FormData(form);
 
   const type = editingItem ? editingItem.type : f.get("type");
 
@@ -1463,6 +1473,10 @@ function startEdit(row) {
   form.elements.titleBn.value = titleValues.bn;
   form.elements.description.value = descriptionValues.en;
   form.elements.descriptionBn.value = descriptionValues.bn;
+  richEditors.titleEn.editor.innerHTML = cleanRichHtml(titleValues.en);
+  richEditors.titleBn.editor.innerHTML = cleanRichHtml(titleValues.bn);
+  richEditors.descriptionEn.editor.innerHTML = cleanRichHtml(descriptionValues.en);
+  richEditors.descriptionBn.editor.innerHTML = cleanRichHtml(descriptionValues.bn);
   form.elements.url.value = row.url || "";
   form.elements.thumbnailUrl.value = row.thumbnailUrl || "";
   if (form.elements.isOffer) form.elements.isOffer.checked = row.isOffer === true;
