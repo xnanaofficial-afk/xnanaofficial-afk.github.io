@@ -465,11 +465,11 @@ let editingItem = null;
 const syncFields = () => {
   const type = typeField.value;
 
-  const supportsImage = ["certificates", "updates", "posts"].includes(type);
+  const supportsImage = ["gallery", "certificates", "updates", "posts"].includes(type);
   photoField.hidden = !supportsImage;
   photoInput.type = "file";
   photoInput.accept = "image/jpeg,image/png,image/webp";
-  photoInput.required = type === "certificates" && !editingItem?.imageUrl;
+  photoInput.required = ["gallery", "certificates"].includes(type) && !editingItem?.imageUrl;
   photoInput.disabled = !supportsImage;
   videoFileField.hidden = type !== "videos";
   videoFileInput.disabled = type !== "videos";
@@ -637,9 +637,9 @@ $("#contentForm").addEventListener("submit", async e => {
     return;
   }
 
-  const supportsImage = ["certificates", "updates", "posts"].includes(type);
-  if (type === "certificates" && !selectedImage && !editingItem?.imageUrl) {
-    status.textContent = "Choose a certificate image from your device.";
+  const supportsImage = ["gallery", "certificates", "updates", "posts"].includes(type);
+  if (["gallery", "certificates"].includes(type) && !selectedImage && !editingItem?.imageUrl) {
+    status.textContent = type === "gallery" ? "Choose a gallery photo from your device." : "Choose a certificate image from your device.";
     return;
   }
   if (selectedImage && (!supportsImage || !["image/jpeg", "image/png", "image/webp"].includes(selectedImage.type))) {
@@ -716,7 +716,7 @@ $("#contentForm").addEventListener("submit", async e => {
       if (thumbnailUrl) payload.thumbnailUrl = thumbnailUrl;
       else if (editingItem?.thumbnailUrl) payload.thumbnailUrl = editingItem.thumbnailUrl;
 
-    } else if (type === "certificates") {
+    } else if (type === "certificates" || type === "gallery") {
       let uploadedImageUrl = editingItem?.imageUrl || "";
       if (selectedImage) {
         progress.textContent = "Uploading image securely…";
@@ -792,6 +792,7 @@ async function loadOverview() {
     ["projects", "Projects"],
     ["posts", "Blog Posts"],
     ["certificates", "Certificates"],
+    ["gallery", "Gallery Photos"],
     ["videos", "Work Videos"],
     ["updates", "Daily Updates"],
     ["messages", "Messages"],
@@ -828,7 +829,7 @@ async function loadOverview() {
       result.snap.forEach(entry => {
         const row = entry.data();
         const stamp = row.createdAt && row.createdAt.toMillis ? row.createdAt.toMillis() : 0;
-        if (["projects", "posts", "certificates", "videos", "updates"].includes(result.name)) {
+        if (["projects", "posts", "certificates", "gallery", "videos", "updates"].includes(result.name)) {
           const titleValues = getStoredLanguageValues(row, "title");
           const descriptionValues = getStoredLanguageValues(row, "description");
           const enTitle = titleValues.en;
@@ -951,6 +952,7 @@ function openImagePreview(src, title) {
 
 const TYPE_LABELS = {
   certificates: "Certificate",
+  gallery: "Gallery photo",
   videos: "Work video",
   updates: "Daily update",
   projects: "Project",
@@ -1265,7 +1267,7 @@ function startEdit(row) {
     titleFormatInputs.italic.checked = row.titleFormat.italic === true;
   }
   $("#publishState").value = row.published === false ? "draft" : "published";
-  if (row.type === "certificates" && row.imageUrl) {
+  if (["certificates", "gallery"].includes(row.type) && row.imageUrl) {
     photoInput.required = false;
     photoInput.title = "Leave empty to keep the current image. Choose a new file to replace it.";
     photoInput.setAttribute("aria-label", "Choose a replacement certificate image; leave empty to keep current image");
