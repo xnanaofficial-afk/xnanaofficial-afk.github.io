@@ -1578,19 +1578,70 @@ function renderInbox() {
       const note = item.querySelector(".order-private-note");
       const save = item.querySelector(".order-save-fields");
       const saveStatus = item.querySelector(".order-save-status");
+      const completed = row.orderStatus === "Completed";
       progress.value = ["Processing", "Completed", "Cancelled"].includes(row.orderStatus) ? row.orderStatus : "Processing";
+      progress.disabled = completed;
+      note.disabled = completed;
+      save.hidden = completed;
+      if (completed) {
+        saveStatus.innerHTML = '<span class="order-done-mark">✓ DONE — This order is locked as completed.</span>';
+        const completionText = "Hello " + (row.name || "Customer") + ", your XNANA service order #" + (row.serial ?? "") + " (" + (row.service || "service request") + ") has been completed. Thank you for choosing XNANA!";
+        const phone = String(row.contact || "").replace(/\D/g, "");
+        if (phone) {
+          const reply = document.createElement("a");
+          reply.className = "btn order-completion-reply";
+          reply.href = "https://wa.me/" + phone + "?text=" + encodeURIComponent(completionText);
+          reply.target = "_blank";
+          reply.rel = "noopener noreferrer";
+          reply.textContent = "Send completion message to customer";
+          const fields = item.querySelector(".order-admin-fields");
+          fields.appendChild(reply);
+          const hint = document.createElement("small");
+          hint.className = "muted";
+          hint.textContent = "WhatsApp will open with a prepared message. Press Send there to deliver it.";
+          fields.appendChild(hint);
+        }
+      }
       save.addEventListener("click", async () => {
+        if (row.orderStatus === "Completed") return;
+        const nextStatus = progress.value;
+        const nextNote = note.value.trim().slice(0, 2000);
         save.disabled = true;
         saveStatus.textContent = "Saving…";
         try {
           await updateDoc(doc(db, "orders", row.id), {
-            orderStatus: progress.value,
-            privateNote: note.value.trim().slice(0, 2000),
+            orderStatus: nextStatus,
+            privateNote: nextNote,
             updatedAt: serverTimestamp()
           });
-          row.orderStatus = progress.value;
-          row.privateNote = note.value.trim().slice(0, 2000);
-          saveStatus.textContent = "Saved successfully.";
+          row.orderStatus = nextStatus;
+          row.privateNote = nextNote;
+          if (nextStatus === "Completed") {
+            progress.disabled = true;
+            note.disabled = true;
+            save.hidden = true;
+            saveStatus.innerHTML = '<span class="order-done-mark">✓ DONE — This order is locked as completed.</span>';
+            const phone = String(row.contact || "").replace(/\D/g, "");
+            if (phone) {
+              const completionText = "Hello " + (row.name || "Customer") + ", your XNANA service order #" + (row.serial ?? "") + " (" + (row.service || "service request") + ") has been completed. Thank you for choosing XNANA!";
+              const reply = document.createElement("a");
+              reply.className = "btn order-completion-reply";
+              reply.href = "https://wa.me/" + phone + "?text=" + encodeURIComponent(completionText);
+              reply.target = "_blank";
+              reply.rel = "noopener noreferrer";
+              reply.textContent = "Send completion message to customer";
+              const fields = item.querySelector(".order-admin-fields");
+              fields.appendChild(reply);
+              const hint = document.createElement("small");
+              hint.className = "muted";
+              hint.textContent = "WhatsApp will open with a prepared message. Press Send there to deliver it.";
+              fields.appendChild(hint);
+            } else {
+              saveStatus.textContent = "✓ DONE — Order locked. No customer phone number is available.";
+            }
+          } else {
+            saveStatus.textContent = "Saved successfully.";
+          }
         } catch (err) {
           console.error("Order admin fields update failed:", err);
           saveStatus.textContent = "Could not save. Check Firestore admin permissions.";
