@@ -1062,11 +1062,18 @@ const videoSearch = $("#publicVideoSearch");
         mediaElement.addEventListener("play", () => item.classList.add("is-playing"));
         mediaElement.addEventListener("pause", () => item.classList.remove("is-playing"));
         mediaElement.addEventListener("ended", () => {
-          const players = [...videoList.querySelectorAll(".public-video-feed-player")];
-          const next = players[players.indexOf(mediaElement) + 1];
-          if (!next) return;
-          next.closest(".public-gallery-video")?.scrollIntoView({ behavior: "smooth", block: "center" });
-          next.play().catch(() => next.focus({ preventScroll: true }));
+          // Follow the actual mixed feed order, not just the next native player.
+          const nextItem = item.nextElementSibling;
+          if (!nextItem?.classList.contains("public-gallery-video")) return;
+          nextItem.scrollIntoView({ behavior: "smooth", block: "center" });
+          const nextPlayer = nextItem.querySelector(".public-video-feed-player");
+          if (nextPlayer) {
+            nextPlayer.play().catch(() => nextPlayer.focus({ preventScroll: true }));
+            return;
+          }
+          // External providers need a fresh visitor gesture; bring their Play control into focus.
+          const nextPlayControl = nextItem.querySelector(".public-video-thumbnail:not(:disabled), .public-gallery-video-actions button");
+          nextPlayControl?.focus({ preventScroll: true });
         });
       } else {
         mediaElement = document.createElement("button");
