@@ -464,6 +464,22 @@ if (requestForm) {
     const values = localizedContentValues(item, field);
     return locale === "bn" ? values.bn : values.en;
   };
+  const safeDescriptionHtml = value => {
+    const parsed = new DOMParser().parseFromString(String(value || ""), "text/html");
+    const allowed = new Set(["B","STRONG","U","I","EM","BR","P","DIV","UL","OL","LI"]);
+    const walk = node => [...node.childNodes].forEach(child => {
+      if (child.nodeType === Node.ELEMENT_NODE) {
+        walk(child);
+        if (!allowed.has(child.tagName)) child.replaceWith(...child.childNodes);
+        else {
+          [...child.attributes].forEach(attr => child.removeAttribute(attr.name));
+          if (child.tagName === "DIV") { const p = document.createElement("p"); p.innerHTML = child.innerHTML; child.replaceWith(p); }
+        }
+      } else if (child.nodeType !== Node.TEXT_NODE) child.remove();
+    });
+    walk(parsed.body);
+    return parsed.body.innerHTML;
+  };
   const makeLocalizedContentNode = (tagName, item, field) => {
     const node = document.createElement(tagName);
     const values = localizedContentValues(item, field);
@@ -474,7 +490,7 @@ if (requestForm) {
   };
   document.addEventListener("site-language-change", () => {
     document.querySelectorAll("[data-localized-content-en][data-localized-content-bn]").forEach(node => {
-      node.textContent = language === "bn" ? node.dataset.localizedContentBn : node.dataset.localizedContentEn;
+      const content = language === "bn" ? node.dataset.localizedContentBn : node.dataset.localizedContentEn;\n      if (node.classList.contains("feed-description")) node.innerHTML = safeDescriptionHtml(content);\n      else node.textContent = content;
     });
   });
 
