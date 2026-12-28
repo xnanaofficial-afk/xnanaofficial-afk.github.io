@@ -951,12 +951,12 @@ function openImagePreview(src, title) {
 // =====================================
 
 const TYPE_LABELS = {
-  certificates: "Certificate",
-  gallery: "Gallery photo",
-  videos: "Work video",
-  updates: "Daily update",
-  projects: "Project",
-  posts: "Blog article"
+  certificates: "CERTIFICATE",
+  gallery: "PHOTO",
+  videos: "VIDEO",
+  updates: "NEWS",
+  projects: "PROJECT",
+  posts: "BLOG"
 };
 
 let manageRows = [];
