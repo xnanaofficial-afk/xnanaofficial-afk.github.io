@@ -1693,3 +1693,12 @@ html.maintenance-active #maintenanceScreen{display:grid}
 .media-video-link{display:grid;place-items:center;min-height:145px;padding:14px;color:var(--green);font:12px 'DM Mono',monospace;text-decoration:none;background:var(--panel);border:1px dashed var(--line)}
 .media-open-link{font-size:11px;color:var(--green);text-decoration:none}
 .media-open-link:hover,.media-video-link:hover{text-decoration:underline}
+
+
+/* Admin video source guidance */
+.admin-video-help{padding:13px 15px;margin:8px 0 2px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.admin-video-help strong{font:500 11px 'DM Mono',monospace;letter-spacing:.12em;color:var(--green)}
+.admin-video-help p,.admin-order-guide-option small{display:block;margin:6px 0 0;color:var(--muted);font-size:12px;line-height:1.6}
+.admin-order-guide-option{padding:12px 14px;border:1px solid var(--line);border-radius:12px}
+.admin-order-guide-option>span{display:flex;align-items:center;gap:9px}
+.admin-order-guide-option input{width:18px;height:18px;accent-color:var(--green)}
