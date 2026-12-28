@@ -471,6 +471,7 @@ const syncFields = () => {
   photoInput.accept = "image/jpeg,image/png,image/webp";
   photoInput.required = ["gallery", "certificates"].includes(type) && !editingItem?.imageUrl;
   photoInput.disabled = !supportsImage;
+  $("#videoSourceHelp").hidden = type !== "videos";
   videoFileField.hidden = type !== "videos";
   videoFileInput.disabled = type !== "videos";
   videoFileInput.required = false;
