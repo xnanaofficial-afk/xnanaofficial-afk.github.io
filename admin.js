@@ -515,6 +515,7 @@ const photoField = $("#photoField");
 const videoFileField = $("#videoFileField");
 const orderGuideField = $("#orderGuideField");
 const videoFileInput = videoFileField.querySelector("input");
+const titleFormatInputs = { bold: $("#contentForm").elements.titleBold, underline: $("#contentForm").elements.titleUnderline, italic: $("#contentForm").elements.titleItalic };
 const richEditors = {
   titleEn: { editor: $("#titleEditorEn"), field: $("#contentForm").elements.title },
   titleBn: { editor: $("#titleEditorBn"), field: $("#contentForm").elements.titleBn },
@@ -615,6 +616,7 @@ const previewContentButton = $("#previewContentBtn");
 let activePreviewVideoUrl = "";
 previewContentButton.addEventListener("click", () => {
   const form = $("#contentForm");
+  Object.keys(richEditors).forEach(syncRichEditor);
   const titleEn = form.elements.title.value.trim();
   const titleBn = form.elements.titleBn.value.trim();
   const descriptionEn = form.elements.description.value.trim();
@@ -648,7 +650,7 @@ previewContentButton.addEventListener("click", () => {
   badge.className = "manage-status " + ($("#publishState").value === "draft" ? "is-draft" : "is-published");
   badge.textContent = status;
   const heading = document.createElement("h2");
-  heading.textContent = title;
+  heading.innerHTML = cleanRichHtml(title);
   const typeLabel = document.createElement("p");
   typeLabel.className = "muted";
   typeLabel.textContent = TYPE_LABELS[type] || type;
@@ -777,7 +779,8 @@ $("#contentForm").addEventListener("submit", async e => {
   if (!auth || !auth.currentUser) return;
 
   const form = e.currentTarget;
-  Object.keys(richEditors).forEach(syncRichEditor);\n  const f = new FormData(form);
+  Object.keys(richEditors).forEach(syncRichEditor);
+  const f = new FormData(form);
 
   const type = editingItem ? editingItem.type : f.get("type");
 
