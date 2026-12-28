@@ -1,5 +1,5 @@
 ## Phase A — Public copy, empty states and request validation
-- Removed the developer-facing note under Projects & Labs.
+- Removed the developer-facing note under Projects & Labs and hid placeholder project cards that had no verified description or project link.
 - Removed the unsupported 95% claim and changed the Drive folder label to “Account Recovery Assistance” / “নিজের অ্যাকাউন্ট পুনরুদ্ধারে সহায়তা”; no account-deletion service is advertised.
 - Hid the Blog section when it has no published posts and filtered exact test-title entries from Blog and Certificates.
 - Hid the Certificates section when there are no published certificate images.
