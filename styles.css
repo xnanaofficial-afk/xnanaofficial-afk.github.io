@@ -1609,3 +1609,54 @@ html.maintenance-active #maintenanceScreen{display:grid}
 .certificates-grid .cert-body{display:none}
 .certificates-grid .certificate-card{overflow:hidden}
 .certificates-grid .certificate-card>img{display:block;width:100%;height:auto;max-height:520px;object-fit:contain;background:var(--panel)}
+
+/* Admin workspace: clearer hierarchy and touch-friendly responsive controls */
+#dashboard .admin-section,
+#dashboard .maintenance-admin-panel{border-radius:14px;padding:clamp(16px,2.5vw,26px);box-shadow:0 10px 32px rgba(0,0,0,.12)}
+#dashboard .admin-section h3{font-size:clamp(16px,2vw,20px);letter-spacing:.02em}
+#dashboard .admin-section>h3{margin:0 0 16px}
+#dashboard .contact-form{gap:14px}
+#dashboard .contact-form>label,
+#dashboard .manage-filters>label{min-width:0}
+#dashboard input:not([type=checkbox]):not([type=radio]),
+#dashboard select,
+#dashboard textarea{width:100%;max-width:100%;min-height:44px;box-sizing:border-box}
+#dashboard textarea{min-height:100px}
+#dashboard button,
+#dashboard .btn{min-height:40px;touch-action:manipulation}
+#dashboard .manage-filters{grid-template-columns:minmax(0,1fr) minmax(190px,.65fr);align-items:end;gap:14px}
+#dashboard #manageList,
+#dashboard #inboxList{display:grid;gap:10px}
+#dashboard .manage-item{border-radius:10px;padding:12px;gap:12px}
+#dashboard .manage-actions{gap:8px}
+#dashboard .manage-actions .btn{white-space:nowrap}
+#dashboard .admin-toolbar{border-radius:12px}
+#dashboard .content-form-actions{gap:10px}
+#dashboard .content-form-actions .btn{min-width:130px}
+@media(max-width:760px){
+ #dashboard .manage-filters{grid-template-columns:1fr}
+ #dashboard .admin-toolbar{top:64px;gap:9px;padding:9px 11px}
+ #dashboard .admin-identity{gap:8px}
+ #dashboard .admin-identity strong{font-size:12px}
+ #dashboard .admin-identity small{max-width:42vw;font-size:10px}
+ #dashboard .admin-notification-btn{max-width:42%;font-size:10px;padding:8px}
+ #dashboard .admin-menu{position:fixed;top:116px;right:12px;left:12px;min-width:0;z-index:50}
+ #dashboard .manage-item{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:start}
+ #dashboard .manage-item:not(:has(.manage-thumb)){grid-template-columns:minmax(0,1fr)}
+ #dashboard .manage-info{min-width:0}
+ #dashboard .manage-actions{grid-column:1/-1;width:100%;justify-content:flex-start}
+ #dashboard .manage-actions .btn{flex:1 1 auto}
+ #dashboard .content-form-actions{display:grid;grid-template-columns:1fr 1fr}
+ #dashboard .content-form-actions .btn{min-width:0;width:100%}
+ #dashboard .maintenance-admin-grid{grid-template-columns:1fr}
+}
+@media(max-width:420px){
+ #dashboard .admin-section,
+ #dashboard .maintenance-admin-panel{padding:14px;border-radius:10px}
+ #dashboard .admin-toolbar{top:58px}
+ #dashboard .admin-avatar{width:34px;height:34px}
+ #dashboard .admin-notification-btn{max-width:38%;font-size:9px}
+ #dashboard .admin-menu-btn{width:38px;height:38px}
+ #dashboard .content-form-actions{grid-template-columns:1fr}
+ #dashboard .manage-actions .btn{font-size:10px;padding:8px}
+}
