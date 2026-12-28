@@ -588,3 +588,11 @@ This file records website work so the owner can review changes later. “Impleme
 - Saving an order update writes \`orderStatus\`, \`privateNote\`, and \`updatedAt\` to the existing order document. Existing orders remain compatible: an order without the new fields displays Processing until the Admin saves a selection.
 - Preserved the existing \`orders\` collection, order serial transaction, original fields, messages flow, and read/unread behavior. Firestore rules already restrict order reads and updates to admins, so no rule or collection change is required.
 - Status: GitHub source committed and static checks pending; live Firestore save/read behavior requires owner testing.
+
+
+### Admin Orders — lock completed work and prepare customer notification
+- Once an order is saved with \`orderStatus: "Completed"\`, the progress selector and private note are locked, the save button is removed, and a green ✓ DONE indicator is shown.
+- Completed orders remain locked when the Admin inbox is reloaded; existing completed records receive the same UI behavior.
+- Added a prepared WhatsApp completion message using the order customer's saved contact number and order details. Admin clicks the message link and then presses Send in WhatsApp; no message is claimed to be delivered automatically.
+- Other order states (Processing and Cancelled) retain editable progress and private note controls.
+- Status: GitHub source committed; verify lock persistence and WhatsApp handoff with a real test order.
