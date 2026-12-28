@@ -1805,3 +1805,11 @@ html.maintenance-active #maintenanceScreen{display:grid}
 @media(prefers-reduced-motion:reduce){
  #dashboard>.admin-workspace-nav .admin-tab{transition:none}
 }
+
+/* Admin language and inbox category segmented controls. */
+.content-language-tabs,.inbox-type-tabs{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 12px}
+.content-language-tab,.inbox-type-tab{min-height:38px;padding:8px 15px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--muted);font:500 11px 'DM Mono',monospace;cursor:pointer}
+.content-language-tab.is-active,.inbox-type-tab.is-active{border-color:var(--green);background:color-mix(in srgb,var(--green) 12%,var(--panel));color:var(--text)}
+.content-language-tab:focus-visible,.inbox-type-tab:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.inbox-type-tabs{margin:12px 0}
+@media(max-width:480px){.content-language-tabs,.inbox-type-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.content-language-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.content-language-tab,.inbox-type-tab{padding-inline:8px}}
