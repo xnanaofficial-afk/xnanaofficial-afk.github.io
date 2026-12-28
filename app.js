@@ -323,14 +323,14 @@ if (requestForm) {
     const name = String(data.get("name") || "").trim();
     const contact = String(data.get("contact") || "").trim();
     const ownershipConfirmed = data.get("ownershipConfirmed") === "on";
-    const validName = /^[\\p{L}\\p{M}][\\p{L}\\p{M} .’'-]{1,79}$/u.test(name);
-    const digitsOnly = contact.replace(/[\\s()-]/g, "");
-    const validBangladeshPhone = /^(?:\\+?88)?01[3-9]\\d{8}$/.test(digitsOnly);
-    const validEmail = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(contact);
+    const validName = /^[\p{L}\p{M}][\p{L}\p{M} .’'-]{1,79}$/u.test(name);
+    const digitsOnly = contact.replace(/[\s()-]/g, "");
+    const validBangladeshPhone = /^(?:\+?88)?01[3-9]\d{8}$/.test(digitsOnly);
+    const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact);
     let validFacebookLink = false;
     try {
       const url = new URL(contact);
-      validFacebookLink = url.protocol === "https:" && /(^|\\.)((facebook\\.com)|(fb\\.com))$/i.test(url.hostname) && url.pathname.length > 1;
+      validFacebookLink = url.protocol === "https:" && /(^|\.)((facebook\.com)|(fb\.com))$/i.test(url.hostname) && url.pathname.length > 1;
     } catch { /* not a URL */ }
     if (!service) return;
     if (!validName) { setReqStatus("invalidName"); return; }
