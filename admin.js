@@ -491,6 +491,7 @@ syncFields();
 
 
 const previewContentButton = $("#previewContentBtn");
+let activePreviewVideoUrl = "";
 previewContentButton.addEventListener("click", () => {
   const form = $("#contentForm");
   const titleEn = form.elements.title.value.trim();
@@ -501,6 +502,7 @@ previewContentButton.addEventListener("click", () => {
   const description = descriptionEn || descriptionBn;
   const type = typeField.value;
   const imageFile = form.elements.photo.files?.[0];
+  const videoFile = form.elements.videoFile.files?.[0];
   const existing = editingItem?.imageUrl || "";
   const status = $("#publishState").value === "draft" ? "Draft preview" : "Publish preview";
   let dialog = $("#contentPreviewDialog");
@@ -511,6 +513,12 @@ previewContentButton.addEventListener("click", () => {
     dialog.innerHTML = '<div class="image-preview-head"><strong class="image-preview-title">Content preview</strong><button class="btn ghost" type="button">Close ✕</button></div><div class="content-preview-body"></div>';
     document.body.appendChild(dialog);
     dialog.querySelector("button").addEventListener("click", () => dialog.close());
+    dialog.addEventListener("close", () => {
+      const player = dialog.querySelector("video");
+      if (player) { player.pause(); player.removeAttribute("src"); player.load(); }
+      if (activePreviewVideoUrl.startsWith("blob:")) URL.revokeObjectURL(activePreviewVideoUrl);
+      activePreviewVideoUrl = "";
+    });
     dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
   }
   const body = dialog.querySelector(".content-preview-body");
@@ -537,9 +545,31 @@ previewContentButton.addEventListener("click", () => {
     image.src = imageFile ? URL.createObjectURL(imageFile) : existing;
     body.appendChild(image);
   }
-  if (type === "videos" && form.elements.url.value.trim()) {
+  if (type === "videos") {
+    if (activePreviewVideoUrl.startsWith("blob:")) URL.revokeObjectURL(activePreviewVideoUrl);
+    activePreviewVideoUrl = "";
+    const enteredUrl = form.elements.url.value.trim() || editingItem?.url || "";
+    const sourceUrl = videoFile && videoFile.size ? URL.createObjectURL(videoFile) : enteredUrl;
+    const isDirectVideo = /\.(mp4|webm|mov)(?:$|[?#])/i.test(sourceUrl);
     const thumbnailUrl = form.elements.thumbnailUrl.value.trim() || editingItem?.thumbnailUrl || "";
-    if (thumbnailUrl && /^https:\/\//i.test(thumbnailUrl)) {
+
+    if (sourceUrl && (videoFile || isDirectVideo)) {
+      activePreviewVideoUrl = videoFile ? sourceUrl : "";
+      const player = document.createElement("video");
+      player.className = "admin-content-video-preview";
+      player.controls = true;
+      player.playsInline = true;
+      player.preload = "metadata";
+      player.src = sourceUrl;
+      if (thumbnailUrl && /^https:\/\//i.test(thumbnailUrl)) player.poster = thumbnailUrl;
+      player.addEventListener("error", () => {
+        const note = document.createElement("p");
+        note.className = "muted";
+        note.textContent = "This video could not be previewed. Check the file or video URL.";
+        player.replaceWith(note);
+      }, { once: true });
+      body.appendChild(player);
+    } else if (thumbnailUrl && /^https:\/\//i.test(thumbnailUrl)) {
       const banner = document.createElement("img");
       banner.className = "content-preview-image";
       banner.alt = "Video thumbnail preview";
@@ -547,9 +577,25 @@ previewContentButton.addEventListener("click", () => {
       banner.addEventListener("error", () => { banner.alt = "Thumbnail could not be loaded"; }, { once: true });
       body.appendChild(banner);
     }
-    const link = document.createElement("p");
-    link.textContent = form.elements.url.value.trim();
-    body.appendChild(link);
+
+    const note = document.createElement("p");
+    note.className = "muted";
+    note.textContent = videoFile
+      ? "Previewing the selected MP4 file. This file will be uploaded when you save."
+      : isDirectVideo
+        ? "Previewing the direct video URL."
+        : sourceUrl
+          ? "External video links are shown as a preview card. Open the link to test the provider."
+          : "Choose an MP4 file or enter a video URL to preview.";
+    body.appendChild(note);
+    if (enteredUrl && !videoFile) {
+      const link = document.createElement("a");
+      link.href = enteredUrl;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "Open video source ↗";
+      body.appendChild(link);
+    }
   }
   const copy = document.createElement("p");
   copy.textContent = description;
