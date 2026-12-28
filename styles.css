@@ -1677,3 +1677,10 @@ html.maintenance-active #maintenanceScreen{display:grid}
 .certificates-grid .certificate-card img{display:block;width:100%;height:auto;max-height:440px;aspect-ratio:4/3;object-fit:contain;background:var(--panel);border:0}
 @media(max-width:560px){.certificates-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.certificates-grid .certificate-card img{max-height:260px}}
 @media(prefers-reduced-motion:reduce){.certificates-grid .certificate-card{transition:none}.certificates-grid .certificate-card:hover{transform:none}}
+
+
+/* Certificate image zoom uses the same accessible full-size preview as Photo Gallery. */
+.certificates-grid .certificate-zoom{display:block;width:100%;height:100%;padding:0;border:0;background:transparent;cursor:zoom-in}
+.certificates-grid .certificate-zoom:focus-visible{outline:2px solid var(--green);outline-offset:-3px}
+.certificates-grid .certificate-zoom img{width:100%;height:auto;max-height:440px;aspect-ratio:4/3;object-fit:contain}
+@media(max-width:560px){.certificates-grid .certificate-zoom img{max-height:260px}}
