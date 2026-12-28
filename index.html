@@ -41,7 +41,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preload" as="image" href="logo-mark.png" fetchpriority="high">
   <script>document.documentElement.classList.add("js");try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
-  <link rel="stylesheet" href="styles.css?v=public-certificate-zoom-20261228">
+  <link rel="stylesheet" href="styles.css?v=public-media-section-20261228">
 </head>
 <body>
   <section id="maintenanceScreen" class="maintenance-screen" aria-live="polite" aria-label="Website maintenance">
@@ -151,12 +151,12 @@
       <a href="#skills" data-en="Skills" data-bn="দক্ষতা">Skills</a>
       <a href="#projects" data-en="Projects" data-bn="প্রজেক্ট">Projects</a>
       <a href="#work" data-en="My Work" data-bn="আমার কাজ">My Work</a>
-      <a href="#videos" data-en="Videos" data-bn="ভিডিও">Videos</a>
+      <a href="#gallery" data-en="Media" data-bn="মিডিয়া">Media</a>
       <a href="#request" data-en="Request Service" data-bn="সার্ভিস রিকোয়েস্ট">Request Service</a>
       <a href="#updates" data-en="Updates" data-bn="আপডেট">Updates</a>
       <a href="#certificates" data-en="Certificates" data-bn="সার্টিফিকেট">Certificates</a>
       <a href="#blog" data-en="Blog" data-bn="ব্লগ">Blog</a>
-      <a href="#gallery" data-en="Gallery" data-bn="গ্যালারি">Gallery</a>
+      
       <a href="#contact" data-en="Contact" data-bn="যোগাযোগ">Contact</a>
     </nav>
     <div class="header-actions">
@@ -305,7 +305,7 @@
     </section>
 
     <section class="section about-section" id="updates">
-      <div class="section-heading"><p class="eyebrow" data-en="07 / LATEST UPDATES" data-bn="০৭ / সাম্প্রতিক আপডেট">07 / LATEST UPDATES</p><h2 data-en="Daily Updates" data-bn="দৈনিক আপডেট">Daily Updates</h2></div>
+      <div class="section-heading"><p class="eyebrow" data-en="07 / LATEST UPDATES" data-bn="০৭ / সাম্প্রতিক আপডেট">07 / LATEST UPDATES</p><h2 data-en="Offers & Updates" data-bn="অফার ও আপডেট">Offers & Updates</h2></div>
       <div id="updatesList" class="updates-list">
         <div class="empty-state" id="updatesEmpty"><span>⟡</span><h3 data-en="No updates yet" data-bn="এখনো কোনো আপডেট নেই">No updates yet</h3><p data-en="New updates will appear here as soon as they are posted." data-bn="নতুন আপডেট পোস্ট হওয়ার সাথে সাথেই এখানে দেখা যাবে।">New updates will appear here as soon as they are posted.</p></div>
       </div>
@@ -327,19 +327,15 @@
 
     <section class="section media-gallery-section" id="gallery">
       <div class="section-heading">
-        <p class="eyebrow" data-en="10 / PHOTO GALLERY" data-bn="১০ / ফটো গ্যালারি">10 / PHOTO GALLERY</p>
-        <h2 data-en="Photo Gallery" data-bn="ফটো গ্যালারি">Photo Gallery</h2>
+        <p class="eyebrow" data-en="10 / MEDIA" data-bn="১০ / মিডিয়া">10 / MEDIA</p>
+        <h2 data-en="Media" data-bn="মিডিয়া">Media</h2>
         
       </div>
       <div class="public-gallery-group">
         <div class="public-gallery-subheading"><h3 data-en="Photos" data-bn="ছবি">Photos</h3><span id="publicImageCount" class="media-count" data-en="0 images" data-bn="০টি ছবি">0 images</span></div>
         <div id="publicImageGallery" class="public-gallery-list public-photo-grid" aria-live="polite"><p class="gallery-state is-loading" role="status" data-en="Loading photos…" data-bn="ছবি লোড হচ্ছে…">Loading photos…</p></div>
       </div>
-    </section>
-
-    <section class="section media-gallery-section" id="videos">
-      <div class="section-heading"><p class="eyebrow" data-en="11 / VIDEO LIBRARY" data-bn="১১ / ভিডিও লাইব্রেরি">11 / VIDEO LIBRARY</p><h2 data-en="Videos" data-bn="ভিডিও">Videos</h2></div>
-      <div class="public-gallery-group">
+      <div class="public-gallery-group" id="videos">
         <div class="public-gallery-subheading"><h3 data-en="All Videos" data-bn="সব ভিডিও">All Videos</h3><span id="publicVideoCount" class="media-count" data-en="0 videos" data-bn="০টি ভিডিও">0 videos</span></div>
         <div class="public-gallery-filters public-video-filters" aria-label="Filter gallery videos" data-en-aria-label="Filter gallery videos" data-bn-aria-label="ভিডিও ফিল্টার করুন">
           <label class="public-gallery-search-label" for="publicVideoSearch" data-en="Search videos" data-bn="ভিডিও খুঁজুন">Search videos</label>
@@ -355,7 +351,7 @@
         </div>
         <div id="publicVideoGallery" class="public-gallery-list" aria-live="polite"><p class="gallery-state is-loading" role="status" data-en="Loading videos…" data-bn="ভিডিও লোড হচ্ছে…">Loading videos…</p></div>
       </div>
-
+    </section>
 
     <dialog class="public-gallery-lightbox" id="publicGalleryLightbox" aria-modal="true" aria-labelledby="publicGalleryLightboxTitle">
       <div class="public-gallery-lightbox-head">
@@ -366,7 +362,7 @@
     </dialog>
 
     <section class="section contact-section" id="contact">
-      <div class="section-heading"><p class="eyebrow" data-en="12 / GET IN TOUCH" data-bn="১২ / যোগাযোগ">12 / GET IN TOUCH</p><h2 data-en="Let's Connect." data-bn="যোগাযোগ করি।">Let's Connect.</h2><p class="muted" data-en="For professional conversations, collaboration and learning." data-bn="পেশাদার আলোচনা, একসাথে কাজ ও শেখার জন্য।">For professional conversations, collaboration and learning.</p></div>
+      <div class="section-heading"><p class="eyebrow" data-en="11 / GET IN TOUCH" data-bn="১১ / যোগাযোগ">11 / GET IN TOUCH</p><h2 data-en="Let's Connect." data-bn="যোগাযোগ করি।">Let's Connect.</h2><p class="muted" data-en="For professional conversations, collaboration and learning." data-bn="পেশাদার আলোচনা, একসাথে কাজ ও শেখার জন্য।">For professional conversations, collaboration and learning.</p></div>
       <div class="contact-grid">
         <div class="contact-info">
           <p class="muted contact-icons-label" data-en="Tap an icon to reach me instantly" data-bn="সরাসরি যোগাযোগ করতে আইকনে ট্যাপ করুন">Tap an icon to reach me instantly</p>
@@ -425,6 +421,6 @@
       } catch (error) { /* The main app applies the selected language again after startup. */ }
     })();
   </script>
-  <script type="module" src="app.js?v=public-video-mixed-feed-20261228"></script>
+  <script type="module" src="app.js?v=public-media-section-20261228"></script>
 </body>
 </html>
