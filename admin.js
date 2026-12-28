@@ -521,6 +521,54 @@ const titleFormatInputs = {
   italic: $("#contentForm").elements.titleItalic
 };
 
+const richEditors = {
+  en: { editor: $("#descriptionEditorEn"), field: $("#contentForm").elements.description },
+  bn: { editor: $("#descriptionEditorBn"), field: $("#contentForm").elements.descriptionBn }
+};
+const cleanRichHtml = html => {
+  const parsed = new DOMParser().parseFromString(String(html || ""), "text/html");
+  const allowed = new Set(["B","STRONG","U","I","EM","BR","P","DIV","UL","OL","LI"]);
+  const walk = node => {
+    [...node.childNodes].forEach(child => {
+      if (child.nodeType === Node.ELEMENT_NODE) {
+        walk(child);
+        if (!allowed.has(child.tagName)) child.replaceWith(...child.childNodes);
+        else {
+          [...child.attributes].forEach(attr => child.removeAttribute(attr.name));
+          if (child.tagName === "DIV") { const p = document.createElement("p"); p.innerHTML = child.innerHTML; child.replaceWith(p); }
+        }
+      } else if (child.nodeType !== Node.TEXT_NODE) child.remove();
+    });
+  };
+  walk(parsed.body);
+  return parsed.body.innerHTML;
+};
+const syncRichEditor = language => {
+  const item = richEditors[language];
+  if (item) item.field.value = cleanRichHtml(item.editor.innerHTML);
+};
+Object.entries(richEditors).forEach(([language, item]) => {
+  item.editor.addEventListener("input", () => syncRichEditor(language));
+  item.editor.addEventListener("paste", event => {
+    event.preventDefault();
+    const html = event.clipboardData?.getData("text/html");
+    const plain = event.clipboardData?.getData("text/plain") || "";
+    const safe = html ? cleanRichHtml(html) : plain.replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch])).replace(/\r?\n/g,"<br>");
+    document.execCommand("insertHTML", false, safe);
+    syncRichEditor(language);
+  });
+});
+document.querySelectorAll("[data-rich-command]").forEach(button => {
+  button.addEventListener("mousedown", event => event.preventDefault());
+  button.addEventListener("click", () => {
+    const editor = button.closest("label")?.querySelector(".rich-editor");
+    if (!editor) return;
+    editor.focus();
+    document.execCommand(button.dataset.richCommand, false, null);
+    const language = editor.id.endsWith("Bn") ? "bn" : "en";
+    syncRichEditor(language);
+  });
+});
 const photoInput = photoField.querySelector("input");
 let editingItem = null;
 
@@ -719,7 +767,7 @@ $("#contentForm").addEventListener("submit", async e => {
   if (!auth || !auth.currentUser) return;
 
   const form = e.currentTarget;
-  const f = new FormData(form);
+  syncRichEditor("en"); syncRichEditor("bn");\n  const f = new FormData(form);
 
   const type = editingItem ? editingItem.type : f.get("type");
 
