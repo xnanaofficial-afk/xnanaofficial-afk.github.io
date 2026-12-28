@@ -524,3 +524,9 @@ This file records website work so the owner can review changes later. “Impleme
 - Preview object URLs are revoked and players are stopped when the dialog closes to avoid leaving temporary file URLs and playback active.
 - Added responsive player styling and refreshed the Admin script cache key.
 - Status: source committed and static-checked; actual playback depends on the selected file/browser and still needs owner review.
+
+### Admin Video Edit / Replace guidance
+- When editing a video, Admin now shows a clear current-source note and a safe link to open the saved video.
+- The note explains the replacement rules: editing the link changes the source; selecting a new MP4 takes priority; leaving the current link unchanged keeps the saved source.
+- The temporary edit note is removed when the editor is reset or cancelled. Added compact responsive styling.
+- Status: source committed and static-checked; owner review in Admin is still required.
