@@ -792,9 +792,9 @@ async function loadOverview() {
     ["projects", "Projects"],
     ["posts", "Blog Posts"],
     ["certificates", "Certificates"],
-    ["gallery", "Gallery Photos"],
-    ["videos", "Work Videos"],
-    ["updates", "Daily Updates"],
+    ["gallery", "Photos"],
+    ["videos", "Videos"],
+    ["updates", "News"],
     ["messages", "Messages"],
     ["orders", "Orders"]
   ];
@@ -951,12 +951,12 @@ function openImagePreview(src, title) {
 // =====================================
 
 const TYPE_LABELS = {
-  certificates: "CERTIFICATE",
-  gallery: "PHOTO",
-  videos: "VIDEO",
-  updates: "NEWS",
-  projects: "PROJECT",
-  posts: "BLOG"
+  certificates: "Certificate",
+  gallery: "Photo",
+  videos: "Video",
+  updates: "News",
+  projects: "Project",
+  posts: "Blog"
 };
 
 let manageRows = [];
