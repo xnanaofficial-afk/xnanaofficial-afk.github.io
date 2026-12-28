@@ -483,6 +483,30 @@ if (legacyLogoutBtn) legacyLogoutBtn.addEventListener("click", () => {
 // CONTENT FORM FIELD SETTINGS
 // =====================================
 
+const contentLanguageTabs = [...document.querySelectorAll("[data-content-language]")];
+const contentLanguageFields = {
+  en: [
+    $("#contentForm").elements.title.closest("label"),
+    $("#descriptionField")
+  ],
+  bn: [
+    $("#contentForm").elements.titleBn.closest("label"),
+    $("#descriptionBnField")
+  ]
+};
+function setContentLanguage(language) {
+  Object.entries(contentLanguageFields).forEach(([key, fields]) => {
+    fields.forEach(field => { if (field) field.hidden = key !== language; });
+  });
+  contentLanguageTabs.forEach(tab => {
+    const active = tab.dataset.contentLanguage === language;
+    tab.classList.toggle("is-active", active);
+    tab.setAttribute("aria-pressed", String(active));
+  });
+}
+contentLanguageTabs.forEach(tab => tab.addEventListener("click", () => setContentLanguage(tab.dataset.contentLanguage)));
+setContentLanguage("en");
+
 const typeField = $("#contentType");
 const descField = $("#descriptionField");
 const urlField = $("#urlField");
@@ -1441,8 +1465,25 @@ inboxNotificationBtn.addEventListener("click", () => {
   setAdminView("adminInbox");
 });
 
-inboxFilter.addEventListener("change", renderInbox);
+const inboxTypeTabs = [...document.querySelectorAll("[data-inbox-type]")];
+function syncInboxTypeTabs() {
+  const current = ["all", "messages", "orders"].includes(inboxFilter.value) ? inboxFilter.value : "all";
+  inboxTypeTabs.forEach(tab => {
+    const active = tab.dataset.inboxType === current;
+    tab.classList.toggle("is-active", active);
+    tab.setAttribute("aria-pressed", String(active));
+  });
+}
+inboxTypeTabs.forEach(tab => {
+  tab.addEventListener("click", () => {
+    inboxFilter.value = tab.dataset.inboxType;
+    syncInboxTypeTabs();
+    renderInbox();
+  });
+});
+inboxFilter.addEventListener("change", () => { syncInboxTypeTabs(); renderInbox(); });
 inboxSearch.addEventListener("input", renderInbox);
+syncInboxTypeTabs();
 
 function formatInboxDate(value) {
   if (!value) return "Date unavailable";
