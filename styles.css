@@ -1718,3 +1718,9 @@ html.maintenance-active #maintenanceScreen{display:grid}
 .ownership-confirmation{display:flex;align-items:flex-start;gap:10px;color:var(--text);font-size:13px;line-height:1.55;cursor:pointer}
 .ownership-confirmation input{width:18px;height:18px;flex:0 0 18px;margin:2px 0 0;accent-color:var(--green)}
 .request-security-note{margin:-12px 0 0;font-size:12px;color:var(--muted)}
+
+/* Public Media — photos and videos share one section with clear internal grouping. */
+#gallery #videos{margin-top:clamp(30px,5vw,54px);padding-top:clamp(22px,3vw,34px);border-top:1px solid var(--line);scroll-margin-top:100px}
+#gallery .public-gallery-subheading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#gallery .public-gallery-subheading h3{margin:0}
+@media(max-width:560px){#gallery #videos{margin-top:26px;padding-top:20px}}
