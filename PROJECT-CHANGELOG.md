@@ -475,3 +475,11 @@ This file records website work so the owner can review changes later. “Impleme
 - When a direct video reaches the end, the next direct video in the visible feed is brought into view and playback is attempted automatically; browser autoplay restrictions may still require a tap.
 - Increased the synthesized interface tap sound moderately and kept the existing reduced-motion behavior.
 - Refreshed public app and stylesheet cache-busters. Status: source committed; visual and playback behavior still needs owner browser testing.
+
+
+### Public Photo Gallery and Certificates — clean separation polish
+- Renamed the public Gallery heading to Photo Gallery so it no longer implies that videos are included in this section.
+- Removed the unused hidden photo-category filter markup; Gallery now remains a simple photo-only section.
+- Simplified certificate rendering to image-only cards, with the certificate title retained as accessible image alternative text.
+- Refined certificate image sizing for desktop and mobile while preserving aspect ratio and avoiding crop.
+- Refreshed public app and stylesheet cache-busters. Status: source committed; owner visual review remains pending.
