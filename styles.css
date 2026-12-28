@@ -1702,3 +1702,7 @@ html.maintenance-active #maintenanceScreen{display:grid}
 .admin-order-guide-option{padding:12px 14px;border:1px solid var(--line);border-radius:12px}
 .admin-order-guide-option>span{display:flex;align-items:center;gap:9px}
 .admin-order-guide-option input{width:18px;height:18px;accent-color:var(--green)}
+
+
+/* Admin Content Manager native video preview */
+.admin-content-video-preview{display:block;width:100%;max-height: min(62vh,520px);margin:12px auto;aspect-ratio:16/9;object-fit:contain;background:#080b10;border:1px solid var(--line);border-radius:12px}
