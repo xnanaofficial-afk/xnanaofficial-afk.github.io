@@ -1706,3 +1706,10 @@ html.maintenance-active #maintenanceScreen{display:grid}
 
 /* Admin Content Manager native video preview */
 .admin-content-video-preview{display:block;width:100%;max-height: min(62vh,520px);margin:12px auto;aspect-ratio:16/9;object-fit:contain;background:#080b10;border:1px solid var(--line);border-radius:12px}
+
+
+/* Clear guidance while editing an existing video */
+.admin-video-edit-note{margin:10px 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(127,127,127,.07);font-size:.9rem}
+.admin-video-edit-note strong{display:block;letter-spacing:.08em;font-size:.75rem;margin-bottom:5px}
+.admin-video-edit-note p{margin:5px 0 8px;color:var(--muted)}
+.admin-video-edit-note a{overflow-wrap:anywhere;font-weight:600}
