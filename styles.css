@@ -1818,7 +1818,7 @@ html.maintenance-active #maintenanceScreen{display:grid}
 /* Admin order workflow fields: progress and private internal notes. */
 .order-admin-fields{grid-column:1/-1;display:grid;grid-template-columns:minmax(150px,.7fr) minmax(220px,1.3fr) auto;align-items:end;gap:10px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
 .order-admin-fields label{display:grid;gap:6px;color:var(--muted);font:500 10px 'DM Mono',monospace}
-.order-admin-fields select,.order-admin-fields textarea{width:100%;min-width:0;padding:9px 10px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--text);font:12px inherit}
+.order-admin-fields select,.order-admin-fields textarea{width:100%;min-width:0;padding:9px 10px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--text);font:12px sans-serif}
 .order-admin-fields textarea{resize:vertical;min-height:54px}
 .order-admin-fields .order-save-status{font-size:10px;grid-column:1/-1}
 @media(max-width:600px){.order-admin-fields{grid-template-columns:1fr}.order-admin-fields .order-save-fields{width:100%}}
