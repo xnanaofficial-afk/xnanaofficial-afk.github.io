@@ -620,6 +620,8 @@ function resetContentEditor() {
   editingItem = null;
   typeField.disabled = false;
   $("#contentForm").reset();
+  const videoEditSourceNote = $("#videoEditSourceNote");
+  if (videoEditSourceNote) videoEditSourceNote.remove();
   $("#publishState").value = "published";
   syncFields();
   submitButton.textContent = "Save Content";
@@ -1320,6 +1322,30 @@ function startEdit(row) {
   form.elements.thumbnailUrl.value = row.thumbnailUrl || "";
   form.elements.photo.value = "";
   form.elements.videoFile.value = "";
+  const previousVideoNote = $("#videoEditSourceNote");
+  if (previousVideoNote) previousVideoNote.remove();
+  if (row.type === "videos") {
+    const note = document.createElement("div");
+    note.id = "videoEditSourceNote";
+    note.className = "admin-video-edit-note";
+    const heading = document.createElement("strong");
+    heading.textContent = "CURRENT VIDEO SOURCE";
+    const detail = document.createElement("p");
+    detail.textContent = row.url
+      ? "The current video is kept unless you replace it. To change it, edit the video link below or choose a new MP4 file. If both are provided, the MP4 file takes priority."
+      : "No current video link is saved. Add a video link or choose an MP4 file below.";
+    note.append(heading, detail);
+    if (row.url && /^https:\/\//i.test(row.url)) {
+      const currentLink = document.createElement("a");
+      currentLink.href = row.url;
+      currentLink.target = "_blank";
+      currentLink.rel = "noopener noreferrer";
+      currentLink.textContent = "Open current video ↗";
+      note.appendChild(currentLink);
+    }
+    const sourceField = $("#urlField");
+    sourceField.insertAdjacentElement("afterend", note);
+  }
   if (form.elements.orderGuide) form.elements.orderGuide.checked = row.orderGuide === true;
   if (row.titleFormat) {
     titleFormatInputs.bold.checked = row.titleFormat.bold === true;
