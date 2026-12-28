@@ -613,3 +613,8 @@ This file records website work so the owner can review changes later. “Impleme
 - Public Offers & Updates now displays only scheduled offers within the current Bangladesh calendar date, shows the discount label and validity date, and continues showing ordinary News normally.
 - No collection names or existing fields were renamed or removed. Existing offer records are not retroactively changed; edit the existing News item in Admin and enter the confirmed 45% / 12-12-2026 / 31-12-2026 values to activate its schedule.
 - Status: source committed; owner should update the existing offer record in Admin and test before/within/outside its date range.
+
+
+### Admin Edit navigation fix
+- Fixed Manage → Edit so it switches to the Add Content / Content Manager workspace before scrolling to the populated editor form. Previously the form was populated while its workspace tab remained hidden, making Edit appear not to open.
+- No Firestore data or collection changes.
