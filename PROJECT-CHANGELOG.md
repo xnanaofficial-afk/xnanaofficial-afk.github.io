@@ -483,3 +483,10 @@ This file records website work so the owner can review changes later. “Impleme
 - Simplified certificate rendering to image-only cards, with the certificate title retained as accessible image alternative text.
 - Refined certificate image sizing for desktop and mobile while preserving aspect ratio and avoiding crop.
 - Refreshed public app and stylesheet cache-busters. Status: source committed; owner visual review remains pending.
+
+
+### Certificates — full-size image preview
+- Made each published certificate image keyboard-accessible and clickable.
+- Certificate previews now open in the existing full-size Photo Gallery lightbox, with the certificate title used as its accessible label.
+- Kept the public certificate cards image-only and preserved their responsive, uncropped layout.
+- Refreshed the public app and stylesheet cache-busters. Status: source committed; owner browser visual check pending.
