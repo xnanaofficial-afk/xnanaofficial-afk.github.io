@@ -200,7 +200,16 @@
           <option value="orders">Service orders</option>
         </select>
       </label>
+      <label for="inboxOrderStatusFilter">Order progress
+        <select id="inboxOrderStatusFilter">
+          <option value="all">All order statuses</option>
+          <option value="Processing">Processing</option>
+          <option value="Completed">Completed</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+      </label>
     </div>
+    <p id="inboxOrderSummary" class="inbox-order-summary" aria-live="polite"></p>
     <p id="inboxStatus" class="form-status" aria-live="polite"></p>
     <div id="inboxList" class="manage-list"><p class="muted">Loading inbox…</p></div>
   </div>
