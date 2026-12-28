@@ -496,3 +496,9 @@ This file records website work so the owner can review changes later. “Impleme
 - Corrected the Contact section's sequence number to 12 after adding the separate Videos section at number 11.
 - Updated the English and Bangla section labels together so the public page outline stays consistent in both languages.
 - Status: source committed; browser visual review remains pending.
+
+### Public Videos — mixed-source feed progression
+- Updated the end-of-video handler to follow the next visible feed card in its actual order, including mixed MP4/WebM and YouTube/Vimeo/Drive entries.
+- If the next card contains a direct media file, playback is attempted automatically and falls back to focusing the player if the browser blocks autoplay.
+- If the next card uses an external provider, the page scrolls to it and focuses its Play control; provider playback still requires a visitor action because browser and embed autoplay policies cannot be bypassed reliably.
+- Updated the public app.js cache-buster. Status: source committed and static-checked; live mixed-provider playback needs owner browser testing.
