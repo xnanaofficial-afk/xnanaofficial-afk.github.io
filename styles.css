@@ -1857,3 +1857,9 @@ html.maintenance-active #maintenanceScreen{display:grid}
 .rich-editor:empty:before{content:attr(data-placeholder);color:var(--muted);pointer-events:none}
 .rich-editor p{margin:0 0 8px}.rich-editor ul,.rich-editor ol{padding-left:24px}
 .feed-description b,.feed-description strong{font-weight:800}.feed-description u{text-decoration:underline}.feed-description i,.feed-description em{font-style:italic}
+
+
+/* Inline formatting editors: mobile keyboard + visible title/description text */
+.rich-editor-title{min-height:48px;max-height:150px}
+.rich-editor[contenteditable="true"]{-webkit-user-select:text;user-select:text;cursor:text;touch-action:manipulation}
+.rich-editor-toolbar button{touch-action:manipulation}
