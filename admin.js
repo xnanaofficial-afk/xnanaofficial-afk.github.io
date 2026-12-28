@@ -545,6 +545,7 @@ const syncFields = () => {
     type === "posts";
 
   videoThumbnailField.hidden = type !== "videos";
+  $("#offerScheduleFields").hidden = type !== "updates";
   descField.hidden = false;
 };
 
@@ -810,6 +811,23 @@ $("#contentForm").addEventListener("submit", async e => {
     if (!editingItem) payload.createdAt = serverTimestamp();
 
     if (type === "updates") {
+      const isOffer = f.get("isOffer") === "on";
+      payload.isOffer = isOffer;
+      if (isOffer) {
+        const discountPercent = Number(f.get("discountPercent"));
+        const startDate = String(f.get("startDate") || "");
+        const endDate = String(f.get("endDate") || "");
+        if (!Number.isInteger(discountPercent) || discountPercent < 1 || discountPercent > 100) throw new Error("Enter a whole discount percentage from 1 to 100.");
+        if (!startDate || !endDate) throw new Error("Choose both the offer start date and end date.");
+        if (endDate < startDate) throw new Error("Offer end date cannot be earlier than its start date.");
+        payload.discountPercent = discountPercent;
+        payload.startDate = startDate;
+        payload.endDate = endDate;
+      } else {
+        payload.discountPercent = null;
+        payload.startDate = null;
+        payload.endDate = null;
+      }
       payload.description = description;
       if (selectedImage) payload.imageUrl = await uploadAdminImage(selectedImage, progress);
       else if (editingItem?.imageUrl) payload.imageUrl = editingItem.imageUrl;
@@ -1399,6 +1417,10 @@ function startEdit(row) {
   form.elements.descriptionBn.value = descriptionValues.bn;
   form.elements.url.value = row.url || "";
   form.elements.thumbnailUrl.value = row.thumbnailUrl || "";
+  if (form.elements.isOffer) form.elements.isOffer.checked = row.isOffer === true;
+  if (form.elements.discountPercent) form.elements.discountPercent.value = row.discountPercent ?? "";
+  if (form.elements.startDate) form.elements.startDate.value = row.startDate || "";
+  if (form.elements.endDate) form.elements.endDate.value = row.endDate || "";
   form.elements.photo.value = "";
   form.elements.videoFile.value = "";
   const previousVideoNote = $("#videoEditSourceNote");
