@@ -188,8 +188,8 @@ const messages = {
   bn: { notReady: "Firebase এখনো সেটআপ করা হয়নি। README_SETUP.md দেখুন।", sending: "পাঠানো হচ্ছে...", sent: "বার্তা পাঠানো হয়েছে। ধন্যবাদ!", failed: "বার্তা পাঠানো যায়নি। সরাসরি ইমেইল করুন।", cooldown: "আরেকটা বার্তা পাঠানোর আগে একটু অপেক্ষা করুন।" }
 };
 const reqMessages = {
-  en: { sending: "Preparing your request...", sent: "Request #%d confirmed. Opening WhatsApp — tap Send there.", failed: "Could not reserve an order number, but WhatsApp is opening anyway.", cooldown: "Please wait a moment before sending another request." },
-  bn: { sending: "অনুরোধ তৈরি হচ্ছে...", sent: "অনুরোধ #%d নিশ্চিত হয়েছে। WhatsApp খুলছে — সেখানে পাঠান চাপুন।", failed: "অর্ডার নম্বর সংরক্ষণ করা যায়নি, তবে WhatsApp খুলছে।", cooldown: "আরেকটি অনুরোধ পাঠানোর আগে একটু অপেক্ষা করুন।" }
+  en: { sending: "Preparing your request...", sent: "Request #%d confirmed. Opening WhatsApp — tap Send there.", failed: "Could not reserve an order number, but WhatsApp is opening anyway.", cooldown: "Please wait a moment before sending another request.", invalidName: "Enter a valid name using letters and normal name punctuation.", invalidContact: "Enter a valid Bangladesh mobile number, email address, or Facebook profile/page link.", ownership: "Please confirm that this request is for your own or an authorized account." },
+  bn: { sending: "অনুরোধ তৈরি হচ্ছে...", sent: "অনুরোধ #%d নিশ্চিত হয়েছে। WhatsApp খুলছে — সেখানে পাঠান চাপুন।", failed: "অর্ডার নম্বর সংরক্ষণ করা যায়নি, তবে WhatsApp খুলছে।", cooldown: "আরেকটি অনুরোধ পাঠানোর আগে একটু অপেক্ষা করুন।", invalidName: "সঠিক নাম লিখুন। নামের মধ্যে অক্ষর ও স্বাভাবিক যতিচিহ্ন ব্যবহার করুন।", invalidContact: "সঠিক বাংলাদেশি মোবাইল নম্বর, ইমেইল অথবা Facebook প্রোফাইল/পেজের লিংক দিন।", ownership: "এই রিকোয়েস্টটি আপনার নিজের অথবা অনুমোদিত অ্যাকাউন্টের জন্য—এটি নিশ্চিত করুন।" }
 };
 // Basic abuse deterrence: block rapid repeat submissions from the same browser tab
 // (on top of the honeypot field). Not a substitute for server-side rate limiting,
@@ -322,7 +322,20 @@ if (requestForm) {
     const service = String(data.get("service") || "").trim();
     const name = String(data.get("name") || "").trim();
     const contact = String(data.get("contact") || "").trim();
-    if (!service || !name || !contact) return;
+    const ownershipConfirmed = data.get("ownershipConfirmed") === "on";
+    const validName = /^[\\p{L}\\p{M}][\\p{L}\\p{M} .’'-]{1,79}$/u.test(name);
+    const digitsOnly = contact.replace(/[\\s()-]/g, "");
+    const validBangladeshPhone = /^(?:\\+?88)?01[3-9]\\d{8}$/.test(digitsOnly);
+    const validEmail = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(contact);
+    let validFacebookLink = false;
+    try {
+      const url = new URL(contact);
+      validFacebookLink = url.protocol === "https:" && /(^|\\.)((facebook\\.com)|(fb\\.com))$/i.test(url.hostname) && url.pathname.length > 1;
+    } catch { /* not a URL */ }
+    if (!service) return;
+    if (!validName) { setReqStatus("invalidName"); return; }
+    if (!validBangladeshPhone && !validEmail && !validFacebookLink) { setReqStatus("invalidContact"); return; }
+    if (!ownershipConfirmed) { setReqStatus("ownership"); return; }
     lastRequestSubmit = Date.now();
     const button = form.querySelector("button[type=submit]");
     button.disabled = true;
@@ -469,12 +482,20 @@ if (requestForm) {
     const grid = $("#certificatesGrid"), empty = $("#certificatesEmpty");
     const snap = await getDocs(query(collection(db, "certificates"), where("published", "==", true)));
     if (!snap.empty) {
-      empty.remove();
-      const certificateDocs = snap.docs.sort((a, b) => {
+      const certificateDocs = snap.docs.filter(d => {
+        const item = d.data();
+        const title = [item.title, item.titleEn, item.titleBn].filter(Boolean).join(" ").trim().toLowerCase();
+        return title !== "test 1" && title !== "test1" && !!item.imageUrl;
+      }).sort((a, b) => {
         const at = a.data().createdAt?.toMillis?.() || 0;
         const bt = b.data().createdAt?.toMillis?.() || 0;
         return bt - at;
       });
+      if (!certificateDocs.length) {
+        document.querySelector("#certificates")?.setAttribute("hidden", "");
+      } else {
+        empty?.remove();
+      }
       certificateDocs.forEach((d) => {
         const c = d.data();
         const card = document.createElement("article");
@@ -485,6 +506,8 @@ if (requestForm) {
           : "";
         grid.appendChild(card);
       });
+    } else {
+      document.querySelector("#certificates")?.setAttribute("hidden", "");
     }
   } catch (error) { console.error(error); }
 
@@ -592,7 +615,12 @@ if (requestForm) {
     const snap = await getDocs(query(collection(db, "posts"), where("published", "==", true)));
     if (!snap.empty) {
       empty?.remove();
-      const postDocs = snap.docs.sort((a, b) => (b.data().createdAt?.toMillis?.() || 0) - (a.data().createdAt?.toMillis?.() || 0)).slice(0, 20);
+      const postDocs = snap.docs.filter(d => {
+        const item = d.data();
+        const title = [item.title, item.titleEn, item.titleBn].filter(Boolean).join(" ").trim().toLowerCase();
+        return title !== "test 1" && title !== "test1";
+      }).sort((a, b) => (b.data().createdAt?.toMillis?.() || 0) - (a.data().createdAt?.toMillis?.() || 0)).slice(0, 20);
+      if (!postDocs.length) document.querySelector("#blog")?.setAttribute("hidden", "");
       for (const d of postDocs) {
         const post = d.data();
         const card = document.createElement("article");
@@ -606,6 +634,8 @@ if (requestForm) {
         grid.appendChild(card);
         await attachReactions(card, d.id);
       }
+    } else {
+      document.querySelector("#blog")?.setAttribute("hidden", "");
     }
   } catch (error) { console.error("Could not load blog posts:", error); }
 
