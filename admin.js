@@ -1571,7 +1571,34 @@ function renderInbox() {
     const replyHref = isMessage
       ? "mailto:" + encodeURIComponent(row.email || "") + "?subject=" + encodeURIComponent("Re: Your message to XNANA")
       : "https://wa.me/" + String(row.contact || "").replace(/\D/g, "") + "?text=" + encodeURIComponent("Hello " + (row.name || "") + ", regarding your XNANA service request #" + (row.serial ?? "") + ".");
-    item.innerHTML = '<div class="manage-info"><span class="manage-type">' + (isMessage ? "CONTACT MESSAGE" : "SERVICE ORDER") + ' · ' + (unread ? "NEW" : "READ") + '</span><strong>' + escapeHtml(title) + '</strong><p class="muted">' + escapeHtml(detail) + '</p><small class="muted">' + escapeHtml(isMessage ? (row.email || "") : "") + (isMessage ? " · " : "") + escapeHtml(formatInboxDate(row.createdAt)) + '</small></div><div class="manage-actions"><a class="btn ghost" href="' + escapeHtml(replyHref) + '" ' + (isMessage ? "" : 'target="_blank" rel="noopener noreferrer"') + '>' + (isMessage ? "Email Reply" : "WhatsApp") + '</a><button class="btn ghost inbox-toggle" type="button">' + (unread ? "Mark Read" : "Mark New") + '</button><button class="btn ghost manage-delete inbox-delete" type="button">Delete</button></div>';
+    item.innerHTML = '<div class="manage-info"><span class="manage-type">' + (isMessage ? "CONTACT MESSAGE" : "SERVICE ORDER") + ' · ' + (unread ? "NEW" : "READ") + '</span><strong>' + escapeHtml(title) + '</strong><p class="muted">' + escapeHtml(detail) + '</p><small class="muted">' + escapeHtml(isMessage ? (row.email || "") : "") + (isMessage ? " · " : "") + escapeHtml(formatInboxDate(row.createdAt)) + '</small></div><div class="manage-actions"><a class="btn ghost" href="' + escapeHtml(replyHref) + '" ' + (isMessage ? "" : 'target="_blank" rel="noopener noreferrer"') + '>' + (isMessage ? "Email Reply" : "WhatsApp") + '</a><button class="btn ghost inbox-toggle" type="button">' + (unread ? "Mark Read" : "Mark New") + '</button><button class="btn ghost manage-delete inbox-delete" type="button">Delete</button></div>' +
+      (isMessage ? "" : '<div class="order-admin-fields"><label>Order progress<select class="order-progress"><option value="Processing">Processing</option><option value="Completed">Completed</option><option value="Cancelled">Cancelled</option></select></label><label>Private admin note <textarea class="order-private-note" rows="2" maxlength="2000" placeholder="Only administrators can see this note.">' + escapeHtml(row.privateNote || "") + '</textarea></label><button class="btn order-save-fields" type="button">Save order update</button><span class="order-save-status muted" aria-live="polite"></span></div>');
+    if (!isMessage) {
+      const progress = item.querySelector(".order-progress");
+      const note = item.querySelector(".order-private-note");
+      const save = item.querySelector(".order-save-fields");
+      const saveStatus = item.querySelector(".order-save-status");
+      progress.value = ["Processing", "Completed", "Cancelled"].includes(row.orderStatus) ? row.orderStatus : "Processing";
+      save.addEventListener("click", async () => {
+        save.disabled = true;
+        saveStatus.textContent = "Saving…";
+        try {
+          await updateDoc(doc(db, "orders", row.id), {
+            orderStatus: progress.value,
+            privateNote: note.value.trim().slice(0, 2000),
+            updatedAt: serverTimestamp()
+          });
+          row.orderStatus = progress.value;
+          row.privateNote = note.value.trim().slice(0, 2000);
+          saveStatus.textContent = "Saved successfully.";
+        } catch (err) {
+          console.error("Order admin fields update failed:", err);
+          saveStatus.textContent = "Could not save. Check Firestore admin permissions.";
+        } finally {
+          save.disabled = false;
+        }
+      });
+    }
     item.querySelector(".inbox-toggle").addEventListener("click", async () => {
       try {
         await updateDoc(doc(db, row.type, row.id), { status: unread ? "read" : "new", updatedAt: serverTimestamp() });
