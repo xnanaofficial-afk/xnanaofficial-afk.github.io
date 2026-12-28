@@ -229,7 +229,7 @@
     </section>
 
     <section class="section" id="projects">
-      <div class="section-heading"><p class="eyebrow" data-en="03 / SELECTED WORK" data-bn="০৩ / নির্বাচিত কাজ">03 / SELECTED WORK</p><h2 data-en="Projects & Labs" data-bn="প্রজেক্ট ও ল্যাব">Projects & Labs</h2><p class="muted" data-en="Project titles are listed as supplied. Add verified descriptions, screenshots and repository links through the admin area." data-bn="তোমার দেওয়া প্রজেক্টের নামগুলো রাখা হয়েছে। Admin Panel থেকে যাচাইকৃত বিবরণ, স্ক্রিনশট ও Repository Link যোগ করতে পারবে।">Project titles are listed as supplied. Add verified descriptions, screenshots and repository links through the admin area.</p></div>
+      <div class="section-heading"><p class="eyebrow" data-en="03 / SELECTED WORK" data-bn="০৩ / নির্বাচিত কাজ">03 / SELECTED WORK</p><h2 data-en="Projects & Labs" data-bn="প্রজেক্ট ও ল্যাব">Projects & Labs</h2></div>
       <div class="projects-grid" id="projectsGrid">
         <article class="project-card"><div class="project-icon">⌁</div><p class="project-type" data-en="MOBILE SECURITY" data-bn="মোবাইল নিরাপত্তা">MOBILE SECURITY</p><h3 data-en="Android Security Testing Project" data-bn="অ্যান্ড্রয়েড নিরাপত্তা পরীক্ষা প্রকল্প">Android Security Testing Project</h3></article>
         <article class="project-card"><div class="project-icon">⌘</div><p class="project-type" data-en="SECURITY LAB" data-bn="নিরাপত্তা ল্যাব">SECURITY LAB</p><h3 data-en="Penetration Testing Lab" data-bn="পেনিট্রেশন টেস্টিং ল্যাব">Penetration Testing Lab</h3></article>
@@ -250,7 +250,7 @@
       </div>
       <div class="work-grid">
         <a class="work-card" href="https://drive.google.com/drive/folders/108d53xRy-wFqVLmov2jwbuSyOtl4QODc" target="_blank" rel="noopener noreferrer"><span class="work-num">01</span><h3 data-en="Recovery payment 💲" data-bn="রিকভারি পেমেন্ট 💲">Recovery payment 💲</h3><span class="work-open" data-en="Open folder ↗" data-bn="ফোল্ডার খুলুন ↗">Open folder ↗</span></a>
-        <a class="work-card" href="https://drive.google.com/drive/folders/1bqJbENJ5ouKgwghogtrGNKdMGnHG--F3" target="_blank" rel="noopener noreferrer"><span class="work-num">02</span><h3 data-en="Remove &amp; Recovery and Delete 95% ✅" data-bn="রিমুভ ও রিকভারি এবং ডিলিট ৯৫% ✅">Remove &amp; Recovery and Delete 95% ✅</h3><span class="work-open" data-en="Open folder ↗" data-bn="ফোল্ডার খুলুন ↗">Open folder ↗</span></a>
+        <a class="work-card" href="https://drive.google.com/drive/folders/1bqJbENJ5ouKgwghogtrGNKdMGnHG--F3" target="_blank" rel="noopener noreferrer"><span class="work-num">02</span><h3 data-en="Account Recovery Assistance" data-bn="নিজের অ্যাকাউন্ট পুনরুদ্ধারে সহায়তা">Account Recovery Assistance ✅</h3><span class="work-open" data-en="Open folder ↗" data-bn="ফোল্ডার খুলুন ↗">Open folder ↗</span></a>
         <a class="work-card" href="https://drive.google.com/drive/folders/1YndgDC0Co0Tk_yjMTVwhidXuBq17HYU_" target="_blank" rel="noopener noreferrer"><span class="work-num">03</span><h3 data-en="Q&amp;A 🤔" data-bn="প্রশ্নোত্তর 🤔">Q&amp;A 🤔</h3><span class="work-open" data-en="Open folder ↗" data-bn="ফোল্ডার খুলুন ↗">Open folder ↗</span></a>
         <a class="work-card" href="https://drive.google.com/drive/folders/1ClTwpKMkFe7rwo5qU00hLBR5mK15_fGa" target="_blank" rel="noopener noreferrer"><span class="work-num">04</span><h3 data-en="⚠️ Listen to the voice carefully ⚠️" data-bn="⚠️ ভালো করে ভয়েস টা শুনুন ⚠️">⚠️ Listen to the voice carefully ⚠️</h3><span class="work-open" data-en="Open folder ↗" data-bn="ফোল্ডার খুলুন ↗">Open folder ↗</span></a>
       </div>
@@ -300,9 +300,11 @@
           </label>
         </div>
         <div class="form-row">
-          <label><span data-en="Your name" data-bn="আপনার নাম">Your name</span><input type="text" name="name" required maxlength="80" autocomplete="name"></label>
-          <label><span data-en="Phone / Facebook / Email" data-bn="ফোন / ফেসবুক / ইমেইল">Phone / Facebook / Email</span><input type="text" name="contact" required maxlength="100" placeholder="01XXXXXXXXX"></label>
+          <label><span data-en="Your name" data-bn="আপনার নাম">Your name</span><input type="text" name="name" required minlength="2" maxlength="80" autocomplete="name" placeholder="Your full name" data-en-placeholder="Your full name" data-bn-placeholder="আপনার পূর্ণ নাম"></label>
+          <label><span data-en="Bangladesh phone / Email / Facebook link" data-bn="বাংলাদেশি ফোন / ইমেইল / ফেসবুক লিংক">Bangladesh phone / Email / Facebook link</span><input type="text" name="contact" required maxlength="150" autocomplete="email" placeholder="01XXXXXXXXX, email or Facebook URL" data-en-placeholder="01XXXXXXXXX, email or Facebook URL" data-bn-placeholder="01XXXXXXXXX, ইমেইল অথবা Facebook লিংক"></label>
         </div>
+        <label class="ownership-confirmation"><input type="checkbox" name="ownershipConfirmed" required><span data-en="I confirm this service request is for an account I own or am authorized to manage." data-bn="আমি নিশ্চিত করছি, এই সার্ভিস রিকোয়েস্টটি আমার নিজের অথবা পরিচালনার অনুমতি আছে এমন অ্যাকাউন্টের জন্য।">I confirm this service request is for an account I own or am authorized to manage.</span></label>
+        <p class="muted request-security-note" data-en="We never ask for your password or OTP." data-bn="আমরা কখনো আপনার পাসওয়ার্ড বা OTP চাই না।">We never ask for your password or OTP.</p>
         <label class="honeypot" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
         <button type="submit" class="btn primary" data-en="Confirm &amp; Send via WhatsApp ↗" data-bn="কনফার্ম করে WhatsApp-এ পাঠান ↗">Confirm &amp; Send via WhatsApp ↗</button>
         <p id="requestStatus" class="form-status" aria-live="polite"></p>
