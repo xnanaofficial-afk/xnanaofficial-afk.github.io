@@ -271,7 +271,7 @@ document.addEventListener("site-language-change", () => {
 const localizedDate = value => {
   if (!value) return "";
   const date = value.toDate ? value.toDate() : new Date(value);
-  return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString(language === "bn" ? "bn-BD" : "en-US");
+  return Number.isNaN(date.getTime()) ? "" : new Intl.DateTimeFormat(language === "bn" ? "bn-BD" : "en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Dhaka" }).format(date);
 };
 document.addEventListener("site-language-change", () => {
   document.querySelectorAll("[data-localized-date]").forEach(node => {
@@ -486,7 +486,7 @@ if (requestForm) {
     node.dataset.localizedContentEn = values.en;
     node.dataset.localizedContentBn = values.bn;
     const content = language === "bn" ? values.bn : values.en;
-    node.innerHTML = field === "title" ? safeDescriptionHtml(content) : content;
+    node.innerHTML = safeDescriptionHtml(content);
     return node;
   };
   document.addEventListener("site-language-change", () => {
