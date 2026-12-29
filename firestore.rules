@@ -5,9 +5,47 @@ service cloud.firestore {
       return request.auth != null && request.auth.token.admin == true;
     }
 
+    // Server-enforced 60-second cooldowns, tied to Firebase anonymous-auth UIDs.
+    function hasFreshSubmissionLimit(formType) {
+      let limitPath = /databases/$(database)/documents/submissionLimits/$(request.auth.uid + "_" + formType);
+      return request.auth != null &&
+        getAfter(limitPath).data.formType == formType &&
+        getAfter(limitPath).data.lastSubmittedAt == request.time &&
+        (
+          !exists(limitPath) ||
+          (
+            get(limitPath).data.formType == formType &&
+            get(limitPath).data.lastSubmittedAt is timestamp &&
+            get(limitPath).data.lastSubmittedAt + duration.value(60, 's') <= request.time
+          )
+        );
+    }
+
+    match /submissionLimits/{limitId} {
+      allow read: if request.auth != null &&
+        limitId in [request.auth.uid + "_contact", request.auth.uid + "_order"];
+      allow create: if request.auth != null &&
+        limitId == request.auth.uid + "_" + request.resource.data.formType &&
+        request.resource.data.formType in ['contact', 'order'] &&
+        request.resource.data.keys().hasOnly(['formType', 'lastSubmittedAt']) &&
+        request.resource.data.keys().hasAll(['formType', 'lastSubmittedAt']) &&
+        request.resource.data.lastSubmittedAt == request.time;
+      allow update: if request.auth != null &&
+        limitId == request.auth.uid + "_" + request.resource.data.formType &&
+        request.resource.data.formType in ['contact', 'order'] &&
+        resource.data.formType == request.resource.data.formType &&
+        resource.data.lastSubmittedAt is timestamp &&
+        resource.data.lastSubmittedAt + duration.value(60, 's') <= request.time &&
+        request.resource.data.keys().hasOnly(['formType', 'lastSubmittedAt']) &&
+        request.resource.data.lastSubmittedAt == request.time;
+      allow delete: if false;
+    }
+
     // Public visitors may submit a contact message, but cannot read messages.
     match /messages/{messageId} {
       allow create: if
+        request.auth != null &&
+        hasFreshSubmissionLimit('contact') &&
         // exactly these fields, nothing extra
         request.resource.data.keys().hasOnly(['name','email','message','createdAt','status']) &&
         request.resource.data.keys().hasAll(['name','email','message','createdAt','status']) &&
@@ -55,6 +93,8 @@ service cloud.firestore {
     // Public visitors may submit a service request/order, but cannot read orders back.
     match /orders/{orderId} {
       allow create: if
+        request.auth != null &&
+        hasFreshSubmissionLimit('order') &&
         request.resource.data.keys().hasOnly(['serial','service','name','contact','createdAt','status']) &&
         request.resource.data.keys().hasAll(['serial','service','name','contact','createdAt','status']) &&
         request.resource.data.serial is int &&
