@@ -713,3 +713,11 @@ This file records website work so the owner can review changes later. “Impleme
 - Firestore message saving is attempted independently; WhatsApp still opens if Firebase saving fails.
 - If the browser blocks the automatic tab, a manual Open WhatsApp link is shown.
 - The visitor must review and tap Send in WhatsApp; messages are never sent automatically.
+
+
+### 2026-12-30 — Contact form WhatsApp and Inbox status clarity
+- Corrected line breaks in the prefilled Contact WhatsApp message so the name, email, and message appear on separate lines.
+- Separated four outcomes in the Contact Form status: Firestore Inbox save + WhatsApp opened, Inbox save + manual WhatsApp fallback, WhatsApp opened but Inbox save failed, and both fallback conditions.
+- Updated English and Bangla messages so the visitor can tell whether the message was saved to the Admin Inbox or still needs to be sent through WhatsApp.
+- Refreshed the public app.js cache key. Existing Firestore fields and collections are unchanged.
+- Status: source committed; owner should test both successful and failed Firebase-save paths in the browser.
