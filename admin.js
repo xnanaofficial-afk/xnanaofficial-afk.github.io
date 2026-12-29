@@ -1,6 +1,6 @@
 
-import { firebaseConfig, firebaseReady, firebaseAppCheckSiteKey } from "./firebase-config.js?v=app-check-20261227";
-import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js";
+import { firebaseConfig, firebaseReady, firebaseAppCheckSiteKey } from "./firebase-config.js?v=app-check-enterprise-20261230";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js";
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 
@@ -41,7 +41,7 @@ if (firebaseReady) {
   // Keep Admin requests verified too when App Check is configured.
   if (firebaseAppCheckSiteKey) {
     initializeAppCheck(app, {
-      provider: new ReCaptchaV3Provider(firebaseAppCheckSiteKey),
+      provider: new ReCaptchaEnterpriseProvider(firebaseAppCheckSiteKey),
       isTokenAutoRefreshEnabled: true
     });
   }
