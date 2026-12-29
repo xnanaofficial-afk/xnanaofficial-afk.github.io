@@ -1466,7 +1466,10 @@ function renderMediaLibrary() {
         <strong>${escapeHtml(title)}</strong>
         ${row.titleBn && row.titleBn !== title ? '<small class="muted media-card-bn">' + escapeHtml(row.titleBn) + '</small>' : ""}
         ${isVideo ? '<a class="media-open-link" href="' + escapeHtml(row.url) + '" target="_blank" rel="noopener noreferrer">Open video ↗</a>' : ""}
-        <button class="btn ghost media-card-edit" type="button">Edit details</button>
+        <div class="media-card-actions">
+          <button class="btn ghost media-card-copy" type="button">Copy link</button>
+          <button class="btn ghost media-card-edit" type="button">Edit details</button>
+        </div>
       </div>
     `;
     if (!isVideo && hasPreviewImage) {
@@ -1474,6 +1477,37 @@ function renderMediaLibrary() {
         openImagePreview(row.imageUrl, title)
       );
     }
+    const copyButton = card.querySelector(".media-card-copy");
+    copyButton.addEventListener("click", async () => {
+      const mediaUrl = isVideo ? row.url : row.imageUrl;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(mediaUrl);
+        } else {
+          const temporary = document.createElement("textarea");
+          temporary.value = mediaUrl;
+          temporary.setAttribute("readonly", "");
+          temporary.style.position = "fixed";
+          temporary.style.opacity = "0";
+          document.body.appendChild(temporary);
+          temporary.select();
+          const copied = document.execCommand("copy");
+          temporary.remove();
+          if (!copied) throw new Error("Clipboard copy is unavailable");
+        }
+        copyButton.textContent = "Copied ✓";
+        copyButton.classList.add("is-copied");
+      } catch (error) {
+        console.error("Could not copy media link:", error);
+        copyButton.textContent = "Copy failed";
+      }
+      copyButton.disabled = true;
+      window.setTimeout(() => {
+        copyButton.disabled = false;
+        copyButton.textContent = "Copy link";
+        copyButton.classList.remove("is-copied");
+      }, 1800);
+    });
     card.querySelector(".media-card-edit").addEventListener("click", () => startEdit(row));
     grid.appendChild(card);
   });
