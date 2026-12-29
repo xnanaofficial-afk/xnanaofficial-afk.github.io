@@ -288,7 +288,6 @@ $("#contactForm").addEventListener("submit", async (event) => {
   if (data.get("website")) return; // honeypot
   if (Date.now() - lastContactSubmit < COOLDOWN_MS) { setStatus("cooldown"); return; }
   if (!db) { setStatus("notReady"); return; }
-  lastContactSubmit = Date.now();
   const button = form.querySelector("button[type=submit]");
   button.disabled = true; setStatus("sending");
   try {
@@ -311,6 +310,7 @@ $("#contactForm").addEventListener("submit", async (event) => {
         status: "new"
       });
     });
+    lastContactSubmit = Date.now();
     setStatus("sent");
     form.reset();
   } catch (error) {
