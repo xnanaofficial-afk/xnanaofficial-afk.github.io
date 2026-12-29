@@ -680,3 +680,12 @@ This file records website work so the owner can review changes later. “Impleme
 - Completed the phone-prefix expression with a standard RE2-compatible capture group for Firestore Rules.
 
 - Removed a duplicate trailing fragment from the Firestore Rules file and verified the final rules document has balanced syntax delimiters.
+
+
+## 2026-12-30 — Firebase App Check: reCAPTCHA Enterprise migration
+- Replaced the previous reCAPTCHA v3 public key with the owner's newly created reCAPTCHA Enterprise site key.
+- Updated both public website and Admin Panel to initialize Firebase App Check with ReCaptchaEnterpriseProvider before accessing Firebase services.
+- Updated module cache-busters so browsers load the Enterprise configuration and provider.
+- Kept token auto-refresh enabled. App Check enforcement remains OFF until request metrics and live site behavior are verified.
+- Secret keys are not stored in frontend code or GitHub.
+- Status: GitHub source committed; owner must verify live website/Admin behavior and App Check metrics.
