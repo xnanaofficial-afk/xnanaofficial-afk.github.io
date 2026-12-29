@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Admin | Xnana.SEC</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap"><link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><script>document.documentElement.classList.add("js");try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script><link rel="stylesheet" href="styles.css?v=admin-inline-format-fix-20261228"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Admin | Xnana.SEC</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap"><link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><script>document.documentElement.classList.add("js");try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script><link rel="stylesheet" href="styles.css?v=admin-media-library-refresh-20261229"></head>
 <body><header class="site-header"><a class="brand" href="/"><img class="brand-logo" src="logo-mark.png" alt="" width="36" height="36"><span>XNANA<span class="green">.SEC</span></span></a><a class="btn ghost" href="/">View Website ↗</a></header>
 <main class="section" style="min-height:80vh">
 <div class="section-heading"><p class="eyebrow">PRIVATE AREA / ADMIN</p><h2>Admin Dashboard</h2><p class="muted">Sign in with the Firebase account authorized by the site owner.</p></div>
@@ -175,7 +175,15 @@
           <option value="videos">VIDEO</option>
         </select>
       </label>
+      <label for="mediaStatusFilter">Filter by visibility
+        <select id="mediaStatusFilter">
+          <option value="all">Published + Draft</option>
+          <option value="published">Published only</option>
+          <option value="draft">Draft only</option>
+        </select>
+      </label>
     </div>
+    <p id="mediaSummary" class="form-status" aria-live="polite">Media summary will appear here.</p>
     <div id="mediaGrid" class="media-grid"><p class="muted">Loading media…</p></div>
   </div>
 
@@ -215,4 +223,4 @@
   </div>
 </section>
 </main>
-<script type="module" src="admin.js?v=admin-inline-format-fix-20261228"></script></body></html>
+<script type="module" src="admin.js?v=admin-media-library-refresh-20261229"></script></body></html>
