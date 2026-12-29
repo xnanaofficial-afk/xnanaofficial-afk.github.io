@@ -1412,8 +1412,8 @@ function getAdminMediaVideoSource(rawUrl) {
   try {
     const url = new URL(rawUrl);
     if (url.protocol !== "https:") return null;
-    const host = url.hostname.toLowerCase().replace(/^www\\./, "");
-    if (/\\.(mp4|webm|ogg|mov|m4v)$/i.test(url.pathname)) {
+    const host = url.hostname.toLowerCase().replace(/^www\./, "");
+    if (/\.(mp4|webm|ogg|mov|m4v)$/i.test(url.pathname)) {
       return { kind: "direct", src: url.href };
     }
     if (host === "youtu.be") {
@@ -1430,7 +1430,7 @@ function getAdminMediaVideoSource(rawUrl) {
         : null;
     }
     if (host === "vimeo.com" || host === "player.vimeo.com") {
-      const id = url.pathname.split("/").filter(Boolean).find(part => /^\\d+$/.test(part));
+      const id = url.pathname.split("/").filter(Boolean).find(part => /^\d+$/.test(part));
       return id ? { kind: "embed", src: "https://player.vimeo.com/video/" + id } : null;
     }
     if (host === "drive.google.com") {
