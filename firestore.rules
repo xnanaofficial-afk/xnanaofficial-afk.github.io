@@ -7,16 +7,15 @@ service cloud.firestore {
 
     // Server-enforced 60-second cooldowns, tied to Firebase anonymous-auth UIDs.
     function hasFreshSubmissionLimit(formType) {
-      let limitPath = /databases/$(database)/documents/submissionLimits/$(request.auth.uid + "_" + formType);
       return request.auth != null &&
-        getAfter(limitPath).data.formType == formType &&
-        getAfter(limitPath).data.lastSubmittedAt == request.time &&
+        getAfter(/databases/$(database)/documents/submissionLimits/$(request.auth.uid + "_" + formType)).data.formType == formType &&
+        getAfter(/databases/$(database)/documents/submissionLimits/$(request.auth.uid + "_" + formType)).data.lastSubmittedAt == request.time &&
         (
-          !exists(limitPath) ||
+          !exists(/databases/$(database)/documents/submissionLimits/$(request.auth.uid + "_" + formType)) ||
           (
-            get(limitPath).data.formType == formType &&
-            get(limitPath).data.lastSubmittedAt is timestamp &&
-            get(limitPath).data.lastSubmittedAt + duration.value(60, 's') <= request.time
+            get(/databases/$(database)/documents/submissionLimits/$(request.auth.uid + "_" + formType)).data.formType == formType &&
+            get(/databases/$(database)/documents/submissionLimits/$(request.auth.uid + "_" + formType)).data.lastSubmittedAt is timestamp &&
+            get(/databases/$(database)/documents/submissionLimits/$(request.auth.uid + "_" + formType)).data.lastSubmittedAt + duration.value(60, 's') <= request.time
           )
         );
     }
