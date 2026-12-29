@@ -10,6 +10,8 @@ export const firebaseConfig = {
 
 // Public reCAPTCHA v3 site key for Firebase App Check.
 // Never place the reCAPTCHA SECRET key in frontend code.
-export const firebaseAppCheckSiteKey = "6LeJJVQuAAAAANajzFuCKb_KskKhRM8vLaEhQn81";
+// Public reCAPTCHA Enterprise site key for Firebase App Check.
+// Never place the reCAPTCHA SECRET key in frontend code.
+export const firebaseAppCheckSiteKey = "6LeqB1MuAAAAADk-vaOMJtJqPNbh40hcpMzKw0r_";
 
 export const firebaseReady = true;
