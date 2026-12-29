@@ -280,17 +280,49 @@ document.addEventListener("site-language-change", () => {
   });
 });
 
-// Contact form
+// Contact form: save to Firestore when available, then open a prefilled WhatsApp chat.
 $("#contactForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   const form = event.currentTarget;
   const data = new FormData(form);
   if (data.get("website")) return; // honeypot
   if (Date.now() - lastContactSubmit < COOLDOWN_MS) { setStatus("cooldown"); return; }
-  if (!db) { setStatus("notReady"); return; }
+
+  const name = String(data.get("name") || "").trim();
+  const email = String(data.get("email") || "").trim();
+  const message = String(data.get("message") || "").trim();
+  if (!name || !email || !message) return;
+
   const button = form.querySelector("button[type=submit]");
-  button.disabled = true; setStatus("sending");
+  button.disabled = true;
+  setStatus("sending");
+
+  // Open a tab synchronously in the submit gesture to avoid popup blocking.
+  let whatsappWindow = null;
   try {
+    whatsappWindow = window.open("about:blank", "_blank");
+    if (whatsappWindow) {
+      whatsappWindow.opener = null;
+      whatsappWindow.document.title = "XNANA | Preparing WhatsApp";
+      whatsappWindow.document.body.style.cssText =
+        "margin:0;min-height:100vh;display:grid;place-items:center;background:#07110b;color:#dfffe5;font:16px system-ui,sans-serif;text-align:center";
+      const notice = whatsappWindow.document.createElement("p");
+      notice.textContent = language === "bn"
+        ? "আপনার WhatsApp মেসেজ প্রস্তুত হচ্ছে…"
+        : "Preparing your WhatsApp message…";
+      whatsappWindow.document.body.appendChild(notice);
+    }
+  } catch {
+    whatsappWindow = null;
+  }
+
+  const whatsappText = encodeURIComponent(
+    `New Contact Message\\nName: ${name}\\nEmail: ${email}\\nMessage: ${message}`
+  );
+  const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${whatsappText}`;
+  let saved = false;
+  try {
+    if (!db) throw new Error("Firebase is not configured");
     const signedInUser = await anonymousAuthReady;
     if (!signedInUser) throw new Error("Anonymous sign-in unavailable");
     const limitRef = doc(db, "submissionLimits", `${signedInUser.uid}_contact`);
@@ -302,22 +334,35 @@ $("#contactForm").addEventListener("submit", async (event) => {
         throw new Error("RATE_LIMITED");
       }
       tx.set(limitRef, { formType: "contact", lastSubmittedAt: serverTimestamp() });
-      tx.set(messageRef, {
-        name: String(data.get("name")).trim(),
-        email: String(data.get("email")).trim(),
-        message: String(data.get("message")).trim(),
-        createdAt: serverTimestamp(),
-        status: "new"
-      });
+      tx.set(messageRef, { name, email, message, createdAt: serverTimestamp(), status: "new" });
     });
     lastContactSubmit = Date.now();
-    setStatus("sent");
-    form.reset();
+    saved = true;
   } catch (error) {
-    console.error(error); setStatus(error?.message === "RATE_LIMITED" ? "cooldown" : "failed");
-  } finally { button.disabled = false; }
-});
+    console.error(error);
+  }
 
+  let whatsappOpened = false;
+  if (whatsappWindow && !whatsappWindow.closed) {
+    try {
+      whatsappWindow.location.replace(whatsappUrl);
+      whatsappOpened = true;
+    } catch (error) {
+      console.warn("Could not redirect the prepared WhatsApp tab:", error);
+    }
+  }
+  setStatus(saved ? "sent" : "failed");
+  if (!whatsappOpened && status) {
+    const link = document.createElement("a");
+    link.href = whatsappUrl;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = language === "bn" ? "WhatsApp খুলুন ↗" : "Open WhatsApp ↗";
+    status.append(document.createTextNode(" "), link);
+  }
+  form.reset();
+  button.disabled = false;
+});
 // Request-a-service form: reserves an order number (starting at 15) via a Firestore
 // transaction, saves the order, then opens a prefilled WhatsApp chat so the visitor
 // just has to tap Send. If Firebase isn't reachable the order isn't lost — WhatsApp
