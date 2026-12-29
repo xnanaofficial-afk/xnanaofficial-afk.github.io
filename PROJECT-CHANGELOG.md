@@ -670,3 +670,6 @@ This file records website work so the owner can review changes later. “Impleme
 - No Firestore collection names or existing document fields were changed.
 - **Remaining external setup / owner verification:** Firebase App Check is still inactive because `firebaseAppCheckSiteKey` is empty and the matching reCAPTCHA/Firebase Console setup is not available from GitHub. Server-side public form rate limiting still needs an authenticated backend/Cloudflare configuration. Current Firestore Rules must be published in Firebase Console. Existing Firestore offer document (45%, 12-12-2026 through 31-12-2026) and the authenticity of certificate media require review/update inside the authenticated Admin/Firebase data; GitHub source edits cannot modify those records.
 - **Test status:** source-level checks only. Live browser flows, Firebase Rules deployment state, App Check enforcement, and media records have not been independently verified.
+
+- Tightened public order Firestore validation to accept only the five services shown in the live form, require a 2–80 character name, and validate Bangladesh phone / email / Facebook HTTPS contacts at the rules layer as well as in the browser.
+- Deployment note: this updated `firestore.rules` file still must be published in Firebase Console before the stronger checks take effect.
