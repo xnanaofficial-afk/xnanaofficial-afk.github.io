@@ -184,8 +184,8 @@ themeBtn.addEventListener("click", () => { theme = theme === "light" ? "dark" : 
 
 // Language (saved across visits)
 const messages = {
-  en: { notReady: "Firebase is not configured yet. Follow README_SETUP.md.", sending: "Sending...", sent: "Message sent. Thank you!", failed: "Could not send the message. Please email directly.", cooldown: "Please wait 60 seconds before sending another message." },
-  bn: { notReady: "Firebase এখনো সেটআপ করা হয়নি। README_SETUP.md দেখুন।", sending: "পাঠানো হচ্ছে...", sent: "বার্তা পাঠানো হয়েছে। ধন্যবাদ!", failed: "বার্তা পাঠানো যায়নি। সরাসরি ইমেইল করুন।", cooldown: "আরেকটি বার্তা পাঠানোর আগে ৬০ সেকেন্ড অপেক্ষা করুন।" }
+  en: { notReady: "Firebase is not configured yet. Follow README_SETUP.md.", sending: "Sending...", sent: "Message saved to the website Inbox. WhatsApp is open — tap Send there.", savedFallback: "Message saved to the website Inbox. If WhatsApp did not open, use the link below.", failed: "The website Inbox copy could not be saved. Open WhatsApp below and tap Send.", failedOpened: "WhatsApp is open — tap Send there. The website Inbox copy could not be saved.", cooldown: "Please wait 60 seconds before sending another message." },
+  bn: { notReady: "Firebase এখনো সেটআপ করা হয়নি। README_SETUP.md দেখুন।", sending: "পাঠানো হচ্ছে...", sent: "বার্তাটি ওয়েবসাইটের Inbox-এ সেভ হয়েছে। WhatsApp খুলেছে — সেখানে Send চাপুন।", savedFallback: "বার্তাটি ওয়েবসাইটের Inbox-এ সেভ হয়েছে। WhatsApp না খুললে নিচের লিংকে চাপুন।", failed: "ওয়েবসাইটের Inbox-এ কপি সেভ হয়নি। নিচের WhatsApp লিংকে চাপুন এবং Send দিন।", failedOpened: "WhatsApp খুলেছে — সেখানে Send চাপুন। ওয়েবসাইটের Inbox-এ কপি সেভ হয়নি।", cooldown: "আরেকটি বার্তা পাঠানোর আগে ৬০ সেকেন্ড অপেক্ষা করুন।" }
 };
 const reqMessages = {
   en: { sending: "Preparing your request...", sent: "Request #%d confirmed. Opening WhatsApp — tap Send there.", failed: "Could not reserve an order number, but WhatsApp is opening anyway.", cooldown: "Please wait 60 seconds before sending another request.", invalidName: "Enter a valid name using letters and normal name punctuation.", invalidContact: "Enter a valid Bangladesh mobile number, email address, or Facebook profile/page link.", ownership: "Please confirm that this request is for your own or an authorized account." },
@@ -317,7 +317,7 @@ $("#contactForm").addEventListener("submit", async (event) => {
   }
 
   const whatsappText = encodeURIComponent(
-    `New Contact Message\\nName: ${name}\\nEmail: ${email}\\nMessage: ${message}`
+    `New Contact Message\nName: ${name}\nEmail: ${email}\nMessage: ${message}`
   );
   const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${whatsappText}`;
   let saved = false;
@@ -351,7 +351,7 @@ $("#contactForm").addEventListener("submit", async (event) => {
       console.warn("Could not redirect the prepared WhatsApp tab:", error);
     }
   }
-  setStatus(saved ? "sent" : "failed");
+  setStatus(saved ? (whatsappOpened ? "sent" : "savedFallback") : (whatsappOpened ? "failedOpened" : "failed"));
   if (!whatsappOpened && status) {
     const link = document.createElement("a");
     link.href = whatsappUrl;
