@@ -1547,6 +1547,17 @@ function renderMediaLibrary() {
         </div>
       </div>
     `;
+    const previewSurface = card.querySelector(".media-preview");
+    const previewImageNode = previewSurface?.querySelector("img");
+    if (previewSurface && previewImageNode) {
+      previewImageNode.addEventListener("error", () => {
+        previewImageNode.remove();
+        const fallback = document.createElement("span");
+        fallback.className = "media-preview-fallback";
+        fallback.textContent = isVideo ? "VIDEO THUMBNAIL UNAVAILABLE" : "IMAGE PREVIEW UNAVAILABLE";
+        previewSurface.appendChild(fallback);
+      }, { once: true });
+    }
     if (!isVideo && hasPreviewImage) {
       card.querySelector(".media-preview").addEventListener("click", () =>
         openImagePreview(row.imageUrl, title)
@@ -1730,7 +1741,7 @@ syncInboxTypeTabs();
 function formatInboxDate(value) {
   if (!value) return "Date unavailable";
   const date = value.toDate ? value.toDate() : new Date(value);
-  return Number.isNaN(date.getTime()) ? "Date unavailable" : date.toLocaleString();
+  return Number.isNaN(date.getTime()) ? "Date unavailable" : new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Dhaka" }).format(date);
 }
 
 async function loadInbox() {
