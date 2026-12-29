@@ -1779,9 +1779,9 @@ function renderInbox() {
   const orderStatus = inboxOrderStatusFilter ? inboxOrderStatusFilter.value : "all";
   const term = inboxSearch.value.trim().toLocaleLowerCase();
   const orderRows = inboxRows.filter(row => row.type === "orders");
-  const countStatus = status => orderRows.filter(row => (row.orderStatus || "Processing") === status).length;
+  const countStatus = status => orderRows.filter(row => (row.orderStatus || "New") === status).length;
   if (inboxOrderSummary) {
-    inboxOrderSummary.textContent = `Orders: ${orderRows.length} total · ${countStatus("Processing")} processing · ${countStatus("Completed")} completed · ${countStatus("Cancelled")} cancelled`;
+    inboxOrderSummary.textContent = `Orders: ${orderRows.length} total · ${countStatus("New")} new · ${countStatus("Processing")} processing · ${countStatus("Completed")} completed · ${countStatus("Cancelled")} cancelled`;
   }
   const visible = inboxRows.filter(row => {
     const matchesFilter = filter === "all"
@@ -1790,7 +1790,7 @@ function renderInbox() {
         ? row.type === filter
         : (row.status || "new") === filter;
     if (!matchesFilter) return false;
-    if (row.type === "orders" && orderStatus !== "all" && (row.orderStatus || "Processing") !== orderStatus) return false;
+    if (row.type === "orders" && orderStatus !== "all" && (row.orderStatus || "New") !== orderStatus) return false;
     if (!term) return true;
     const searchable = [row.name, row.email, row.message, row.service, row.contact, row.serial, row.orderStatus, row.privateNote]
       .filter(value => value !== null && value !== undefined)
@@ -1815,14 +1815,14 @@ function renderInbox() {
       ? "mailto:" + encodeURIComponent(row.email || "") + "?subject=" + encodeURIComponent("Re: Your message to XNANA")
       : "https://wa.me/" + String(row.contact || "").replace(/\D/g, "") + "?text=" + encodeURIComponent("Hello " + (row.name || "") + ", regarding your XNANA service request #" + (row.serial ?? "") + ".");
     item.innerHTML = '<div class="manage-info"><span class="manage-type">' + (isMessage ? "CONTACT MESSAGE" : "SERVICE ORDER") + ' · ' + (unread ? "NEW" : "READ") + '</span><strong>' + escapeHtml(title) + '</strong><p class="muted">' + escapeHtml(detail) + '</p><small class="muted">' + escapeHtml(isMessage ? (row.email || "") : "") + (isMessage ? " · " : "") + escapeHtml(formatInboxDate(row.createdAt)) + '</small></div><div class="manage-actions"><a class="btn ghost" href="' + escapeHtml(replyHref) + '" ' + (isMessage ? "" : 'target="_blank" rel="noopener noreferrer"') + '>' + (isMessage ? "Email Reply" : "WhatsApp") + '</a><button class="btn ghost inbox-toggle" type="button">' + (unread ? "Mark Read" : "Mark New") + '</button><button class="btn ghost manage-delete inbox-delete" type="button">Delete</button></div>' +
-      (isMessage ? "" : '<div class="order-admin-fields"><label>Order progress<select class="order-progress"><option value="Processing">Processing</option><option value="Completed">Completed</option><option value="Cancelled">Cancelled</option></select></label><label>Private admin note <textarea class="order-private-note" rows="2" maxlength="2000" placeholder="Only administrators can see this note.">' + escapeHtml(row.privateNote || "") + '</textarea></label><button class="btn order-save-fields" type="button">Save order update</button><span class="order-save-status muted" aria-live="polite"></span></div>');
+      (isMessage ? "" : '<div class="order-admin-fields"><label>Order progress<select class="order-progress"><option value="New">New</option><option value="Processing">Processing</option><option value="Completed">Completed</option><option value="Cancelled">Cancelled</option></select></label><label>Private admin note <textarea class="order-private-note" rows="2" maxlength="2000" placeholder="Only administrators can see this note.">' + escapeHtml(row.privateNote || "") + '</textarea></label><button class="btn order-save-fields" type="button">Save order update</button><span class="order-save-status muted" aria-live="polite"></span></div>');
     if (!isMessage) {
       const progress = item.querySelector(".order-progress");
       const note = item.querySelector(".order-private-note");
       const save = item.querySelector(".order-save-fields");
       const saveStatus = item.querySelector(".order-save-status");
       const completed = row.orderStatus === "Completed";
-      progress.value = ["Processing", "Completed", "Cancelled"].includes(row.orderStatus) ? row.orderStatus : "Processing";
+      progress.value = ["New", "Processing", "Completed", "Cancelled"].includes(row.orderStatus) ? row.orderStatus : "New";
       progress.disabled = completed;
       note.disabled = completed;
       save.hidden = completed;
