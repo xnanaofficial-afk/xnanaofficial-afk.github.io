@@ -635,3 +635,12 @@ This file records website work so the owner can review changes later. “Impleme
 - Preserved existing Firestore field names and saved title/description fields; formatting is stored as sanitized inline HTML and rendered through the existing safe formatting allow-list.
 - Improved selection retention when tapping B / U / I, and kept formatted paste support.
 - Status: source committed; owner must verify mobile keyboard, typing, selection formatting, edit/reopen, preview, and public rendering.
+
+
+## 2026-12-29 — Admin Media Library usability update
+- Added a visibility filter for Published and Draft media without changing the existing content records.
+- Added a live summary for total photos, videos, visible results, published items, and drafts.
+- Added clear Published/Draft labels and bilingual title display on media cards.
+- Added an Edit details shortcut on each media card that opens the existing content editor for that exact item.
+- Preserved existing media previews, video links, search, content-type filters, Firestore collections, and document fields.
+- Status: source committed; owner should verify filters, preview links, and Edit details from the Media workspace.
