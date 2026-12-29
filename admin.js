@@ -1406,6 +1406,78 @@ mediaSearch.addEventListener("input", renderMediaLibrary);
 mediaTypeFilter.addEventListener("change", renderMediaLibrary);
 mediaStatusFilter.addEventListener("change", renderMediaLibrary);
 
+let adminMediaVideoDialog = null;
+
+function getAdminMediaVideoSource(rawUrl) {
+  try {
+    const url = new URL(rawUrl);
+    if (url.protocol !== "https:") return null;
+    const host = url.hostname.toLowerCase().replace(/^www\\./, "");
+    if (/\\.(mp4|webm|ogg|mov|m4v)$/i.test(url.pathname)) {
+      return { kind: "direct", src: url.href };
+    }
+    if (host === "youtu.be") {
+      const id = url.pathname.split("/").filter(Boolean)[0] || "";
+      return /^[A-Za-z0-9_-]{11}$/.test(id)
+        ? { kind: "embed", src: "https://www.youtube-nocookie.com/embed/" + id }
+        : null;
+    }
+    if (["youtube.com", "m.youtube.com", "youtube-nocookie.com"].includes(host)) {
+      const parts = url.pathname.split("/").filter(Boolean);
+      const id = url.searchParams.get("v") || (["embed", "shorts", "live"].includes(parts[0]) ? parts[1] : "");
+      return /^[A-Za-z0-9_-]{11}$/.test(id || "")
+        ? { kind: "embed", src: "https://www.youtube-nocookie.com/embed/" + id }
+        : null;
+    }
+    if (host === "vimeo.com" || host === "player.vimeo.com") {
+      const id = url.pathname.split("/").filter(Boolean).find(part => /^\\d+$/.test(part));
+      return id ? { kind: "embed", src: "https://player.vimeo.com/video/" + id } : null;
+    }
+    if (host === "drive.google.com") {
+      const parts = url.pathname.split("/").filter(Boolean);
+      const index = parts.indexOf("file");
+      const id = (index >= 0 && parts[index + 1] === "d" ? parts[index + 2] : "") || url.searchParams.get("id");
+      return id && /^[A-Za-z0-9_-]{10,}$/.test(id)
+        ? { kind: "embed", src: "https://drive.google.com/file/d/" + id + "/preview" }
+        : null;
+    }
+  } catch {}
+  return null;
+}
+
+function openAdminMediaVideoPreview(source, title) {
+  if (!adminMediaVideoDialog) {
+    adminMediaVideoDialog = document.createElement("dialog");
+    adminMediaVideoDialog.className = "public-video-dialog";
+    adminMediaVideoDialog.innerHTML = '<div class="public-video-dialog-head"><h3 class="admin-media-video-title"></h3><button class="public-video-dialog-close" type="button" aria-label="Close video preview">×</button></div><iframe class="public-video-frame" title="Media video preview" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" hidden></iframe><video class="public-video-native" controls playsinline hidden></video>';
+    document.body.appendChild(adminMediaVideoDialog);
+    adminMediaVideoDialog.querySelector(".public-video-dialog-close").addEventListener("click", () => adminMediaVideoDialog.close());
+    adminMediaVideoDialog.addEventListener("click", event => {
+      if (event.target === adminMediaVideoDialog) adminMediaVideoDialog.close();
+    });
+    adminMediaVideoDialog.addEventListener("close", () => {
+      const frame = adminMediaVideoDialog.querySelector("iframe");
+      const video = adminMediaVideoDialog.querySelector("video");
+      frame.src = "about:blank";
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+    });
+  }
+  const frame = adminMediaVideoDialog.querySelector("iframe");
+  const video = adminMediaVideoDialog.querySelector("video");
+  adminMediaVideoDialog.querySelector(".admin-media-video-title").textContent = title;
+  frame.hidden = source.kind !== "embed";
+  video.hidden = source.kind !== "direct";
+  if (source.kind === "embed") frame.src = source.src;
+  else { video.src = source.src; video.load(); }
+  if (!adminMediaVideoDialog.open) adminMediaVideoDialog.showModal();
+}
+
+// =====================================
+// ADMIN MEDIA LIBRARY
+// =====================================
+
 function renderMediaLibrary() {
   const grid = $("#mediaGrid");
   const count = $("#mediaCount");
@@ -1448,12 +1520,15 @@ function renderMediaLibrary() {
     const isVideo = row.type === "videos";
     const previewImage = isVideo ? row.thumbnailUrl : row.imageUrl;
     const hasPreviewImage = typeof previewImage === "string" && /^https:\/\//i.test(previewImage);
+    const videoSource = isVideo ? getAdminMediaVideoSource(row.url) : null;
     const title = row.titleEn || row.title || row.titleBn || "(untitled)";
     const isDraft = row.published === false;
     card.innerHTML = `
       ${hasPreviewImage
         ? (isVideo
-          ? '<a class="media-preview media-video-preview" href="' + escapeHtml(row.url) + '" target="_blank" rel="noopener noreferrer" aria-label="Open video ' + escapeHtml(title) + '"><img src="' + escapeHtml(previewImage) + '" alt="" loading="lazy"><span class="media-video-play-mark" aria-hidden="true">▶</span></a>'
+          ? (videoSource
+            ? '<button class="media-preview media-video-preview" type="button" aria-label="Preview video ' + escapeHtml(title) + '"><img src="' + escapeHtml(previewImage) + '" alt="" loading="lazy"><span class="media-video-play-mark" aria-hidden="true">▶</span></button>'
+            : '<a class="media-preview media-video-preview" href="' + escapeHtml(row.url) + '" target="_blank" rel="noopener noreferrer" aria-label="Open video ' + escapeHtml(title) + '"><img src="' + escapeHtml(previewImage) + '" alt="" loading="lazy"><span class="media-video-play-mark" aria-hidden="true">▶</span></a>')
           : '<button class="media-preview" type="button" aria-label="Preview ' + escapeHtml(title) + '"><img src="' + escapeHtml(previewImage) + '" alt="' + escapeHtml(title) + '" loading="lazy"></button>')
         : (isVideo
           ? '<a class="media-video-link" href="' + escapeHtml(row.url) + '" target="_blank" rel="noopener noreferrer">▶ Open video ↗</a>'
@@ -1475,6 +1550,10 @@ function renderMediaLibrary() {
     if (!isVideo && hasPreviewImage) {
       card.querySelector(".media-preview").addEventListener("click", () =>
         openImagePreview(row.imageUrl, title)
+      );
+    } else if (isVideo && hasPreviewImage && videoSource) {
+      card.querySelector(".media-preview").addEventListener("click", () =>
+        openAdminMediaVideoPreview(videoSource, title)
       );
     }
     const copyButton = card.querySelector(".media-card-copy");
