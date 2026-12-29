@@ -173,6 +173,7 @@
 .media-card{min-width:0;overflow:hidden;border:1px solid var(--line);background:var(--bg)}
 .media-preview{display:block;width:100%;padding:0;border:0;background:var(--panel);cursor:zoom-in;overflow:hidden}
 .media-preview img{display:block;width:100%;height:145px;object-fit:cover;transition:transform .25s}
+.media-preview-fallback{display:grid;place-items:center;min-height:145px;padding:12px;color:var(--muted);font:10px 'DM Mono',monospace;letter-spacing:.08em;text-align:center;background:var(--panel)}
 .media-preview:hover img{transform:scale(1.045)}
 .media-preview:focus-visible{outline:2px solid var(--green);outline-offset:-3px}
 .media-card-info{display:grid;gap:4px;padding:10px}
