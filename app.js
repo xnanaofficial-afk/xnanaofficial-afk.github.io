@@ -314,7 +314,7 @@ $("#contactForm").addEventListener("submit", async (event) => {
     setStatus("sent");
     form.reset();
   } catch (error) {
-    console.error(error); setStatus(error?.message === "RATE_LIMITED" || error?.code === "permission-denied" ? "cooldown" : "failed");
+    console.error(error); setStatus(error?.message === "RATE_LIMITED" ? "cooldown" : "failed");
   } finally { button.disabled = false; }
 });
 
@@ -413,7 +413,7 @@ if (requestForm) {
       }
     } catch (error) {
       console.error(error);
-      if (error?.message === "RATE_LIMITED" || error?.code === "permission-denied") {
+      if (error?.message === "RATE_LIMITED") {
         if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.close();
         setReqStatus("cooldown");
         form.reset();
