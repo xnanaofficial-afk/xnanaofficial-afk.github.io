@@ -1401,28 +1401,40 @@ function renderManageList() {
 
 const mediaSearch = $("#mediaSearch");
 const mediaTypeFilter = $("#mediaTypeFilter");
+const mediaStatusFilter = $("#mediaStatusFilter");
 mediaSearch.addEventListener("input", renderMediaLibrary);
 mediaTypeFilter.addEventListener("change", renderMediaLibrary);
+mediaStatusFilter.addEventListener("change", renderMediaLibrary);
 
 function renderMediaLibrary() {
   const grid = $("#mediaGrid");
   const count = $("#mediaCount");
+  const summary = $("#mediaSummary");
   if (!grid || !count) return;
 
   const mediaRows = manageRows.filter(row =>
     (typeof row.imageUrl === "string" && /^https:\/\//i.test(row.imageUrl)) ||
     (row.type === "videos" && typeof row.url === "string" && /^https:\/\//i.test(row.url))
   );
+  const photoTotal = mediaRows.filter(row => row.type !== "videos").length;
+  const videoTotal = mediaRows.length - photoTotal;
   count.textContent = mediaRows.length + (mediaRows.length === 1 ? " media item" : " media items");
 
   const term = mediaSearch.value.trim().toLocaleLowerCase();
   const selectedType = mediaTypeFilter.value;
+  const selectedStatus = mediaStatusFilter ? mediaStatusFilter.value : "all";
   const visible = mediaRows.filter(row => {
     const searchable = [row.titleEn, row.titleBn, row.title, row.descriptionEn, row.descriptionBn, row.description]
       .filter(Boolean).join(" ").toLocaleLowerCase();
+    const matchesStatus = selectedStatus === "all" ||
+      (selectedStatus === "draft" ? row.published === false : row.published !== false);
     return (!term || searchable.includes(term)) &&
-      (selectedType === "all" || row.type === selectedType);
+      (selectedType === "all" || row.type === selectedType) && matchesStatus;
   });
+
+  if (summary) {
+    summary.textContent = `Photos: ${photoTotal} · Videos: ${videoTotal} · Showing: ${visible.length} of ${mediaRows.length} · Published: ${mediaRows.filter(row => row.published !== false).length} · Draft: ${mediaRows.filter(row => row.published === false).length}`;
+  }
 
   if (!visible.length) {
     grid.innerHTML = '<p class="muted media-empty">No media items match your search or filter.</p>';
@@ -1436,25 +1448,33 @@ function renderMediaLibrary() {
     const isVideo = row.type === "videos";
     const previewImage = isVideo ? row.thumbnailUrl : row.imageUrl;
     const hasPreviewImage = typeof previewImage === "string" && /^https:\/\//i.test(previewImage);
+    const title = row.titleEn || row.title || row.titleBn || "(untitled)";
+    const isDraft = row.published === false;
     card.innerHTML = `
       ${hasPreviewImage
         ? (isVideo
-          ? '<a class="media-preview media-video-preview" href="' + escapeHtml(row.url) + '" target="_blank" rel="noopener noreferrer" aria-label="Open video ' + escapeHtml(row.title || "video") + '"><img src="' + escapeHtml(previewImage) + '" alt="" loading="lazy"><span class="media-video-play-mark" aria-hidden="true">▶</span></a>'
-          : '<button class="media-preview" type="button" aria-label="Preview ' + escapeHtml(row.title || "image") + '"><img src="' + escapeHtml(previewImage) + '" alt="' + escapeHtml(row.title || "Uploaded image") + '" loading="lazy"></button>')
+          ? '<a class="media-preview media-video-preview" href="' + escapeHtml(row.url) + '" target="_blank" rel="noopener noreferrer" aria-label="Open video ' + escapeHtml(title) + '"><img src="' + escapeHtml(previewImage) + '" alt="" loading="lazy"><span class="media-video-play-mark" aria-hidden="true">▶</span></a>'
+          : '<button class="media-preview" type="button" aria-label="Preview ' + escapeHtml(title) + '"><img src="' + escapeHtml(previewImage) + '" alt="' + escapeHtml(title) + '" loading="lazy"></button>')
         : (isVideo
           ? '<a class="media-video-link" href="' + escapeHtml(row.url) + '" target="_blank" rel="noopener noreferrer">▶ Open video ↗</a>'
           : '<div class="media-preview media-preview-empty" aria-hidden="true">IMAGE</div>')}
       <div class="media-card-info">
-        <span class="manage-type">${TYPE_LABELS[row.type] || "Content"}</span>
-        <strong>${escapeHtml(row.titleEn || row.title || row.titleBn || "(untitled)")}</strong>
+        <div class="media-card-meta">
+          <span class="manage-type">${escapeHtml(TYPE_LABELS[row.type] || "Content")}</span>
+          <span class="manage-status ${isDraft ? "is-draft" : "is-published"}">${isDraft ? "DRAFT" : "PUBLISHED"}</span>
+        </div>
+        <strong>${escapeHtml(title)}</strong>
+        ${row.titleBn && row.titleBn !== title ? '<small class="muted media-card-bn">' + escapeHtml(row.titleBn) + '</small>' : ""}
         ${isVideo ? '<a class="media-open-link" href="' + escapeHtml(row.url) + '" target="_blank" rel="noopener noreferrer">Open video ↗</a>' : ""}
+        <button class="btn ghost media-card-edit" type="button">Edit details</button>
       </div>
     `;
     if (!isVideo && hasPreviewImage) {
       card.querySelector(".media-preview").addEventListener("click", () =>
-        openImagePreview(row.imageUrl, row.title || "Uploaded image")
+        openImagePreview(row.imageUrl, title)
       );
     }
+    card.querySelector(".media-card-edit").addEventListener("click", () => startEdit(row));
     grid.appendChild(card);
   });
 }
