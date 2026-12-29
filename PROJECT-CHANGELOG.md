@@ -651,3 +651,11 @@ This file records website work so the owner can review changes later. “Impleme
 - Added clipboard API support with a legacy browser fallback and visible Copied / Copy failed feedback.
 - Kept existing Preview, Open video, Edit details, search, filters, and stored Firestore fields unchanged.
 - Status: source committed; owner should verify copying links on desktop and mobile browsers.
+
+
+### Admin Media Library — in-panel video preview (2026-12-29)
+- Added an in-page video preview dialog for supported YouTube, Vimeo, Google Drive, and direct MP4/WebM/OGG/MOV/M4V media URLs when a thumbnail is available.
+- Clicking a supported video thumbnail now opens the preview without navigating away from the Media Library; unsupported links retain the existing open-in-new-tab behavior.
+- The dialog stops playback and clears the media source when closed.
+- Reused existing public video dialog styling; no Firestore collections or document fields changed.
+- Status: Code committed; owner browser testing pending.
