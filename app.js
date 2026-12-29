@@ -497,6 +497,12 @@ if (requestForm) {
     });
   });
 
+  const setOptionalSection = (id, visible) => {
+    const section = document.getElementById(id);
+    if (section) section.hidden = !visible;
+    document.querySelectorAll('nav a[href="#' + id + '"]').forEach(link => { link.hidden = !visible; });
+  };
+
   try {
     const grid = $("#certificatesGrid"), empty = $("#certificatesEmpty");
     const snap = await getDocs(query(collection(db, "certificates"), where("published", "==", true)));
@@ -511,9 +517,10 @@ if (requestForm) {
         return bt - at;
       });
       if (!certificateDocs.length) {
-        document.querySelector("#certificates")?.setAttribute("hidden", "");
+        setOptionalSection("certificates", false);
       } else {
         empty?.remove();
+        setOptionalSection("certificates", true);
       }
       certificateDocs.forEach((d) => {
         const c = d.data();
@@ -526,9 +533,12 @@ if (requestForm) {
         grid.appendChild(card);
       });
     } else {
-      document.querySelector("#certificates")?.setAttribute("hidden", "");
+      setOptionalSection("certificates", false);
     }
-  } catch (error) { console.error(error); }
+  } catch (error) {
+    console.error("Certificate content could not be loaded:", error);
+    setOptionalSection("certificates", false);
+  }
 
   // Reaction controls are shared by Daily Updates and Blog posts.
   const reactionTypes = [
@@ -678,7 +688,8 @@ if (requestForm) {
         const title = [item.title, item.titleEn, item.titleBn].filter(Boolean).join(" ").trim().toLowerCase();
         return title !== "test 1" && title !== "test1";
       }).sort((a, b) => (b.data().createdAt?.toMillis?.() || 0) - (a.data().createdAt?.toMillis?.() || 0)).slice(0, 20);
-      if (!postDocs.length) document.querySelector("#blog")?.setAttribute("hidden", "");
+      if (!postDocs.length) setOptionalSection("blog", false);
+      else setOptionalSection("blog", true);
       for (const d of postDocs) {
         const post = d.data();
         const card = document.createElement("article");
@@ -691,9 +702,12 @@ if (requestForm) {
         await attachReactions(card, d.id);
       }
     } else {
-      document.querySelector("#blog")?.setAttribute("hidden", "");
+      setOptionalSection("blog", false);
     }
-  } catch (error) { console.error("Could not load blog posts:", error); }
+  } catch (error) {
+    console.error("Could not load blog posts:", error);
+    setOptionalSection("blog", false);
+  }
 
   try {
     const grid = document.querySelector(".work-grid");
