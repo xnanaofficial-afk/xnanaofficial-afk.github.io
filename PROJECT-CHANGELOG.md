@@ -689,3 +689,15 @@ This file records website work so the owner can review changes later. “Impleme
 - Kept token auto-refresh enabled. App Check enforcement remains OFF until request metrics and live site behavior are verified.
 - Secret keys are not stored in frontend code or GitHub.
 - Status: GitHub source committed; owner must verify live website/Admin behavior and App Check metrics.
+
+
+## 2026-12-30 — Server-enforced public form rate limiting
+- Added separate 60-second cooldowns for Contact Messages and Service Orders, tied to each visitor's Firebase anonymous-auth UID.
+- Contact submission now atomically writes its message and cooldown record in one Firestore transaction.
+- Service Order submission now atomically writes the order, order counter, and cooldown record in one transaction; existing serial numbering and WhatsApp handoff are preserved.
+- Firestore Rules require the matching cooldown record to be updated with server request time in the same atomic commit, rejecting another submission from that UID for 60 seconds.
+- Visitors can read only their own two cooldown records; other visitors' limits cannot be read or changed.
+- The browser cooldown remains for usability; Firestore Rules enforce the actual cooldown.
+- Limitation: this is per anonymous Firebase UID, not per IP. Creating new anonymous accounts can bypass a UID-only limit; App Check enforcement should be enabled after metrics are verified for additional abuse protection.
+- **Deployment required:** publish the updated `firestore.rules` in Firebase Console. GitHub Pages will serve the updated frontend after deployment.
+- Status: source committed; live Firestore transaction and Rules testing still required.
