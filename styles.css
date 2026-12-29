@@ -1873,3 +1873,10 @@ html.maintenance-active #maintenanceScreen{display:grid}
 .media-card-info .media-open-link{font-size:11px;overflow-wrap:anywhere}
 .media-summary{display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:420px){.media-card-edit{min-height:38px}.media-card-meta{align-items:flex-start}}
+
+
+/* Media card quick actions */
+.media-card-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:5px}
+.media-card-actions .btn{width:100%;min-width:0;padding:7px 6px;font-size:10px;white-space:nowrap}
+.media-card-copy.is-copied{color:var(--green);border-color:var(--green)}
+@media(max-width:420px){.media-card-actions{grid-template-columns:1fr}.media-card-actions .btn{min-height:38px}}
