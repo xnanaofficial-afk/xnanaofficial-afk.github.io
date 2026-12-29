@@ -673,3 +673,5 @@ This file records website work so the owner can review changes later. “Impleme
 
 - Tightened public order Firestore validation to accept only the five services shown in the live form, require a 2–80 character name, and validate Bangladesh phone / email / Facebook HTTPS contacts at the rules layer as well as in the browser.
 - Deployment note: this updated `firestore.rules` file still must be published in Firebase Console before the stronger checks take effect.
+
+- Completed the Admin order-status set from the original specification: New, Processing, Completed, and Cancelled. New/legacy orders now appear as New until an administrator advances them; filters and the summary include the New count.
