@@ -644,3 +644,10 @@ This file records website work so the owner can review changes later. “Impleme
 - Added an Edit details shortcut on each media card that opens the existing content editor for that exact item.
 - Preserved existing media previews, video links, search, content-type filters, Firestore collections, and document fields.
 - Status: source committed; owner should verify filters, preview links, and Edit details from the Media workspace.
+
+
+## 2026-12-29 — Admin Media Library copy-link action
+- Added a Copy link action to each Media Library card, copying the original image URL or video URL as appropriate.
+- Added clipboard API support with a legacy browser fallback and visible Copied / Copy failed feedback.
+- Kept existing Preview, Open video, Edit details, search, filters, and stored Firestore fields unchanged.
+- Status: source committed; owner should verify copying links on desktop and mobile browsers.
