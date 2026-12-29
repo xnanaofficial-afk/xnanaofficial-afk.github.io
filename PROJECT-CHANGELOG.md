@@ -701,3 +701,8 @@ This file records website work so the owner can review changes later. “Impleme
 - Limitation: this is per anonymous Firebase UID, not per IP. Creating new anonymous accounts can bypass a UID-only limit; App Check enforcement should be enabled after metrics are verified for additional abuse protection.
 - **Deployment required:** publish the updated `firestore.rules` in Firebase Console. GitHub Pages will serve the updated frontend after deployment.
 - Status: source committed; live Firestore transaction and Rules testing still required.
+
+
+## 2026-12-30 — Contact Form Cooldown Fix
+- Start the browser-side 60-second contact cooldown only after Firestore confirms a successful message submission.
+- Failed submissions no longer trigger a misleading local cooldown; server-side rate limiting remains in place.
