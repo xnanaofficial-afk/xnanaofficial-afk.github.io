@@ -1,5 +1,5 @@
-import { firebaseConfig, firebaseReady, firebaseAppCheckSiteKey } from "./firebase-config.js?v=app-check-20261227";
-import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js";
+import { firebaseConfig, firebaseReady, firebaseAppCheckSiteKey } from "./firebase-config.js?v=app-check-enterprise-20261230";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getFirestore, collection, addDoc, doc, getDoc, runTransaction, serverTimestamp, query, orderBy, limit, getDocs, where, setDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
@@ -13,7 +13,7 @@ const app = firebaseReady ? initializeApp(firebaseConfig) : null;
 // Initialize App Check before using Firebase services when the public site key is configured.
 if (app && firebaseAppCheckSiteKey) {
   initializeAppCheck(app, {
-    provider: new ReCaptchaV3Provider(firebaseAppCheckSiteKey),
+    provider: new ReCaptchaEnterpriseProvider(firebaseAppCheckSiteKey),
     isTokenAutoRefreshEnabled: true
   });
 }
