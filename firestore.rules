@@ -58,12 +58,166 @@ service cloud.firestore {
         request.resource.data.keys().hasOnly(['serial','service','name','contact','createdAt','status']) &&
         request.resource.data.keys().hasAll(['serial','service','name','contact','createdAt','status']) &&
         request.resource.data.serial is int &&
-        request.resource.data['service'] is string &&
-        request.resource.data['service'].size() > 0 && request.resource.data['service'].size() <= 200 &&
+        request.resource.data['service'] in [
+          'Facebook Account Recovery',
+          'Facebook Disabled Account Restore',
+          'Facebook Account Unlock',
+          'Gmail Account Recovery',
+          'YouTube Channel Recovery'
+        ] &&
         request.resource.data.name is string &&
-        request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100 &&
+        request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 80 &&
         request.resource.data.contact is string &&
         request.resource.data.contact.size() > 0 && request.resource.data.contact.size() <= 150 &&
+        (
+          request.resource.data.contact.matches('^(?:\\+?88)?01[3-9][0-9\\s()-]{8,16}
+        request.resource.data.status == 'new' &&
+        request.resource.data.createdAt == request.time &&
+        getAfter(/databases/$(database)/documents/meta/orderCounter).data.lastOrderId == orderId &&
+        getAfter(/databases/$(database)/documents/meta/orderCounter).data.lastSerial == request.resource.data.serial &&
+        getAfter(/databases/$(database)/documents/meta/orderCounter).data.next == request.resource.data.serial + 1;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Visitors can create one reaction per post using their Firebase anonymous UID.
+    // The document ID binds the post and UID, preventing duplicate votes per account.
+    match /reactions/{reactionId} {
+      allow read: if true;
+      allow create: if request.auth != null &&
+        reactionId == request.resource.data.postId + "_" + request.auth.uid &&
+        request.resource.data.keys().hasOnly(['postId','userId','reaction','updatedAt']) &&
+        request.resource.data.keys().hasAll(['postId','userId','reaction','updatedAt']) &&
+        request.resource.data.userId == request.auth.uid &&
+        request.resource.data.postId is string &&
+        request.resource.data.postId.size() > 0 &&
+        request.resource.data.reaction in ['like','love','wow','sad','angry'] &&
+        request.resource.data.updatedAt == request.time;
+      allow update: if request.auth != null &&
+        resource.data.userId == request.auth.uid &&
+        request.resource.data.userId == request.auth.uid &&
+        request.resource.data.postId == resource.data.postId &&
+        request.resource.data.reaction in ['like','love','wow','sad','angry'] &&
+        request.resource.data.keys().hasOnly(['postId','userId','reaction','updatedAt']) &&
+        request.resource.data.updatedAt == request.time;
+      allow delete: if request.auth != null && resource.data.userId == request.auth.uid;
+    }
+
+    // Public can read only the maintenance switch; only admins can change it.
+    match /siteSettings/{settingId} {
+      allow read: if settingId == 'maintenance';
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Public read for published portfolio content; only admins can change it.\n    // 'gallery' stores standalone photos and is kept separate from certificates.
+    // 'videos'  -> work-sample video links shown in "My Work"
+    // 'updates' -> short "Daily Update" news posts shown in "Latest Updates"
+    match /{collectionName}/{documentId} {
+      // Draft documents are private; only admins can read them.
+      allow read: if isAdmin() || (collectionName in ['projects','posts','certificates','gallery','videos','updates'] && resource.data.published == true);
+      allow create, update, delete: if isAdmin() && collectionName in ['projects','posts','certificates','gallery','videos','updates'];
+    }
+  }
+}
+) ||
+          request.resource.data.contact.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+
+        request.resource.data.status == 'new' &&
+        request.resource.data.createdAt == request.time &&
+        getAfter(/databases/$(database)/documents/meta/orderCounter).data.lastOrderId == orderId &&
+        getAfter(/databases/$(database)/documents/meta/orderCounter).data.lastSerial == request.resource.data.serial &&
+        getAfter(/databases/$(database)/documents/meta/orderCounter).data.next == request.resource.data.serial + 1;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Visitors can create one reaction per post using their Firebase anonymous UID.
+    // The document ID binds the post and UID, preventing duplicate votes per account.
+    match /reactions/{reactionId} {
+      allow read: if true;
+      allow create: if request.auth != null &&
+        reactionId == request.resource.data.postId + "_" + request.auth.uid &&
+        request.resource.data.keys().hasOnly(['postId','userId','reaction','updatedAt']) &&
+        request.resource.data.keys().hasAll(['postId','userId','reaction','updatedAt']) &&
+        request.resource.data.userId == request.auth.uid &&
+        request.resource.data.postId is string &&
+        request.resource.data.postId.size() > 0 &&
+        request.resource.data.reaction in ['like','love','wow','sad','angry'] &&
+        request.resource.data.updatedAt == request.time;
+      allow update: if request.auth != null &&
+        resource.data.userId == request.auth.uid &&
+        request.resource.data.userId == request.auth.uid &&
+        request.resource.data.postId == resource.data.postId &&
+        request.resource.data.reaction in ['like','love','wow','sad','angry'] &&
+        request.resource.data.keys().hasOnly(['postId','userId','reaction','updatedAt']) &&
+        request.resource.data.updatedAt == request.time;
+      allow delete: if request.auth != null && resource.data.userId == request.auth.uid;
+    }
+
+    // Public can read only the maintenance switch; only admins can change it.
+    match /siteSettings/{settingId} {
+      allow read: if settingId == 'maintenance';
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Public read for published portfolio content; only admins can change it.\n    // 'gallery' stores standalone photos and is kept separate from certificates.
+    // 'videos'  -> work-sample video links shown in "My Work"
+    // 'updates' -> short "Daily Update" news posts shown in "Latest Updates"
+    match /{collectionName}/{documentId} {
+      // Draft documents are private; only admins can read them.
+      allow read: if isAdmin() || (collectionName in ['projects','posts','certificates','gallery','videos','updates'] && resource.data.published == true);
+      allow create, update, delete: if isAdmin() && collectionName in ['projects','posts','certificates','gallery','videos','updates'];
+    }
+  }
+}
+) ||
+          request.resource.data.contact.matches('^https://([A-Za-z0-9-]+\\.)*(facebook\\.com|fb\\.com)/[^\\s]+
+        request.resource.data.status == 'new' &&
+        request.resource.data.createdAt == request.time &&
+        getAfter(/databases/$(database)/documents/meta/orderCounter).data.lastOrderId == orderId &&
+        getAfter(/databases/$(database)/documents/meta/orderCounter).data.lastSerial == request.resource.data.serial &&
+        getAfter(/databases/$(database)/documents/meta/orderCounter).data.next == request.resource.data.serial + 1;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Visitors can create one reaction per post using their Firebase anonymous UID.
+    // The document ID binds the post and UID, preventing duplicate votes per account.
+    match /reactions/{reactionId} {
+      allow read: if true;
+      allow create: if request.auth != null &&
+        reactionId == request.resource.data.postId + "_" + request.auth.uid &&
+        request.resource.data.keys().hasOnly(['postId','userId','reaction','updatedAt']) &&
+        request.resource.data.keys().hasAll(['postId','userId','reaction','updatedAt']) &&
+        request.resource.data.userId == request.auth.uid &&
+        request.resource.data.postId is string &&
+        request.resource.data.postId.size() > 0 &&
+        request.resource.data.reaction in ['like','love','wow','sad','angry'] &&
+        request.resource.data.updatedAt == request.time;
+      allow update: if request.auth != null &&
+        resource.data.userId == request.auth.uid &&
+        request.resource.data.userId == request.auth.uid &&
+        request.resource.data.postId == resource.data.postId &&
+        request.resource.data.reaction in ['like','love','wow','sad','angry'] &&
+        request.resource.data.keys().hasOnly(['postId','userId','reaction','updatedAt']) &&
+        request.resource.data.updatedAt == request.time;
+      allow delete: if request.auth != null && resource.data.userId == request.auth.uid;
+    }
+
+    // Public can read only the maintenance switch; only admins can change it.
+    match /siteSettings/{settingId} {
+      allow read: if settingId == 'maintenance';
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Public read for published portfolio content; only admins can change it.\n    // 'gallery' stores standalone photos and is kept separate from certificates.
+    // 'videos'  -> work-sample video links shown in "My Work"
+    // 'updates' -> short "Daily Update" news posts shown in "Latest Updates"
+    match /{collectionName}/{documentId} {
+      // Draft documents are private; only admins can read them.
+      allow read: if isAdmin() || (collectionName in ['projects','posts','certificates','gallery','videos','updates'] && resource.data.published == true);
+      allow create, update, delete: if isAdmin() && collectionName in ['projects','posts','certificates','gallery','videos','updates'];
+    }
+  }
+}
+)
+        ) &&
         request.resource.data.status == 'new' &&
         request.resource.data.createdAt == request.time &&
         getAfter(/databases/$(database)/documents/meta/orderCounter).data.lastOrderId == orderId &&
