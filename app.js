@@ -184,17 +184,17 @@ themeBtn.addEventListener("click", () => { theme = theme === "light" ? "dark" : 
 
 // Language (saved across visits)
 const messages = {
-  en: { notReady: "Firebase is not configured yet. Follow README_SETUP.md.", sending: "Sending...", sent: "Message sent. Thank you!", failed: "Could not send the message. Please email directly.", cooldown: "Please wait a moment before sending another message." },
-  bn: { notReady: "Firebase এখনো সেটআপ করা হয়নি। README_SETUP.md দেখুন।", sending: "পাঠানো হচ্ছে...", sent: "বার্তা পাঠানো হয়েছে। ধন্যবাদ!", failed: "বার্তা পাঠানো যায়নি। সরাসরি ইমেইল করুন।", cooldown: "আরেকটা বার্তা পাঠানোর আগে একটু অপেক্ষা করুন।" }
+  en: { notReady: "Firebase is not configured yet. Follow README_SETUP.md.", sending: "Sending...", sent: "Message sent. Thank you!", failed: "Could not send the message. Please email directly.", cooldown: "Please wait 60 seconds before sending another message." },
+  bn: { notReady: "Firebase এখনো সেটআপ করা হয়নি। README_SETUP.md দেখুন।", sending: "পাঠানো হচ্ছে...", sent: "বার্তা পাঠানো হয়েছে। ধন্যবাদ!", failed: "বার্তা পাঠানো যায়নি। সরাসরি ইমেইল করুন।", cooldown: "আরেকটি বার্তা পাঠানোর আগে ৬০ সেকেন্ড অপেক্ষা করুন।" }
 };
 const reqMessages = {
-  en: { sending: "Preparing your request...", sent: "Request #%d confirmed. Opening WhatsApp — tap Send there.", failed: "Could not reserve an order number, but WhatsApp is opening anyway.", cooldown: "Please wait a moment before sending another request.", invalidName: "Enter a valid name using letters and normal name punctuation.", invalidContact: "Enter a valid Bangladesh mobile number, email address, or Facebook profile/page link.", ownership: "Please confirm that this request is for your own or an authorized account." },
-  bn: { sending: "অনুরোধ তৈরি হচ্ছে...", sent: "অনুরোধ #%d নিশ্চিত হয়েছে। WhatsApp খুলছে — সেখানে পাঠান চাপুন।", failed: "অর্ডার নম্বর সংরক্ষণ করা যায়নি, তবে WhatsApp খুলছে।", cooldown: "আরেকটি অনুরোধ পাঠানোর আগে একটু অপেক্ষা করুন।", invalidName: "সঠিক নাম লিখুন। নামের মধ্যে অক্ষর ও স্বাভাবিক যতিচিহ্ন ব্যবহার করুন।", invalidContact: "সঠিক বাংলাদেশি মোবাইল নম্বর, ইমেইল অথবা Facebook প্রোফাইল/পেজের লিংক দিন।", ownership: "এই রিকোয়েস্টটি আপনার নিজের অথবা অনুমোদিত অ্যাকাউন্টের জন্য—এটি নিশ্চিত করুন।" }
+  en: { sending: "Preparing your request...", sent: "Request #%d confirmed. Opening WhatsApp — tap Send there.", failed: "Could not reserve an order number, but WhatsApp is opening anyway.", cooldown: "Please wait 60 seconds before sending another request.", invalidName: "Enter a valid name using letters and normal name punctuation.", invalidContact: "Enter a valid Bangladesh mobile number, email address, or Facebook profile/page link.", ownership: "Please confirm that this request is for your own or an authorized account." },
+  bn: { sending: "অনুরোধ তৈরি হচ্ছে...", sent: "অনুরোধ #%d নিশ্চিত হয়েছে। WhatsApp খুলছে — সেখানে পাঠান চাপুন।", failed: "অর্ডার নম্বর সংরক্ষণ করা যায়নি, তবে WhatsApp খুলছে।", cooldown: "আরেকটি অনুরোধ পাঠানোর আগে ৬০ সেকেন্ড অপেক্ষা করুন।", invalidName: "সঠিক নাম লিখুন। নামের মধ্যে অক্ষর ও স্বাভাবিক যতিচিহ্ন ব্যবহার করুন।", invalidContact: "সঠিক বাংলাদেশি মোবাইল নম্বর, ইমেইল অথবা Facebook প্রোফাইল/পেজের লিংক দিন।", ownership: "এই রিকোয়েস্টটি আপনার নিজের অথবা অনুমোদিত অ্যাকাউন্টের জন্য—এটি নিশ্চিত করুন।" }
 };
 // Basic abuse deterrence: block rapid repeat submissions from the same browser tab
 // (on top of the honeypot field). Not a substitute for server-side rate limiting,
 // but it stops casual spam-clicking without needing a paid service.
-const COOLDOWN_MS = 15000;
+const COOLDOWN_MS = 60000;
 let lastContactSubmit = 0, lastRequestSubmit = 0;
 let language = store.get("lang") === "bn" ? "bn" : "en";
 const localizedDigits = value => language === "bn"
@@ -292,17 +292,29 @@ $("#contactForm").addEventListener("submit", async (event) => {
   const button = form.querySelector("button[type=submit]");
   button.disabled = true; setStatus("sending");
   try {
-    await addDoc(collection(db, "messages"), {
-      name: String(data.get("name")).trim(),
-      email: String(data.get("email")).trim(),
-      message: String(data.get("message")).trim(),
-      createdAt: serverTimestamp(),
-      status: "new"
+    const signedInUser = await anonymousAuthReady;
+    if (!signedInUser) throw new Error("Anonymous sign-in unavailable");
+    const limitRef = doc(db, "submissionLimits", `${signedInUser.uid}_contact`);
+    const messageRef = doc(collection(db, "messages"));
+    await runTransaction(db, async (tx) => {
+      const limitSnap = await tx.get(limitRef);
+      const lastSubmittedAt = limitSnap.data()?.lastSubmittedAt?.toMillis?.();
+      if (Number.isFinite(lastSubmittedAt) && Date.now() - lastSubmittedAt < COOLDOWN_MS) {
+        throw new Error("RATE_LIMITED");
+      }
+      tx.set(limitRef, { formType: "contact", lastSubmittedAt: serverTimestamp() });
+      tx.set(messageRef, {
+        name: String(data.get("name")).trim(),
+        email: String(data.get("email")).trim(),
+        message: String(data.get("message")).trim(),
+        createdAt: serverTimestamp(),
+        status: "new"
+      });
     });
     setStatus("sent");
     form.reset();
   } catch (error) {
-    console.error(error); setStatus("failed");
+    console.error(error); setStatus(error?.message === "RATE_LIMITED" || error?.code === "permission-denied" ? "cooldown" : "failed");
   } finally { button.disabled = false; }
 });
 
@@ -365,11 +377,18 @@ if (requestForm) {
     let serial = null;
     try {
       if (db) {
+        const signedInUser = await anonymousAuthReady;
+        if (!signedInUser) throw new Error("Anonymous sign-in unavailable");
         const counterRef = doc(db, "meta", "orderCounter");
-        // Pre-create the order reference, then commit the serial and order together.
-        // A failed order write can no longer consume a number from the shared counter.
+        const limitRef = doc(db, "submissionLimits", `${signedInUser.uid}_order`);
+        // Save the order, serial, and server-enforced cooldown atomically.
         const orderRef = doc(collection(db, "orders"));
         serial = await runTransaction(db, async (tx) => {
+          const limitSnap = await tx.get(limitRef);
+          const lastSubmittedAt = limitSnap.data()?.lastSubmittedAt?.toMillis?.();
+          if (Number.isFinite(lastSubmittedAt) && Date.now() - lastSubmittedAt < COOLDOWN_MS) {
+            throw new Error("RATE_LIMITED");
+          }
           const snap = await tx.get(counterRef);
           const current = snap.exists() ? snap.data().next : 15;
           if (!Number.isSafeInteger(current) || current < 15 || current >= Number.MAX_SAFE_INTEGER) {
@@ -380,6 +399,7 @@ if (requestForm) {
             lastSerial: current,
             lastOrderId: orderRef.id
           }, { merge: true });
+          tx.set(limitRef, { formType: "order", lastSubmittedAt: serverTimestamp() });
           tx.set(orderRef, {
             serial: current,
             service,
@@ -393,6 +413,13 @@ if (requestForm) {
       }
     } catch (error) {
       console.error(error);
+      if (error?.message === "RATE_LIMITED" || error?.code === "permission-denied") {
+        if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.close();
+        setReqStatus("cooldown");
+        form.reset();
+        button.disabled = false;
+        return;
+      }
       serial = null;
     }
     const orderLabel = serial !== null ? `#${serial}` : "(unsaved)";
