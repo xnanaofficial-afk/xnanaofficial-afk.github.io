@@ -675,3 +675,6 @@ This file records website work so the owner can review changes later. “Impleme
 - Deployment note: this updated `firestore.rules` file still must be published in Firebase Console before the stronger checks take effect.
 
 - Completed the Admin order-status set from the original specification: New, Processing, Completed, and Cancelled. New/legacy orders now appear as New until an administrator advances them; filters and the summary include the New count.
+
+- Matched the compact Skills section to the requested 11 items and hid empty Certificates/Blog sections and their navigation links until verified published content exists. These sections reveal automatically when published entries are available.
+- Completed the phone-prefix expression with a standard RE2-compatible capture group for Firestore Rules.
