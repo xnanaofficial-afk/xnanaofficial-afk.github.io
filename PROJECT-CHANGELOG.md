@@ -706,3 +706,10 @@ This file records website work so the owner can review changes later. “Impleme
 ## 2026-12-30 — Contact Form Cooldown Fix
 - Start the browser-side 60-second contact cooldown only after Firestore confirms a successful message submission.
 - Failed submissions no longer trigger a misleading local cooldown; server-side rate limiting remains in place.
+
+
+## 2026-12-30 — Contact Form WhatsApp Flow
+- Contact form now opens a prefilled WhatsApp chat to the existing XNANA contact number after submission.
+- Firestore message saving is attempted independently; WhatsApp still opens if Firebase saving fails.
+- If the browser blocks the automatic tab, a manual Open WhatsApp link is shown.
+- The visitor must review and tap Send in WhatsApp; messages are never sent automatically.
