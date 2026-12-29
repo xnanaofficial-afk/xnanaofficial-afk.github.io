@@ -155,8 +155,8 @@
       <a href="#gallery" data-en="Media" data-bn="মিডিয়া">Media</a>
       <a href="#request" data-en="Request Service" data-bn="সার্ভিস রিকোয়েস্ট">Request Service</a>
       <a href="#updates" data-en="Updates" data-bn="আপডেট">Updates</a>
-      <a href="#certificates" data-en="Certificates" data-bn="সার্টিফিকেট">Certificates</a>
-      <a href="#blog" data-en="Blog" data-bn="ব্লগ">Blog</a>
+      <a hidden href="#certificates" data-en="Certificates" data-bn="সার্টিফিকেট">Certificates</a>
+      <a hidden href="#blog" data-en="Blog" data-bn="ব্লগ">Blog</a>
       
       <a href="#contact" data-en="Contact" data-bn="যোগাযোগ">Contact</a>
     </nav>
@@ -303,10 +303,7 @@
         <article class="skill-card"><span data-en="09" data-bn="০৯">09</span><h3 data-en="OSINT" data-bn="ওপেন সোর্স ইন্টেলিজেন্স (OSINT)">OSINT</h3><p data-en="Open-source information research." data-bn="উন্মুক্ত উৎস থেকে তথ্য অনুসন্ধান।">Open-source information research.</p></article>
         <article class="skill-card"><span data-en="10" data-bn="১০">10</span><h3 data-en="Digital Forensics" data-bn="ডিজিটাল ফরেনসিকস">Digital Forensics</h3><p data-en="Digital evidence concepts and analysis." data-bn="ডিজিটাল প্রমাণের ধারণা ও বিশ্লেষণ।">Digital evidence concepts and analysis.</p></article>
         <article class="skill-card"><span data-en="11" data-bn="১১">11</span><h3 data-en="Malware Analysis" data-bn="ম্যালওয়্যার বিশ্লেষণ">Malware Analysis</h3><p data-en="Safe, isolated malware-analysis learning." data-bn="নিরাপদ ও বিচ্ছিন্ন পরিবেশে ম্যালওয়্যার বিশ্লেষণ শেখা।">Safe, isolated malware-analysis learning.</p></article>
-        <article class="skill-card"><span data-en="12" data-bn="১২">12</span><h3 data-en="Cyber Threat Analysis" data-bn="সাইবার হুমকি বিশ্লেষণ">Cyber Threat Analysis</h3><p data-en="Understanding threat patterns and mitigations." data-bn="হুমকির ধরন ও প্রতিকার বোঝা।">Understanding threat patterns and mitigations.</p></article>
-        <article class="skill-card"><span data-en="13" data-bn="১৩">13</span><h3 data-en="Android Security" data-bn="অ্যান্ড্রয়েড নিরাপত্তা">Android Security</h3><p data-en="Mobile application security concepts." data-bn="মোবাইল অ্যাপ্লিকেশন সিকিউরিটির ধারণা।">Mobile application security concepts.</p></article>
-        <article class="skill-card"><span data-en="14" data-bn="১৪">14</span><h3 data-en="AI & Automation" data-bn="কৃত্রিম বুদ্ধিমত্তা ও অটোমেশন">AI & Automation</h3><p data-en="Applying automation to practical workflows." data-bn="বাস্তব কাজে অটোমেশনের ব্যবহার।">Applying automation to practical workflows.</p></article>
-      </div>
+        </div>
     </section>
 
     <section class="section" id="projects" hidden>
@@ -314,14 +311,14 @@
       <div class="projects-grid" id="projectsGrid"></div>
     </section>
 
-    <section class="section" id="certificates">
+    <section class="section" id="certificates" hidden>
       <div class="section-heading"><p class="eyebrow" data-en="CREDENTIALS" data-bn="যোগ্যতা">CREDENTIALS</p><h2 data-en="Certificates" data-bn="সার্টিফিকেট">Certificates</h2></div>
       <div id="certificatesGrid" class="projects-grid certificates-grid">
         <div class="empty-state" id="certificatesEmpty"><span>▧</span><h3 data-en="Certificate gallery coming soon" data-bn="সার্টিফিকেট গ্যালারি শীঘ্রই আসছে">Certificate gallery coming soon</h3><p data-en="Add certificate names and genuine images from your admin dashboard when ready." data-bn="প্রস্তুত হলে Admin Dashboard থেকে সার্টিফিকেটের নাম ও আসল ছবি যোগ করো।">Add certificate names and genuine images from your admin dashboard when ready.</p></div>
       </div>
     </section>
 
-    <section class="section" id="blog">
+    <section class="section" id="blog" hidden>
       <div class="section-heading"><p class="eyebrow" data-en="KNOWLEDGE" data-bn="জ্ঞান">KNOWLEDGE</p><h2 data-en="Security Notes & Articles" data-bn="সিকিউরিটি নোট ও আর্টিকেল">Security Notes & Articles</h2></div>
       <div id="blogPostsGrid" class="blog-posts-grid">
         <div class="empty-state" id="blogPostsEmpty"><span>⌁</span><h3 data-en="Articles coming soon" data-bn="আর্টিকেল শীঘ্রই আসছে">Articles coming soon</h3><p data-en="Thoughtful notes on security, technology and responsible research will appear here." data-bn="সিকিউরিটি, প্রযুক্তি ও দায়িত্বশীল গবেষণা নিয়ে লেখা এখানে দেখা যাবে।">Thoughtful notes on security, technology and responsible research will appear here.</p></div>
@@ -424,6 +421,6 @@
       } catch (error) { /* The main app applies the selected language again after startup. */ }
     })();
   </script>
-  <script type="module" src="app.js?v=final-security-date-audit-20261229"></script>
+  <script type="module" src="app.js?v=final-layout-cleanup-20261229"></script>
 </body>
 </html>
