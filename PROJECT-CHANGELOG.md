@@ -678,3 +678,5 @@ This file records website work so the owner can review changes later. “Impleme
 
 - Matched the compact Skills section to the requested 11 items and hid empty Certificates/Blog sections and their navigation links until verified published content exists. These sections reveal automatically when published entries are available.
 - Completed the phone-prefix expression with a standard RE2-compatible capture group for Firestore Rules.
+
+- Removed a duplicate trailing fragment from the Firestore Rules file and verified the final rules document has balanced syntax delimiters.
