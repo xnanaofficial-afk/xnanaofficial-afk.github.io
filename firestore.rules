@@ -70,7 +70,7 @@ service cloud.firestore {
         request.resource.data.contact is string &&
         request.resource.data.contact.size() > 0 && request.resource.data.contact.size() <= 150 &&
         (
-          request.resource.data.contact.matches('^(?:\\+?88)?01[3-9][0-9\\s()-]{8,16}$') ||
+          request.resource.data.contact.matches('^(\\+?88)?01[3-9][0-9\\s()-]{8,16}$') ||
           request.resource.data.contact.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$') ||
           request.resource.data.contact.matches('^https://([A-Za-z0-9-]+\\.)*(facebook\\.com|fb\\.com)/[^\\s]+$')
         ) &&
