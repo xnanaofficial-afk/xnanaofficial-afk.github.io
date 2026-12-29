@@ -659,3 +659,14 @@ This file records website work so the owner can review changes later. “Impleme
 - The dialog stops playback and clears the media source when closed.
 - Reused existing public video dialog styling; no Firestore collections or document fields changed.
 - Status: Code committed; owner browser testing pending.
+
+
+## Final audit — security, date consistency and media resilience (2026-12-29)
+- Sanitized both English and Bangla public content descriptions before inserting them into the page. The allowed inline formatting remains bold, underline, italic, paragraphs, and lists; unsupported elements and attributes are stripped.
+- Standardized public dates to `DD MMM YYYY` (for example, `28 Dec 2026`) using Bangladesh time. Admin inbox timestamps now use the same date order and Bangladesh time.
+- Added a visible fallback inside Admin Media Library cards when an image or video thumbnail fails to load; preview/edit/copy actions remain available where applicable.
+- Corrected the root-level `security.txt` canonical URL and refreshed the sitemap last-modified date.
+- Rechecked repository rules: Firestore rules restrict inbox reads/updates to admins, limit public content reads to published items, and validate public order/message submissions. The ImageKit Worker validates admin ID tokens, upload MIME/signatures, file size, and allowed website origin.
+- No Firestore collection names or existing document fields were changed.
+- **Remaining external setup / owner verification:** Firebase App Check is still inactive because `firebaseAppCheckSiteKey` is empty and the matching reCAPTCHA/Firebase Console setup is not available from GitHub. Server-side public form rate limiting still needs an authenticated backend/Cloudflare configuration. Current Firestore Rules must be published in Firebase Console. Existing Firestore offer document (45%, 12-12-2026 through 31-12-2026) and the authenticity of certificate media require review/update inside the authenticated Admin/Firebase data; GitHub source edits cannot modify those records.
+- **Test status:** source-level checks only. Live browser flows, Firebase Rules deployment state, App Check enforcement, and media records have not been independently verified.
