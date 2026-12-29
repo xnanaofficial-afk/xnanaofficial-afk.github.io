@@ -1686,6 +1686,10 @@ html.maintenance-active #maintenanceScreen{display:grid}
 @media(max-width:560px){.certificates-grid .certificate-zoom img{max-height:260px}}
 
 
+/* Admin Media Library — in-panel video preview */
+.media-video-preview{appearance:none;-webkit-appearance:none;width:100%;padding:0;border:0;background:#000;text-align:left}
+.media-video-preview:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.admin-media-video-title{margin:0;font-size:15px;overflow-wrap:anywhere}
 /* Admin Media Library — video entries */
 .media-video-preview{position:relative;cursor:pointer}
 .media-video-preview img{display:block}
