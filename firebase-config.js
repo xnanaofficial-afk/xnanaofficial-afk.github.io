@@ -8,8 +8,8 @@ export const firebaseConfig = {
   appId: "1:982037077404:web:00f594d4a713db0a3cbc59"
 };
 
-// Add the public reCAPTCHA v3 site key after registering Firebase App Check.
-// Leave empty until setup is complete; do not put the reCAPTCHA SECRET key here.
-export const firebaseAppCheckSiteKey = "";
+// Public reCAPTCHA v3 site key for Firebase App Check.
+// Never place the reCAPTCHA SECRET key in frontend code.
+export const firebaseAppCheckSiteKey = "6LeJJVQuAAAAANajzFuCKb_KskKhRM8vLaEhQn81";
 
 export const firebaseReady = true;
