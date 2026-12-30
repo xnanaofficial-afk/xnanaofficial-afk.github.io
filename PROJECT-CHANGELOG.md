@@ -730,3 +730,12 @@ This file records website work so the owner can review changes later. “Impleme
 - Performed a source-level review of Firebase initialization, Firestore Rules, form writes, rich-text sanitization, dynamic HTML insertion points, and media loading fallbacks. No `eval()` or `document.write()` use was found. Dynamic HTML insertion sites were reviewed for sanitization/escaping patterns; this is a static review, not a penetration test.
 - Confirmed the public offer renderer filters offer documents by Bangladesh date and renders the stored discount and expiry fields. The actual Firestore offer document cannot be inspected or changed through GitHub source access.
 - Remaining external checks: App Check metrics/enforcement state; actual offer document values; and certificate/media authenticity. Do not claim these are verified from repository code alone.
+
+
+## 2026-12-30 — Final App Check and owner verification
+- Owner enabled Firebase App Check enforcement for Cloud Firestore; Firebase Console showed the API status as **Enforced**.
+- The owner's metrics screenshot showed 422/422 verified requests (100%) and 0/422 for outdated-client, unknown-origin, and invalid requests in the displayed seven-day period.
+- Owner then tested the public website, Admin Panel login, Dashboard, Orders & Messages, Manage data, content saving, and public forms after enforcement and confirmed all were working.
+- Updated README_SETUP.md so its App Check instructions reflect the current enforced state rather than the earlier pending setup state.
+- Completed a final static repository review of the Firebase client initialization, Firestore Rules, dynamic HTML insertion points, and page assets. This is a source-level review only; it is not a penetration test or a guarantee against all attacks.
+- Remaining data-owner checks are unchanged: verify the actual Firestore offer record and review certificate/media authenticity in Admin. These records cannot be verified from GitHub source alone.
