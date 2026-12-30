@@ -114,10 +114,10 @@ The website code is already configured to use the public **reCAPTCHA Enterprise 
 1. Open [Firebase App Check](https://console.firebase.google.com/project/xnana-cyber-security/appcheck).
 2. Confirm the **XNANA Portfolio Website** Web App is registered with **reCAPTCHA Enterprise** and that its site key matches the public key in `firebase-config.js`.
 3. In the Google Cloud reCAPTCHA Enterprise key settings, confirm `xnanaofficial-afk.github.io` is an allowed domain.
-4. Open the Cloud Firestore App Check metrics. Keep enforcement **OFF** while checking the traffic.
-5. Visit the public website and Admin Panel, then check the metrics again. Confirm legitimate requests are arriving and being verified for both public and admin use.
-6. Only after the verified-request metrics and live website/Admin tests look healthy, enable Cloud Firestore enforcement. Do not enforce Authentication or other Firebase products unless they are separately reviewed and tested.
-7. If legitimate traffic is not verified, leave enforcement OFF and investigate the provider/domain configuration first.
+4. Open the Cloud Firestore App Check metrics and confirm legitimate traffic is being verified.
+5. Visit the public website and Admin Panel, then check the metrics again. Confirm the requests are verified and there are no unexpected outdated-client, unknown-origin, or invalid requests.
+6. After verification, enable Cloud Firestore enforcement. **Current project status (30 Dec 2026): Cloud Firestore enforcement is already ON**, with 422/422 verified requests (100%) and 0 unverified requests in the owner's submitted metrics screenshot.
+7. If setting up a different app or troubleshooting a new client, use Monitoring first and do not enforce until legitimate traffic is verified. Do not enforce Authentication or other Firebase products unless they are separately reviewed and tested.
 
 App Check initialization is already present in both `app.js` and `admin.js`, before their Firestore service is initialized. The site key is public by design; never share or commit a reCAPTCHA secret key.
 
