@@ -105,18 +105,21 @@ The **Request a Service** section lets a visitor pick a service, enter their nam
 - To change the WhatsApp number, edit the `WHATSAPP_NUMBER` constant near the top of the "Request-a-service form" section in `app.js`.
 - To add, remove or edit the listed services, edit the `.service-option` blocks inside the `id="request"` section of `index.html`.
 
-## Firebase App Check setup (recommended before public launch)
+## Firebase App Check setup (reCAPTCHA Enterprise)
 
-App Check helps Firebase distinguish requests from your registered website from many unauthorized scripts. It is an extra layer, not a guarantee against all abuse.
+App Check helps Firebase distinguish requests from your registered website from many unauthorized scripts. It is an additional layer, not a guarantee against all abuse.
 
-1. Register a **reCAPTCHA v3** website key for `xnanaofficial-afk.github.io` (and any local test hostname you use) in the reCAPTCHA admin console.
-2. In Firebase Console, open **Security → App Check**, register the Web App with the matching reCAPTCHA v3 **secret key**, and save it.
-3. Copy only the matching **site key** (public key) into `firebase-config.js` as the value of `firebaseAppCheckSiteKey`. Never put the reCAPTCHA secret key in GitHub or the website.
-4. Commit the config change and wait for the updated website to load.
-5. In Firebase App Check, monitor Cloud Firestore metrics first. Confirm legitimate requests are verified before enforcing App Check for Cloud Firestore. Enforcing too early can block the website and Admin Panel.
-6. Keep the App Check initialization in both `app.js` and `admin.js`; both public and admin Firestore requests need valid App Check tokens after enforcement.
+The website code is already configured to use the public **reCAPTCHA Enterprise site key** stored in `firebase-config.js`. The matching secret key must remain in Google/Firebase configuration and must never be committed to GitHub.
 
-The code currently leaves App Check inactive while `firebaseAppCheckSiteKey` is empty, so existing visitors are not disrupted before you finish the console setup. Do not enable enforcement until the public site key is configured and verified.
+1. Open [Firebase App Check](https://console.firebase.google.com/project/xnana-cyber-security/appcheck).
+2. Confirm the **XNANA Portfolio Website** Web App is registered with **reCAPTCHA Enterprise** and that its site key matches the public key in `firebase-config.js`.
+3. In the Google Cloud reCAPTCHA Enterprise key settings, confirm `xnanaofficial-afk.github.io` is an allowed domain.
+4. Open the Cloud Firestore App Check metrics. Keep enforcement **OFF** while checking the traffic.
+5. Visit the public website and Admin Panel, then check the metrics again. Confirm legitimate requests are arriving and being verified for both public and admin use.
+6. Only after the verified-request metrics and live website/Admin tests look healthy, enable Cloud Firestore enforcement. Do not enforce Authentication or other Firebase products unless they are separately reviewed and tested.
+7. If legitimate traffic is not verified, leave enforcement OFF and investigate the provider/domain configuration first.
+
+App Check initialization is already present in both `app.js` and `admin.js`, before their Firestore service is initialized. The site key is public by design; never share or commit a reCAPTCHA secret key.
 
 ## 2. Run locally
 Because the site uses JavaScript modules and root-relative paths (`/styles.css`, `/assets/...`), run it through a local web server from the project folder rather than opening `index.html` directly:
